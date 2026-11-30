@@ -28,7 +28,7 @@
                 <div class="space-y-6">
                     <div>
                         <label for="voters" class="block font-medium text-gray-700">Voters per District</label>
-                        <input type="number" id="voters" value="1000" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <input type="number" id="voters" value="10000" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                     </div>
                     <div>
                         <label for="parties" class="block font-medium text-gray-700">Number of Parties</label>
@@ -40,22 +40,22 @@
                     </div>
                      <div>
                         <label for="national" class="block font-medium text-gray-700">National Seats (if blank, uses half of districts)</label>
-                        <input type="number" id="national" placeholder="e.g., 40" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <input type="number" id="national" value="39" placeholder="e.g., 39" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                     </div>
                     
                     <div class="pt-4 border-t">
-                        <label for="major" class="block font-medium text-gray-700">Support for Major Parties</label>
+                        <label for="major" class="block font-medium text-gray-700">Total Support for Major Parties</label>
                         <div class="flex items-center space-x-4 mt-1">
-                           <input type="range" id="major" min="0" max="1" step="0.01" value="0.8" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
-                           <span id="major-value" class="font-semibold text-indigo-600 w-12 text-right">80%</span>
+                           <input type="range" id="major" min="0" max="1" step="0.01" value="0.7" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                           <span id="major-value" class="font-semibold text-indigo-600 w-12 text-right">70%</span>
                         </div>
                     </div>
 
                     <div>
                          <label for="star" class="block font-medium text-gray-700">Major Voters Scoring Minor Higher (STAR)</label>
                          <div class="flex items-center space-x-4 mt-1">
-                           <input type="range" id="star" min="0" max="1" step="0.01" value="0.15" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
-                           <span id="star-value" class="font-semibold text-indigo-600 w-12 text-right">15%</span>
+                           <input type="range" id="star" min="0" max="1" step="0.01" value="0.45" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                           <span id="star-value" class="font-semibold text-indigo-600 w-12 text-right">45%</span>
                         </div>
                     </div>
                     
@@ -421,6 +421,19 @@
             return { district_star_wins, rrv_seats, district_fptp_wins, hare_quota_seats, total_mmp };
         }
         
+        // Party A (index 0) leads the coalition of even-indexed minor parties,
+        // Party B (index 1) the coalition of odd-indexed minor parties.
+        function coalition_description(party_names) {
+            const parts = [];
+            for (const major of [0, 1]) {
+                if (major >= party_names.length) continue;
+                const minors = [];
+                for (let i = major + 2; i < party_names.length; i += 2) minors.push(party_names[i]);
+                parts.push(`${party_names[major]} coalition: ${minors.length ? minors.join(', ') : 'no minor parties'}`);
+            }
+            return parts;
+        }
+
         // --- Charting ---
         function createChart(canvasId, title, labels, data1, data2, label1, label2, colors) {
             const container = document.getElementById('results-container');
@@ -499,6 +512,19 @@
                     ...params, ...ballotData, party_names, district_candidates
                 });
                 
+                const coalitionInfo = document.createElement('div');
+                coalitionInfo.className = 'bg-indigo-50 border border-indigo-100 rounded-lg p-4 text-gray-700';
+                const coalitionHeading = document.createElement('p');
+                coalitionHeading.className = 'font-semibold mb-1';
+                coalitionHeading.textContent = 'Coalitions';
+                coalitionInfo.appendChild(coalitionHeading);
+                coalition_description(party_names).forEach(line => {
+                    const item = document.createElement('p');
+                    item.textContent = line;
+                    coalitionInfo.appendChild(item);
+                });
+                document.getElementById('results-container').appendChild(coalitionInfo);
+
                 const sortedParties = [...party_names].sort((a,b) => {
                     const totalA = results.district_star_wins[a] + results.rrv_seats[a];
                     const totalB = results.district_star_wins[b] + results.rrv_seats[b];

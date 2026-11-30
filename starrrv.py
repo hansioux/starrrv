@@ -82,6 +82,20 @@ def tactical_voting_vectorized(df, party_names):
     return pd.DataFrame(scores, columns=party_names)
 
 
+# Coalitions
+def coalition_description(party_names):
+    """ Describe which minor parties are in coalition with each major party.
+    Party A (index 0) leads the coalition of even-indexed minor parties,
+    Party B (index 1) the coalition of odd-indexed minor parties. """
+    parts = []
+    for major in (0, 1):
+        if major >= len(party_names):
+            continue
+        minors = [party_names[i] for i in range(major + 2, len(party_names), 2)]
+        parts.append(f"{party_names[major]} coalition: {', '.join(minors) if minors else 'no minor parties'}")
+    return "; ".join(parts)
+
+
 # Threshold filtering
 def threshold_filter(df, threshold=0.02):
     if df.empty:
@@ -281,7 +295,7 @@ def tally_votes(tallyargs):
 
 # Plotting
 def plot_results(plotargs, out_path):
-    (thresh, total_domin_pref, domin_star_voter_ratio, num_voters,
+    (thresh, total_domin_pref, domin_star_voter_ratio, num_voters, coalitions,
      district_star_wins, rrv_seats, district_fptp_wins, hare_quota_seats, total_mmp) = plotargs
 
     os.makedirs(out_path, exist_ok=True)
@@ -308,10 +322,11 @@ def plot_results(plotargs, out_path):
     ax[2].set_title(f"MMP ({thresh*100:.1f}% Threshold)")
     ax[2].set_xlabel("Seats")
 
-    chart_title = (f"{num_voters} voters per district; {total_domin_pref*100:.0f}% support for major parties; "
-                   f"{domin_star_voter_ratio*100:.0f}% of major party voters score minor higher")
+    chart_title = (f"{num_voters} voters per district; {total_domin_pref*100:.0f}% total support for major parties; "
+                   f"{domin_star_voter_ratio*100:.0f}% of major party voters score minor higher\n"
+                   f"{coalitions}")
     fig.suptitle(chart_title, fontsize=14, y=0.98)
-    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    plt.tight_layout(rect=[0, 0, 1, 0.92])
     plt.savefig(os.path.join(out_path, "result.png"))
     plt.close()
 
@@ -332,6 +347,8 @@ def main(args):
 
     party_names = [f"Party {chr(65+i)}" for i in range(num_parties)]
     print(f"Parties: {party_names}")
+    coalitions = coalition_description(party_names)
+    print(f"Coalitions: {coalitions}")
 
     dominant = [0, 1]
     star_pref = (total_domin_pref * domin_star_voter_ratio) + (1 - total_domin_pref)
@@ -356,7 +373,7 @@ def main(args):
     print(f"FPTP + List: District={district_fptp.sum()}, National={hare_quota.sum()}, Total={district_fptp.sum() + hare_quota.sum()}")
     print(f"MMP: District={district_fptp.sum()}, Top-up={(total_mmp - district_fptp).sum()}, Total={total_mmp.sum()}")
 
-    plotargs = (thresh, total_domin_pref, domin_star_voter_ratio, num_voters,
+    plotargs = (thresh, total_domin_pref, domin_star_voter_ratio, num_voters, coalitions,
                 district_star, rrv, district_fptp, hare_quota, total_mmp)
     plot_results(plotargs, out_path)
     print(f"\nChart saved to '{os.path.join(out_path, 'result.png')}'")
@@ -367,12 +384,12 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Simulate and compare voting systems.")
     parser.add_argument('-o', '--output', type=str, default='./results/', help='Path for output folder.')
-    parser.add_argument('-v', '--voters', type=int, default=1000, help="Number of voters PER DISTRICT.")
+    parser.add_argument('-v', '--voters', type=int, default=10000, help="Number of voters PER DISTRICT.")
     parser.add_argument('-p', '--parties', type=int, default=6, help="Number of parties.")
     parser.add_argument('-d', '--districts', type=int, default=79, help="Number of district seats.")
     parser.add_argument('-n', '--national', type=int, default=39, help="Number of national party list seats (default: 39).")
-    parser.add_argument('-m', '--major', type=float, default=0.8, help="Ratio of voters for both major parties in a FPTP election.")
-    parser.add_argument('-s', '--star', type=float, default=0.15, help="Ratio of major party voters who would score minor candidates higher in STAR.")
+    parser.add_argument('-m', '--major', type=float, default=0.7, help="Ratio of voters for both major parties in a FPTP election.")
+    parser.add_argument('-s', '--star', type=float, default=0.45, help="Ratio of major party voters who would score minor candidates higher in STAR.")
     parser.add_argument('-t', '--threshold', type=float, default=0.02, help="Threshold vote ratio to be eligible for a national seat.")
     parser.add_argument('--save', action='store_true', help="Save generated ballot files (Not implemented in this version).")
     args = parser.parse_args()
