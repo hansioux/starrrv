@@ -525,18 +525,15 @@
                 });
                 document.getElementById('results-container').appendChild(coalitionInfo);
 
-                const sortedParties = [...party_names].sort((a,b) => {
-                    const totalA = results.district_star_wins[a] + results.rrv_seats[a];
-                    const totalB = results.district_star_wins[b] + results.rrv_seats[b];
-                    return totalA - totalB;
-                });
+                // Show parties top to bottom in array index order (Party A at the top)
+                const partyOrder = [...party_names];
                 
                 charts.push(createChart(
                     'chart1',
                     `STAR + RRV (${(params.thresh * 100).toFixed(1)}% Threshold)`,
-                    sortedParties,
-                    sortedParties.map(p => results.district_star_wins[p]),
-                    sortedParties.map(p => results.rrv_seats[p]),
+                    partyOrder,
+                    partyOrder.map(p => results.district_star_wins[p]),
+                    partyOrder.map(p => results.rrv_seats[p]),
                     'District (STAR)',
                     'National (RRV)',
                     ['#fde047', '#7dd3fc'] // yellow, blue
@@ -545,9 +542,9 @@
                 charts.push(createChart(
                     'chart2',
                     `FPTP + Party List (${(params.thresh * 100).toFixed(1)}% Threshold)`,
-                    sortedParties,
-                    sortedParties.map(p => results.district_fptp_wins[p]),
-                    sortedParties.map(p => results.hare_quota_seats[p]),
+                    partyOrder,
+                    partyOrder.map(p => results.district_fptp_wins[p]),
+                    partyOrder.map(p => results.hare_quota_seats[p]),
                     'District (FPTP)',
                     'National (Hare Quota)',
                     ['#fca5a5', '#fdba74'] // red, orange
@@ -556,9 +553,9 @@
                 charts.push(createChart(
                     'chart3',
                     `MMP (${(params.thresh * 100).toFixed(1)}% Threshold)`,
-                    sortedParties,
-                    sortedParties.map(p => results.district_fptp_wins[p]),
-                    sortedParties.map(p => results.total_mmp[p] - results.district_fptp_wins[p]),
+                    partyOrder,
+                    partyOrder.map(p => results.district_fptp_wins[p]),
+                    partyOrder.map(p => results.total_mmp[p] - results.district_fptp_wins[p]),
                     'District (FPTP)',
                     'Top-up',
                     ['#bbf7d0', '#86efac'] // light green, green

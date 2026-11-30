@@ -305,8 +305,9 @@ def plot_results(plotargs, out_path):
     combined_fptp_hare = pd.DataFrame({'District (FPTP)': district_fptp_wins, 'National (Hare Quota)': hare_quota_seats}).fillna(0).astype(int)
     mmp_plot_data = pd.DataFrame({'District (FPTP)': district_fptp_wins, 'Top-up': total_mmp - district_fptp_wins}).fillna(0).astype(int)
 
-    # Sort parties based on STAR+RRV total for consistent ordering
-    sort_order = combined_star_rrv.sum(axis=1).sort_values().index
+    # Show parties top to bottom in array index order (Party A at the top).
+    # barh draws the first row at the bottom, so reverse the order.
+    sort_order = combined_star_rrv.index[::-1]
 
     fig, ax = plt.subplots(1, 3, figsize=(20, 7))
 
