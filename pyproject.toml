@@ -1,0 +1,10 @@
+[project]
+name = "starrrv"
+version = "0.1.0"
+description = "STAR + RRV hybrid parliamentary voting simulator"
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.10.3",
+    "numpy>=2.3.1",
+    "pandas>=2.3.1",
+]

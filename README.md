@@ -30,10 +30,13 @@ This system will allocate seats to maximize total voter satisfaction scores.
 ## Running the Python Simulator
 `starrrv.py` runs the same simulation as the web version from the command line and saves the comparison chart as `result.png`.
 
+The project uses [uv](https://docs.astral.sh/uv/) to manage Python and its dependencies (`pyproject.toml` / `uv.lock`). `uv run` creates the `.venv` environment on first use:
+
 ```bash
-pip install -r requirements.txt
-python starrrv.py -v 1000 -p 6 -d 79 -n 39 -m 0.8 -s 0.15 -t 0.02
+uv run starrrv.py -v 1000 -p 6 -d 79 -n 39 -m 0.8 -s 0.15 -t 0.02
 ```
+
+(`requirements.txt` is a conda environment export: `conda create --name starrrv --file requirements.txt`.)
 
 | Argument | Default | Description |
 |---|---|---|
