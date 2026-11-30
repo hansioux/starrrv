@@ -80,7 +80,7 @@
             <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg">
                 <h2 class="text-2xl font-bold mb-4 border-b pb-3">Results</h2>
                  <div id="loading" class="hidden text-center py-16">
-                    <svg class="animate-spin h-10 w-10 text-indigo-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 a 0 24 24">
+                    <svg class="animate-spin h-10 w-10 text-indigo-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
@@ -159,36 +159,70 @@
             const top_two_names = [sortedByScore[0].name, sortedByScore[1].name];
             const top_two_indices = [candidates.indexOf(top_two_names[0]), candidates.indexOf(top_two_names[1])];
 
-            let preference_count = 0;
-            for(const row of scores) {
-                if (row[top_two_indices[0]] > row[top_two_indices[1]]) {
-                    preference_count++;
-                }
+            // Automatic runoff: compare ballots preferring each finalist.
+            // Ballots scoring both finalists equally count for neither.
+            let prefer_a = 0, prefer_b = 0;
+            for (const row of scores) {
+                const a = row[top_two_indices[0]], b = row[top_two_indices[1]];
+                if (a > b) prefer_a++;
+                else if (b > a) prefer_b++;
             }
-
-            return (preference_count > scores.length / 2) ? top_two_names[0] : top_two_names[1];
+            if (prefer_a !== prefer_b) return prefer_a > prefer_b ? top_two_names[0] : top_two_names[1];
+            // Runoff tie: the finalist with the higher score total wins
+            return top_two_names[0];
         }
 
+        // `scores` rows contain only the columns listed in `parties`.
         function reweighted_range_voting(scores, parties, seats) {
-            let weights = new Array(scores.length).fill(1);
-            let seats_won = Object.fromEntries(parties.map(p => [p, 0]));
+            const won = new Array(parties.length).fill(0);
             const max_score = score_scale - 1;
+            if (parties.length === 0) return {};
 
             for (let i = 0; i < seats; i++) {
-                const weighted_totals = parties.map((p, party_idx) => {
-                    return scores.reduce((sum, row, voter_idx) => sum + row[party_idx] * weights[voter_idx], 0);
-                });
-
-                const winner_idx = weighted_totals.indexOf(Math.max(...weighted_totals));
-                const winner = parties[winner_idx];
-                seats_won[winner]++;
-
-                for (let j = 0; j < scores.length; j++) {
-                    const support = scores[j][winner_idx] / max_score;
-                    weights[j] /= (1 + support);
+                // weight = 1 / (1 + SUM/MAX), SUM = scores this ballot gave to winners so far.
+                // A party list can win many seats, so a party counts once per seat won.
+                const totals = new Array(parties.length).fill(0);
+                for (const row of scores) {
+                    let sum = 0;
+                    for (let k = 0; k < parties.length; k++) sum += row[k] * won[k];
+                    const weight = 1 / (1 + sum / max_score);
+                    for (let k = 0; k < parties.length; k++) totals[k] += row[k] * weight;
                 }
+                won[totals.indexOf(Math.max(...totals))]++;
             }
-            return seats_won;
+            return Object.fromEntries(parties.map((p, k) => [p, won[k]]));
+        }
+
+        // Tactical voting: voters whose favorite is a minor party give their coalition's
+        // major party +1 (even minors align with Party A, odd minors with Party B).
+        function tactical_voting(scores) {
+            return scores.map(row => {
+                const out = row.slice();
+                const top = row.indexOf(Math.max(...row));
+                if (top >= 2) {
+                    const ally = (top % 2 === 0) ? 0 : 1;
+                    out[ally] = Math.min(out[ally] + 1, score_scale - 1);
+                }
+                return out;
+            });
+        }
+
+        // Largest remainder (Hare quota) allocation. `votes` maps party -> votes.
+        function largest_remainder(votes, seats) {
+            const parties = Object.keys(votes);
+            const result = Object.fromEntries(parties.map(p => [p, 0]));
+            const total = parties.reduce((s, p) => s + votes[p], 0);
+            if (seats <= 0 || total <= 0) return result;
+            const quota = total / seats;
+            let allocated = 0;
+            const remainders = parties.map(p => {
+                result[p] = Math.floor(votes[p] / quota);
+                allocated += result[p];
+                return { party: p, rem: votes[p] - result[p] * quota };
+            });
+            remainders.sort((a, b) => b.rem - a.rem);
+            for (let i = 0; i < seats - allocated; i++) result[remainders[i].party]++;
+            return result;
         }
 
         function fptp_winner(scores, candidates) {
@@ -215,34 +249,21 @@
 
         // --- Ballot Generation ---
         function generate_block_scores(v, pt, rng, dominant, favor_minor) {
-            let scores = Array.from({ length: v }, () => new Array(pt).fill(0));
+            // Same model as starrrv.py: every party starts with a low (0/1) score
+            let scores = Array.from({ length: v }, () => Array.from({ length: pt }, () => rng.choice([0, 1])));
             for (let i = 0; i < v; i++) {
                 if (favor_minor) {
-                    const coalition_A_pref = rng.choice([0, 1]);
-                    if (coalition_A_pref === 1) { // Prefers Coalition A
+                    // Voters who prefer a minor party's coalition
+                    if (rng.choice([true, false])) { // Coalition A: even minor parties
                         scores[i][dominant[0]] = 1;
-                        for (let j = 2; j < pt; j += 2) scores[i][j] = rng.choice([2, 3, 4, 5]);
-                    } else { // Prefers Coalition B
+                        for (let j = 2; j < pt; j += 2) scores[i][j] = rng.choice([3, 4, 5]);
+                    } else { // Coalition B: odd minor parties
                         scores[i][dominant[1]] = 1;
-                        for (let j = 3; j < pt; j += 2) scores[i][j] = rng.choice([2, 3, 4, 5]);
+                        for (let j = 3; j < pt; j += 2) scores[i][j] = rng.choice([3, 4, 5]);
                     }
                 } else {
-                    const voter_choice = rng.choice(dominant);
-                    if (voter_choice === dominant[0]) { // Voter chooses Party A
-                        scores[i][dominant[0]] = 5;
-                        for (let j = 2; j < pt; j += 2) scores[i][j] = rng.choice([3, 4]);
-                    } else { // Voter chooses Party B
-                        scores[i][dominant[1]] = 5;
-                        for (let j = 3; j < pt; j += 2) scores[i][j] = rng.choice([3, 4]);
-                    }
-                }
-            }
-            // Fill remaining zeros with low scores
-             for(let i=0; i<v; i++) {
-                for(let j=0; j<pt; j++) {
-                    if (scores[i][j] === 0) {
-                        scores[i][j] = rng.choice([0,1]);
-                    }
+                    // Loyal major party supporters
+                    scores[i][rng.choice(dominant)] = 5;
                 }
             }
             return scores;
@@ -253,7 +274,9 @@
             const b2_voters = n_voters - b1_voters;
             const block1 = generate_block_scores(b1_voters, num_parties, rng, dominant, true);
             const block2 = generate_block_scores(b2_voters, num_parties, rng, dominant, false);
-            return block1.concat(block2);
+            const all = block1.concat(block2);
+            rng.shuffle(all);
+            return all;
         }
 
         // --- CORRECTED FUNCTION ---
@@ -307,8 +330,9 @@
 
             Object.keys(district_candidates).forEach(d => {
                 const candidates = district_candidates[d];
+                // Each voter's single ballot scores both district candidates and national parties
                 district_scores_star[d] = generate_split_voter_blocks(num_voters, dominant, rng, star_pref, num_parties);
-                national_scores_list.push(...generate_split_voter_blocks(num_voters, dominant, rng, star_pref, num_parties));
+                national_scores_list.push(...district_scores_star[d]);
                 district_scores_fptp[d] = generate_scores_fptp(num_voters, num_parties, dominant, rng, total_domin_pref);
             });
             
@@ -353,7 +377,17 @@
                 const winner_party = winner.split('_')[0];
                 district_star_wins[winner_party]++;
             });
-            const rrv_seats = reweighted_range_voting(national_scores_list, party_names, national_seats);
+            // National RRV: tactical ballots, parties below the threshold share of total score are excluded
+            const tactical = tactical_voting(national_scores_list);
+            const score_totals = party_names.map((p, i) => tactical.reduce((sum, row) => sum + row[i], 0));
+            const score_sum = score_totals.reduce((a, b) => a + b, 0);
+            const rrv_idx = party_names.map((p, i) => i).filter(i => score_sum > 0 && score_totals[i] / score_sum >= thresh);
+            const rrv_eligible = reweighted_range_voting(
+                tactical.map(row => rrv_idx.map(i => row[i])),
+                rrv_idx.map(i => party_names[i]),
+                national_seats
+            );
+            const rrv_seats = Object.fromEntries(party_names.map(p => [p, rrv_eligible[p] || 0]));
 
             // --- FPTP + List PR ---
             let district_fptp_wins = Object.fromEntries(party_names.map(p => [p, 0]));
@@ -367,54 +401,15 @@
             single_choice_votes.forEach(vote => vote_counts[vote]++);
             
             const total_valid_votes = single_choice_votes.length;
-            const eligible_parties = party_names.filter(p => (vote_counts[p] / total_valid_votes) >= thresh);
-            const eligible_votes_total = eligible_parties.reduce((sum, p) => sum + vote_counts[p], 0);
-
-            let hare_quota_seats = Object.fromEntries(party_names.map(p => [p, 0]));
-            if (eligible_parties.length > 0 && national_seats > 0) {
-                const quota = eligible_votes_total / national_seats;
-                let remainders = [];
-                let initial_seats_total = 0;
-                eligible_parties.forEach(p => {
-                    const seats = Math.floor(vote_counts[p] / quota);
-                    hare_quota_seats[p] = seats;
-                    initial_seats_total += seats;
-                    remainders.push({ party: p, rem: vote_counts[p] % quota });
-                });
-                remainders.sort((a,b) => b.rem - a.rem);
-                let seats_to_allocate = national_seats - initial_seats_total;
-                for(let i=0; i<seats_to_allocate; i++) {
-                    if (remainders[i]) hare_quota_seats[remainders[i].party]++;
-                }
-            }
+            const eligible_votes = Object.fromEntries(party_names.map(p =>
+                [p, (total_valid_votes > 0 && vote_counts[p] / total_valid_votes >= thresh) ? vote_counts[p] : 0]));
+            const hare_quota_seats = largest_remainder(eligible_votes, national_seats);
 
             // --- MMP ---
+            // Proportional targets come from the party-list vote (with threshold),
+            // computed over the whole parliament; parties get top-ups to reach them.
             const total_seats = num_districts + national_seats;
-            const national_totals = party_names.map((p, i) => national_scores_list.reduce((sum, row) => sum + row[i], 0));
-            const national_sum = national_totals.reduce((a,b) => a+b, 0);
-
-            let ideal_seats = Object.fromEntries(party_names.map(p => [p, 0]));
-            if (national_sum > 0) {
-                party_names.forEach((p, i) => {
-                    const proportion = national_totals[i] / national_sum;
-                    ideal_seats[p] = Math.round(proportion * total_seats);
-                });
-                 // Adjust for rounding errors
-                let current_total = Object.values(ideal_seats).reduce((a,b)=>a+b, 0);
-                if (current_total !== total_seats) {
-                    const diff = total_seats - current_total;
-                    const proportions = party_names.map((p,i) => national_totals[i] / national_sum);
-                    const remainders = party_names.map((p,i) => proportions[i] * total_seats - ideal_seats[p]);
-                    let sorted_rem = remainders.map((r,i) => ({party: party_names[i], rem: r})).sort((a,b) => b.rem - a.rem);
-
-                    if (diff > 0) { // Need to add seats
-                        for(let i=0; i<diff; i++) ideal_seats[sorted_rem[i].party]++;
-                    } else { // Need to remove seats
-                         sorted_rem.sort((a,b) => a.rem - b.rem);
-                         for(let i=0; i<Math.abs(diff); i++) ideal_seats[sorted_rem[i].party]--;
-                    }
-                }
-            }
+            const ideal_seats = largest_remainder(eligible_votes, total_seats);
 
             let mmp_topup = { ...ideal_seats };
             party_names.forEach(p => {

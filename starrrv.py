@@ -25,33 +25,34 @@ def star_voting_winner(score_df):
     if len(totals) < 2:
         return totals.idxmax()
     top_two = totals.nlargest(2).index.tolist()
-    runoff = score_df[top_two]
-    # Count how many voters prefer the first candidate over the second
-    preference_count = (runoff[top_two[0]] > runoff[top_two[1]]).sum()
-    # If more than half prefer the first, they win. Otherwise, the second wins.
-    if preference_count > len(runoff) / 2:
-        return top_two[0]
-    return top_two[1]
+    a, b = score_df[top_two[0]], score_df[top_two[1]]
+    # Automatic runoff: compare ballots preferring each finalist.
+    # Ballots scoring both finalists equally count for neither.
+    prefer_a = (a > b).sum()
+    prefer_b = (b > a).sum()
+    if prefer_a != prefer_b:
+        return top_two[0] if prefer_a > prefer_b else top_two[1]
+    # Runoff tie: the finalist with the higher score total wins
+    # (top_two is already ordered by total score).
+    return top_two[0]
 
 
 # Reweighted Range Voting (RRV)
 def reweighted_range_voting(score_df, seats):
     if score_df.empty or seats == 0:
         return pd.Series(0, index=score_df.columns)
-    scores_np = score_df.to_numpy()
-    weights = np.ones(len(scores_np))
-    seats_won = pd.Series(0, index=score_df.columns)
+    scores_np = score_df.to_numpy(dtype=float)
     max_score = score_scale - 1
+    # Seats won so far by each party. A party list can win many seats, so a
+    # party counts once per seat it has won when computing SUM.
+    won = np.zeros(scores_np.shape[1])
 
     for _ in range(seats):
-        weighted_scores = scores_np * weights[:, np.newaxis]
-        winner_idx = weighted_scores.sum(axis=0).argmax()
-        winner_party = score_df.columns[winner_idx]
-        seats_won[winner_party] += 1
-
-        support = scores_np[:, winner_idx] / max_score
-        weights /= (1 + support)
-    return seats_won
+        # weight = 1 / (1 + SUM/MAX), SUM = scores this ballot gave to winners so far
+        weights = 1.0 / (1.0 + (scores_np @ won) / max_score)
+        winner_idx = (scores_np * weights[:, np.newaxis]).sum(axis=0).argmax()
+        won[winner_idx] += 1
+    return pd.Series(won.astype(int), index=score_df.columns)
 
 
 # FPTP voting
@@ -62,18 +63,16 @@ def fptp_winner(score_df):
 
 # Tactical voting (Vectorized)
 def tactical_voting_vectorized(df, party_names):
-    scores = df.to_numpy()
+    # Copy so the sincere ballots used for district elections are not modified
+    scores = df.to_numpy().copy()
     max_indices = np.argmax(scores, axis=1)
 
-    # Masks for each condition
-    mask_is_A = (max_indices == 0)
-    mask_is_B = (max_indices == 1)
+    # Voters whose favorite is a minor party give their coalition's major party
+    # a +1 boost (even minors align with Party A, odd minors with Party B).
+    # Major party loyalists already score their own party highest: unchanged.
     mask_is_minor_A = (max_indices >= 2) & (max_indices % 2 == 0)
     mask_is_minor_B = (max_indices >= 2) & (max_indices % 2 != 0)
 
-    # Apply tactical boosts
-    scores[mask_is_A, 1] += 1
-    scores[mask_is_B, 0] += 1
     scores[mask_is_minor_A, 0] += 1
     scores[mask_is_minor_B, 1] += 1
 
@@ -90,6 +89,20 @@ def threshold_filter(df, threshold=0.02):
     totals = df.sum()
     share = totals / totals.sum()
     return df.loc[:, share >= threshold]
+
+
+# Largest remainder (Hare quota) allocation
+def largest_remainder(votes, seats):
+    """ Allocate `seats` proportionally to `votes` (a Series) using the Hare quota. """
+    result = pd.Series(0, index=votes.index)
+    if seats <= 0 or votes.sum() <= 0:
+        return result
+    quota = votes.sum() / seats
+    result = (votes // quota).astype(int)
+    remainders = votes - result * quota
+    leftover = int(seats - result.sum())
+    result[remainders.nlargest(leftover).index] += 1
+    return result
 
 
 # Generate split block scores (Vectorized)
@@ -176,6 +189,10 @@ def generate_per_district_data(ballotargs):
     # Generate all STAR/RRV ballots for all districts at once
     total_voters_nationwide = num_voters * num_districts
     all_star_ballots_np = generate_split_voter_blocks(total_voters_nationwide, dominant, rng, star_pref, num_parties)
+    # Shuffle so each district gets a representative mix of voter blocks
+    # (blocks are generated stacked, so slicing without shuffling would
+    # produce districts made up entirely of one block).
+    rng.shuffle(all_star_ballots_np, axis=0)
 
     # Generate all FPTP ballots for all districts at once
     all_fptp_ballots_np = np.vstack([
@@ -244,37 +261,17 @@ def tally_votes(tallyargs):
         district_fptp_wins[winner_party] += 1
 
     vote_counts = pd.Series(single_choice_votes).value_counts().reindex(party_names, fill_value=0)
-    hare_quota_seats = pd.Series(0, index=party_names)
-    if not vote_counts.empty and national_seats > 0:
+    eligible_votes = pd.Series(0, index=party_names)
+    if vote_counts.sum() > 0:
         vote_share = vote_counts / vote_counts.sum()
-        eligible_parties = vote_share[vote_share >= thresh].index
-        eligible_votes = vote_counts[eligible_parties]
-
-        if eligible_votes.sum() > 0:
-            quota = eligible_votes.sum() / national_seats
-            initial_seats = (eligible_votes // quota).astype(int)
-            remainders = eligible_votes % quota
-            seats_to_allocate = int(national_seats - initial_seats.sum())
-            remainder_winners = remainders.nlargest(seats_to_allocate).index
-
-            lrm_additional = pd.Series(0, index=eligible_parties)
-            lrm_additional.loc[remainder_winners] = 1
-            hare_quota_seats = (initial_seats + lrm_additional).reindex(party_names, fill_value=0)
+        eligible_votes = vote_counts.where(vote_share >= thresh, 0)
+    hare_quota_seats = largest_remainder(eligible_votes, national_seats)
 
     # --- MMP ---
+    # Proportional targets come from the party-list vote (with threshold),
+    # computed over the whole parliament; parties get top-ups to reach them.
     total_seats = num_districts + national_seats
-    ideal_seats = pd.Series(0, index=party_names)
-    if not filtered_df.empty:
-        ideal_proportions = filtered_df.sum() / filtered_df.sum().sum()
-        ideal_seats = (ideal_proportions * total_seats).round().astype(int)
-
-        seat_diff = total_seats - ideal_seats.sum()
-        if seat_diff != 0:
-            remainders = (ideal_proportions * total_seats) - ideal_seats
-            if seat_diff > 0:
-                ideal_seats[remainders.nlargest(int(seat_diff)).index] += 1
-            else:
-                ideal_seats[remainders.nsmallest(int(abs(seat_diff))).index] -= 1
+    ideal_seats = largest_remainder(eligible_votes, total_seats)
 
     mmp_topup = (ideal_seats - district_fptp_wins).clip(lower=0)
     total_mmp = district_fptp_wins + mmp_topup
@@ -373,7 +370,7 @@ if __name__ == "__main__":
     parser.add_argument('-v', '--voters', type=int, default=1000, help="Number of voters PER DISTRICT.")
     parser.add_argument('-p', '--parties', type=int, default=6, help="Number of parties.")
     parser.add_argument('-d', '--districts', type=int, default=79, help="Number of district seats.")
-    parser.add_argument('-n', '--national', type=int, default=None, help="Number of national party list seats. Defaults to half of district seats.")
+    parser.add_argument('-n', '--national', type=int, default=39, help="Number of national party list seats (default: 39).")
     parser.add_argument('-m', '--major', type=float, default=0.8, help="Ratio of voters for both major parties in a FPTP election.")
     parser.add_argument('-s', '--star', type=float, default=0.15, help="Ratio of major party voters who would score minor candidates higher in STAR.")
     parser.add_argument('-t', '--threshold', type=float, default=0.02, help="Threshold vote ratio to be eligible for a national seat.")
@@ -381,4 +378,3 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     main(args)
-
