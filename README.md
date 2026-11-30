@@ -5,19 +5,20 @@ Run web-based simulation:
 
 ![Simulated STAR + RRV election result, 40% of major party voters scoring minor parties higher](/assets/images/result.png "Simulated STAR + RRV election result: 40% of major party voters score minor parties higher")
 
-![Simulated STAR + RRV election result, 45% of major party voters scoring minor parties higher](/assets/images/result_45.png "Simulated STAR + RRV election result: 45% of major party voters score minor parties higher")
+![Simulated STAR + RRV election result, 42% of major party voters scoring minor parties higher](/assets/images/result_42.png "Simulated STAR + RRV election result: 42% of major party voters score minor parties higher")
 
 ### What the charts show
-Both charts use 10,000 voters per district, 6 parties, 79 district seats, 39 national party list seats, 70% total support for the major parties and a 2% national seat threshold. The only difference is the share of major party voters who score minor party candidates higher than their major party in STAR: 40% in the first chart and 45% in the second.
+Both charts use 10,000 voters per district, 6 parties, 79 district seats, 39 national party list seats, 70% total support for the major parties and a 2% national seat threshold. The only difference is the share of major party voters who score minor party candidates higher than their major party in STAR: 40% in the first chart and 42% (the default) in the second.
 
 | Major party voters scoring minor parties higher | Minor party seats: STAR + RRV | Minor party seats: FPTP + Party List | Minor party seats: MMP |
 |---|---|---|---|
 | 40% | 9 (1 district, 8 national) | 12 | 36 |
-| 45% | 90 (79 district, 11 national) | 12 | 36 |
+| 42% | 35 (26 district, 9 national) | 12 | 36 |
+| 45% (no chart) | 90 (79 district, 11 national) | 12 | 36 |
 
-If enough people are willing to score small parties ahead of the major parties, the number of minor party seats under STAR + RRV greatly increases compared to FPTP and MMP. Below that tipping point, the major parties still win almost every district and minor parties do slightly worse than under the other two systems. Once it is crossed, minor party candidates start winning district seats, which FPTP and MMP rarely give them. FPTP and MMP do not respond to this change at all, because those voters still cast their single vote for a major party.
+If enough people are willing to score small parties ahead of the major parties, the number of minor party seats under STAR + RRV greatly increases compared to FPTP and MMP. Below that tipping point, the major parties still win almost every district and minor parties do slightly worse than under the other two systems. As it is crossed, minor party candidates start winning district seats, which FPTP and MMP rarely give them: at 42%, minor parties already win about as many seats as under MMP and nearly three times as many as under FPTP + Party List, and by 45% they win most of the parliament. FPTP and MMP do not respond to this change at all, because those voters still cast their single vote for a major party.
 
-The size of the jump is exaggerated by the simulation: every district has the same mix of voters, so all districts cross the tipping point together. In a real election, districts would cross it one at a time as support for small parties grows.
+The speed of the change is exaggerated by the simulation: every district has nearly the same mix of voters, so all districts cross the tipping point within a narrow range (between about 40% and 45% here). In a real election, districts would cross it more gradually as support for small parties grows.
 
 ## Purpose
 Simulate outcomes of STAR voting and Reweighted Range Voting hybrid district plus national party lists voting system and compare that with First Past the Post and MMP.
@@ -47,7 +48,7 @@ This system will allocate seats to maximize total voter satisfaction scores.
 The project uses [uv](https://docs.astral.sh/uv/) to manage Python and its dependencies (`pyproject.toml` / `uv.lock`). `uv run` creates the `.venv` environment on first use:
 
 ```bash
-uv run starrrv.py -v 10000 -p 6 -d 79 -n 39 -m 0.7 -s 0.45 -t 0.02
+uv run starrrv.py -v 10000 -p 6 -d 79 -n 39 -m 0.7 -s 0.42 -t 0.02
 ```
 
 (`requirements.txt` is a conda environment export: `conda create --name starrrv --file requirements.txt`.)
@@ -60,7 +61,7 @@ uv run starrrv.py -v 10000 -p 6 -d 79 -n 39 -m 0.7 -s 0.45 -t 0.02
 | `-d`, `--districts` | `79` | Number of district seats. |
 | `-n`, `--national` | `39` | Number of national party list seats. |
 | `-m`, `--major` | `0.7` | Share of voters who support one of the two major parties in an FPTP election (0-1). |
-| `-s`, `--star` | `0.45` | Share of major party voters who would score minor party candidates higher under STAR (0-1). |
+| `-s`, `--star` | `0.42` | Share of major party voters who would score minor party candidates higher under STAR (0-1). |
 | `-t`, `--threshold` | `0.02` | Minimum national share (0-1) a party needs to be eligible for national seats. For RRV this is the party's share of all scores; for the FPTP party list and MMP it is the party's share of list votes. |
 | `--save` | off | Save the generated ballots. Not implemented in this version. |
 

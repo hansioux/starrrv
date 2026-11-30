@@ -390,7 +390,7 @@ if __name__ == "__main__":
     parser.add_argument('-d', '--districts', type=int, default=79, help="Number of district seats.")
     parser.add_argument('-n', '--national', type=int, default=39, help="Number of national party list seats (default: 39).")
     parser.add_argument('-m', '--major', type=float, default=0.7, help="Ratio of voters for both major parties in a FPTP election.")
-    parser.add_argument('-s', '--star', type=float, default=0.45, help="Ratio of major party voters who would score minor candidates higher in STAR.")
+    parser.add_argument('-s', '--star', type=float, default=0.42, help="Ratio of major party voters who would score minor candidates higher in STAR.")
     parser.add_argument('-t', '--threshold', type=float, default=0.02, help="Threshold vote ratio to be eligible for a national seat.")
     parser.add_argument('--save', action='store_true', help="Save generated ballot files (Not implemented in this version).")
     args = parser.parse_args()
