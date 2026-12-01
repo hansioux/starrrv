@@ -10,6 +10,33 @@
     <style>
         body { font-family: 'Inter', sans-serif; }
         .slider-label { min-width: 210px; }
+
+        /* STAR district views. Finalist-pair colors: categorical slots 1-3 of a
+           colorblind-validated palette; same meaning as star_sweep.py. */
+        .star-viz {
+            --major: #257de0;  /* major party / Major vs major final */
+            --mixed: #00b894;  /* Major vs minor final */
+            --minor: #f47230;  /* minor party / Minor vs minor final */
+            --equal: #9ca3af;
+        }
+        .pair-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; }
+        .district-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+        .district-tile {
+            border: 2px solid var(--pair); border-radius: 6px; padding: 4px 0;
+            background: color-mix(in srgb, var(--pair) 16%, white);
+            color: #191919; line-height: 1.1; text-align: center; cursor: pointer;
+        }
+        .district-tile:hover { background: color-mix(in srgb, var(--pair) 30%, white); }
+        .district-tile.selected { outline: 3px solid #312e81; outline-offset: 1px; }
+        .district-tile .num { display: block; font-size: 10px; color: #4b5563; }
+        .district-tile .win { display: block; font-size: 15px; font-weight: 700; }
+        .bar-track { background: #f3f4f6; border-radius: 4px; height: 14px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 0 4px 4px 0; }
+        #star-tooltip {
+            position: fixed; z-index: 50; pointer-events: none; max-width: 260px;
+            background: #191919; color: #f9fafb; font-size: 12px; line-height: 1.4;
+            padding: 6px 8px; border-radius: 6px;
+        }
     </style>
 </head>
 <body class="bg-gray-100 text-gray-800">
@@ -168,28 +195,33 @@
         let charts = [];
 
         // --- Core Voting Algorithms ---
-        function star_voting_winner(scores, candidates) {
+        // Runs STAR and returns the details of both rounds:
+        // totals (score total per candidate), finalists (indices of the top two, in order),
+        // prefer (ballots preferring each finalist), equal (ballots scoring both the same),
+        // runoff_tie and winner (index into candidates).
+        function star_voting_result(scores, candidates) {
             const totals = candidates.map((c, i) => scores.reduce((sum, row) => sum + row[i], 0));
-            
-            if (candidates.length < 2) return candidates[0];
 
-            const sortedByScore = candidates.map((c, i) => ({ name: c, score: totals[i] }))
-                .sort((a, b) => b.score - a.score);
-            
-            const top_two_names = [sortedByScore[0].name, sortedByScore[1].name];
-            const top_two_indices = [candidates.indexOf(top_two_names[0]), candidates.indexOf(top_two_names[1])];
+            if (candidates.length < 2) {
+                return { totals, finalists: [0], prefer: [scores.length], equal: 0, runoff_tie: false, winner: 0 };
+            }
+
+            // Stable sort keeps candidate order for equal totals
+            const order = candidates.map((c, i) => i).sort((a, b) => totals[b] - totals[a]);
+            const finalists = [order[0], order[1]];
 
             // Automatic runoff: compare ballots preferring each finalist.
             // Ballots scoring both finalists equally count for neither.
             let prefer_a = 0, prefer_b = 0;
             for (const row of scores) {
-                const a = row[top_two_indices[0]], b = row[top_two_indices[1]];
+                const a = row[finalists[0]], b = row[finalists[1]];
                 if (a > b) prefer_a++;
                 else if (b > a) prefer_b++;
             }
-            if (prefer_a !== prefer_b) return prefer_a > prefer_b ? top_two_names[0] : top_two_names[1];
-            // Runoff tie: the finalist with the higher score total wins
-            return top_two_names[0];
+            const runoff_tie = prefer_a === prefer_b;
+            // Runoff tie: the finalist with the higher score total (finalists[0]) wins
+            const winner = (runoff_tie || prefer_a > prefer_b) ? finalists[0] : finalists[1];
+            return { totals, finalists, prefer: [prefer_a, prefer_b], equal: scores.length - prefer_a - prefer_b, runoff_tie, winner };
         }
 
         // `scores` rows contain only the columns listed in `parties`.
@@ -392,10 +424,13 @@
 
             // --- STAR + RRV ---
             let district_star_wins = Object.fromEntries(party_names.map(p => [p, 0]));
-            Object.keys(district_scores_star).forEach(d => {
-                const winner = star_voting_winner(district_scores_star[d], district_candidates[d]);
-                const winner_party = winner.split('_')[0];
-                district_star_wins[winner_party]++;
+            const star_details = [];
+            Object.keys(district_scores_star).forEach((d, i) => {
+                const scores = district_scores_star[d];
+                const result = star_voting_result(scores, district_candidates[d]);
+                // Candidate columns are in party order, so indices map straight to parties
+                district_star_wins[party_names[result.winner]]++;
+                star_details.push({ number: i + 1, voters: scores.length, ...result });
             });
             // National RRV: tactical ballots, parties below the threshold share of total score are excluded
             const tactical = tactical_voting(national_scores_list);
@@ -438,7 +473,7 @@
             let total_mmp = { ...district_fptp_wins };
             party_names.forEach(p => total_mmp[p] += mmp_topup[p]);
 
-            return { district_star_wins, rrv_seats, district_fptp_wins, hare_quota_seats, total_mmp };
+            return { district_star_wins, rrv_seats, district_fptp_wins, hare_quota_seats, total_mmp, star_details };
         }
         
         // Party A (index 0) leads the coalition of even-indexed minor parties,
@@ -525,6 +560,171 @@
             document.getElementById('seat-summary-note').textContent =
                 `Major: ${majors.join(', ')}. Minor: ${minors.length ? minors.join(', ') : 'none'}.`;
             document.getElementById('seat-summary').classList.remove('hidden');
+        }
+
+        // --- STAR District Views ---
+        // A grid of every district colored by which pair of parties reached the runoff,
+        // and a step-by-step view of the selected district's scoring round and runoff.
+        const PAIR_TYPES = [
+            { key: 'major', label: 'Major vs major', color: 'var(--major)' },
+            { key: 'mixed', label: 'Major vs minor', color: 'var(--mixed)' },
+            { key: 'minor', label: 'Minor vs minor', color: 'var(--minor)' },
+        ];
+
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+
+        function pct(n, total) { return `${(100 * n / total).toFixed(1)}%`; }
+
+        function showStarProcess(details, party_names, dominant) {
+            const isMajor = i => dominant.includes(i);
+            const partyColor = i => isMajor(i) ? 'var(--major)' : 'var(--minor)';
+            const letter = i => party_names[i].replace('Party ', '');
+            const pairOf = d => {
+                const majors = d.finalists.filter(isMajor).length;
+                return PAIR_TYPES[d.finalists.length < 2 ? 0 : 2 - majors];
+            };
+
+            const section = el('div', 'star-viz border-t pt-8');
+            section.appendChild(el('h3', 'text-xl font-bold mb-1', 'STAR District Results'));
+            section.appendChild(el('p', 'text-sm text-gray-600 mb-4',
+                'Each tile is a district, colored by which parties reached the runoff and labeled with the winner. ' +
+                'Select a district to see its scoring round and runoff.'));
+
+            // Legend with counts
+            const legend = el('div', 'flex flex-wrap gap-x-5 gap-y-1 text-sm mb-3');
+            PAIR_TYPES.forEach(type => {
+                const count = details.filter(d => pairOf(d) === type).length;
+                const item = el('span', 'flex items-center gap-2');
+                const swatch = el('span', 'pair-swatch');
+                swatch.style.background = type.color;
+                item.appendChild(swatch);
+                item.appendChild(el('span', '', `Finalists: ${type.label} (${count})`));
+                legend.appendChild(item);
+            });
+            section.appendChild(legend);
+
+            // District grid
+            const tooltip = document.getElementById('star-tooltip') || document.body.appendChild(el('div', 'hidden'));
+            tooltip.id = 'star-tooltip';
+            const grid = el('div', 'district-grid mb-6');
+            const tiles = details.map(d => {
+                const tile = el('button', 'district-tile');
+                tile.type = 'button';
+                tile.style.setProperty('--pair', pairOf(d).color);
+                tile.appendChild(el('span', 'num', d.number));
+                tile.appendChild(el('span', 'win', letter(d.winner)));
+                const summary = `District ${d.number}: ${d.finalists.map(f => party_names[f]).join(' vs ')}; ` +
+                    `${party_names[d.winner]} wins`;
+                tile.setAttribute('aria-label', summary);
+                tile.addEventListener('mouseenter', () => {
+                    tooltip.className = '';
+                    tooltip.textContent = '';
+                    tooltip.appendChild(el('div', 'font-semibold', `District ${d.number}`));
+                    tooltip.appendChild(el('div', '', `Finalists: ${d.finalists.map(f => party_names[f]).join(' vs ')} (${pairOf(d).label.toLowerCase()})`));
+                    if (d.finalists.length > 1) {
+                        tooltip.appendChild(el('div', '', `Runoff: ${pct(d.prefer[0], d.voters)} vs ${pct(d.prefer[1], d.voters)}, ${pct(d.equal, d.voters)} equal`));
+                    }
+                    tooltip.appendChild(el('div', '', `Winner: ${party_names[d.winner]}`));
+                });
+                tile.addEventListener('mousemove', e => {
+                    const x = Math.min(e.clientX + 14, window.innerWidth - tooltip.offsetWidth - 8);
+                    tooltip.style.left = `${x}px`;
+                    tooltip.style.top = `${e.clientY + 14}px`;
+                });
+                tile.addEventListener('mouseleave', () => { tooltip.className = 'hidden'; });
+                tile.addEventListener('click', () => select(d.number - 1));
+                grid.appendChild(tile);
+                return tile;
+            });
+            section.appendChild(grid);
+
+            // Selected district detail
+            const detail = el('div', 'bg-gray-50 border rounded-lg p-4');
+            const header = el('div', 'flex flex-wrap items-center gap-3 mb-4');
+            header.appendChild(el('label', 'font-semibold', 'District'));
+            const picker = el('select', 'rounded-md border-gray-300 shadow-sm text-sm');
+            details.forEach((d, i) => {
+                const option = el('option', '', `District ${d.number}: ${party_names[d.winner]} wins`);
+                option.value = i;
+                picker.appendChild(option);
+            });
+            picker.addEventListener('change', () => select(Number(picker.value)));
+            header.appendChild(picker);
+            detail.appendChild(header);
+            const body = el('div', 'grid grid-cols-1 md:grid-cols-2 gap-6');
+            detail.appendChild(body);
+            section.appendChild(detail);
+
+            function barRow(label, valueText, widthPct, color, bold) {
+                const row = el('div', 'grid items-center gap-2 text-sm');
+                row.style.gridTemplateColumns = '7.5rem 1fr 6.5rem';
+                row.appendChild(el('span', bold ? 'font-semibold' : '', label));
+                const track = el('div', 'bar-track');
+                const fill = el('div', 'bar-fill');
+                fill.style.width = `${widthPct}%`;
+                fill.style.background = color;
+                track.appendChild(fill);
+                row.appendChild(track);
+                row.appendChild(el('span', 'text-right tabular-nums', valueText));
+                return row;
+            }
+
+            function select(index) {
+                const d = details[index];
+                tiles.forEach((t, i) => t.classList.toggle('selected', i === index));
+                picker.value = index;
+                body.textContent = '';
+
+                // Step 1: scoring round
+                const step1 = el('div', 'space-y-2');
+                step1.appendChild(el('h4', 'font-semibold', 'Step 1: Scoring round'));
+                step1.appendChild(el('p', 'text-sm text-gray-600', 'Average score from all ballots (0-5). The two highest go to the runoff.'));
+                const averages = d.totals.map(t => t / d.voters);
+                party_names.forEach((p, i) => {
+                    const finalist = d.finalists.includes(i);
+                    step1.appendChild(barRow(finalist ? `${p} ★` : p, averages[i].toFixed(3),
+                        averages[i] / 5 * 100, partyColor(i), finalist));
+                });
+                if (d.finalists.length > 1) {
+                    const others = party_names.map((p, i) => i).filter(i => !d.finalists.includes(i));
+                    if (others.length) {
+                        const closest = others.reduce((a, b) => averages[b] > averages[a] ? b : a);
+                        // Compare total scores: the gap can be far smaller than the averages' precision
+                        const gap = d.totals[d.finalists[1]] - d.totals[closest];
+                        step1.appendChild(el('p', 'text-sm text-gray-600', gap > 0
+                            ? `★ Finalist. Closest to the runoff: ${party_names[closest]}, ${gap.toLocaleString()} total points behind ` +
+                              `${party_names[d.finalists[1]]} (${d.totals[closest].toLocaleString()} vs ${d.totals[d.finalists[1]].toLocaleString()}).`
+                            : `★ Finalist. ${party_names[closest]} tied ${party_names[d.finalists[1]]} on total score and missed the runoff on party order.`));
+                    }
+                }
+                body.appendChild(step1);
+
+                // Step 2: automatic runoff
+                const step2 = el('div', 'space-y-2');
+                step2.appendChild(el('h4', 'font-semibold', 'Step 2: Automatic runoff'));
+                if (d.finalists.length > 1) {
+                    const [a, b] = d.finalists;
+                    step2.appendChild(el('p', 'text-sm text-gray-600', 'Each ballot counts for the finalist it scored higher. Equal scores count for neither.'));
+                    step2.appendChild(barRow(`Prefer ${party_names[a]}`, pct(d.prefer[0], d.voters), 100 * d.prefer[0] / d.voters, partyColor(a), d.winner === a));
+                    step2.appendChild(barRow('Equal scores', pct(d.equal, d.voters), 100 * d.equal / d.voters, 'var(--equal)', false));
+                    step2.appendChild(barRow(`Prefer ${party_names[b]}`, pct(d.prefer[1], d.voters), 100 * d.prefer[1] / d.voters, partyColor(b), d.winner === b));
+                    const [won, lost] = d.winner === a ? [d.prefer[0], d.prefer[1]] : [d.prefer[1], d.prefer[0]];
+                    step2.appendChild(el('p', 'text-sm font-semibold pt-1', d.runoff_tie
+                        ? `Runoff tied; ${party_names[d.winner]} wins on higher total score.`
+                        : `${party_names[d.winner]} wins the runoff, ${won.toLocaleString()} ballots to ${lost.toLocaleString()}.`));
+                } else {
+                    step2.appendChild(el('p', 'text-sm', `Only one candidate: ${party_names[d.winner]} wins.`));
+                }
+                body.appendChild(step2);
+            }
+
+            document.getElementById('results-container').appendChild(section);
+            if (details.length) select(0);
         }
 
         // --- Main Execution ---
@@ -616,6 +816,7 @@
                 ));
 
                 showSeatSummary(results, party_names, dominant);
+                showStarProcess(results.star_details, party_names, dominant);
 
                 document.getElementById('loading').classList.add('hidden');
                 document.getElementById('results-container').classList.remove('hidden');

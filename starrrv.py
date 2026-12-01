@@ -20,21 +20,33 @@ score_scale = 6
 
 """ Voting Systems """
 # STAR voting (district)
-def star_voting_winner(score_df):
+def star_voting_result(score_df):
+    """ Run STAR and return the details of both rounds:
+    totals (score totals per candidate), finalists (top two by total, in order),
+    prefer (ballots preferring each finalist), equal (ballots scoring both
+    finalists the same) and winner. """
     totals = score_df.sum()
     if len(totals) < 2:
-        return totals.idxmax()
+        winner = totals.idxmax()
+        return {'totals': totals, 'finalists': [winner], 'prefer': [len(score_df)], 'equal': 0, 'winner': winner}
     top_two = totals.nlargest(2).index.tolist()
     a, b = score_df[top_two[0]], score_df[top_two[1]]
     # Automatic runoff: compare ballots preferring each finalist.
     # Ballots scoring both finalists equally count for neither.
-    prefer_a = (a > b).sum()
-    prefer_b = (b > a).sum()
+    prefer_a = int((a > b).sum())
+    prefer_b = int((b > a).sum())
     if prefer_a != prefer_b:
-        return top_two[0] if prefer_a > prefer_b else top_two[1]
-    # Runoff tie: the finalist with the higher score total wins
-    # (top_two is already ordered by total score).
-    return top_two[0]
+        winner = top_two[0] if prefer_a > prefer_b else top_two[1]
+    else:
+        # Runoff tie: the finalist with the higher score total wins
+        # (top_two is already ordered by total score).
+        winner = top_two[0]
+    return {'totals': totals, 'finalists': top_two, 'prefer': [prefer_a, prefer_b],
+            'equal': len(score_df) - prefer_a - prefer_b, 'winner': winner}
+
+
+def star_voting_winner(score_df):
+    return star_voting_result(score_df)['winner']
 
 
 # Reweighted Range Voting (RRV)
@@ -166,6 +178,16 @@ def generate_split_voter_blocks(n_voters, dominant, rng, ratio, num_parties):
     return np.vstack((block1, block2)) if b1_voters > 0 and b2_voters > 0 else (block1 if b1_voters > 0 else block2)
 
 
+def generate_star_ballots(num_voters, num_districts, dominant, rng, star_pref, num_parties):
+    """ STAR/RRV ballots for all districts; rows [i*num_voters, (i+1)*num_voters) are district i. """
+    ballots = generate_split_voter_blocks(num_voters * num_districts, dominant, rng, star_pref, num_parties)
+    # Shuffle so each district gets a representative mix of voter blocks
+    # (blocks are generated stacked, so slicing without shuffling would
+    # produce districts made up entirely of one block).
+    rng.shuffle(ballots, axis=0)
+    return ballots
+
+
 def generate_scores_fptp(n, p, dominant, rng, total_domin_pref):
     district_swing = (rng.random() - 0.5) * 0.1
     district_major_pref = np.clip(total_domin_pref + district_swing, 0, 1)
@@ -201,12 +223,7 @@ def generate_per_district_data(ballotargs):
      num_parties, num_districts, total_domin_pref, rng) = ballotargs
 
     # Generate all STAR/RRV ballots for all districts at once
-    total_voters_nationwide = num_voters * num_districts
-    all_star_ballots_np = generate_split_voter_blocks(total_voters_nationwide, dominant, rng, star_pref, num_parties)
-    # Shuffle so each district gets a representative mix of voter blocks
-    # (blocks are generated stacked, so slicing without shuffling would
-    # produce districts made up entirely of one block).
-    rng.shuffle(all_star_ballots_np, axis=0)
+    all_star_ballots_np = generate_star_ballots(num_voters, num_districts, dominant, rng, star_pref, num_parties)
 
     # Generate all FPTP ballots for all districts at once
     all_fptp_ballots_np = np.vstack([

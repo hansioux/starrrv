@@ -20,6 +20,15 @@ If enough people are willing to score small parties ahead of the major parties, 
 
 The speed of the change is exaggerated by the simulation: every district has nearly the same mix of voters, so all districts cross the tipping point within a narrow range (between about 40% and 45% here). In a real election, districts would cross it more gradually as support for small parties grows.
 
+### Why the change is so steep
+![STAR district results across crossover values from 35% to 50%](/assets/images/star_sweep.png "STAR district results across crossover values")
+
+The change happens in STAR's scoring round, not in the runoff. Each voter who switches to a minor party's coalition lowers their major party's score from 5 to 1 and raises each of that coalition's minor parties from about 0.5 to about 4. As the crossover share grows, the average scores of the major and minor parties move toward each other and cross at about 42.8% (top panel). Below that point, the two major parties are almost always the two finalists, so a major party wins the district. Above it, minor parties take one or both finalist places (bottom panel), and a minor party usually wins the runoff. Minor party candidates could already beat their own coalition's major party head-to-head well below that point; they just could not reach the runoff.
+
+The dashed line shows the same sweep with 1,000 voters per district instead of 10,000. With fewer voters, random differences between districts are larger, so districts cross the tipping point over a much wider range.
+
+In the [web simulator](https://hansioux.github.io/starrrv/starrrv.html), the **STAR District Results** section shows this for a single run: a tile for every district, colored by which parties reached the runoff, and a step-by-step view of the selected district's scoring round and runoff.
+
 ## Purpose
 Simulate outcomes of STAR voting and Reweighted Range Voting hybrid district plus national party lists voting system and compare that with First Past the Post and MMP.
 
@@ -66,3 +75,19 @@ uv run starrrv.py -v 10000 -p 6 -d 79 -n 39 -m 0.7 -s 0.42 -t 0.02
 | `--save` | off | Save the generated ballots. Not implemented in this version. |
 
 The simulation uses a fixed random seed, so the same arguments always produce the same result.
+
+### Crossover sweep chart
+`star_sweep.py` runs the STAR district elections over a range of crossover values (`--star` in `starrrv.py`) and saves `star_sweep.png`, the chart in [Why the change is so steep](#why-the-change-is-so-steep):
+
+```bash
+uv run star_sweep.py --min 0.35 --max 0.50 --step 0.005
+```
+
+It accepts `-o`, `-v`, `-p`, `-d` and `-m` with the same meaning and defaults as `starrrv.py`, plus:
+
+| Argument | Default | Description |
+|---|---|---|
+| `--min` | `0.35` | Lowest crossover value. |
+| `--max` | `0.50` | Highest crossover value. |
+| `--step` | `0.005` | Step between crossover values. |
+| `-c`, `--compare-voters` | `1000` | Voters per district for the dashed comparison line. |
