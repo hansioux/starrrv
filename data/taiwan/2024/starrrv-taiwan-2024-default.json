@@ -67,7 +67,7 @@
       "runEverywhere": false
     },
     "勞動黨": {
-      "coalition": "none",
+      "coalition": "blue",
       "runEverywhere": false
     },
     "無黨籍": {
@@ -75,27 +75,27 @@
       "runEverywhere": false
     },
     "復康聯盟黨": {
-      "coalition": "none",
+      "coalition": "blue",
       "runEverywhere": false
     },
     "家庭基本收入": {
-      "coalition": "none",
+      "coalition": "blue",
       "runEverywhere": false
     },
     "中華聯合黨": {
-      "coalition": "none",
+      "coalition": "blue",
       "runEverywhere": false
     },
     "中華文化共和黨": {
-      "coalition": "none",
+      "coalition": "blue",
       "runEverywhere": false
     },
     "中華婦女黨": {
-      "coalition": "none",
+      "coalition": "blue",
       "runEverywhere": false
     },
     "台灣國民黨": {
-      "coalition": "none",
+      "coalition": "green",
       "runEverywhere": false
     },
     "司法正義黨": {
@@ -111,15 +111,15 @@
       "runEverywhere": false
     },
     "合一行動聯盟": {
-      "coalition": "none",
+      "coalition": "blue",
       "runEverywhere": false
     },
     "經濟黨": {
-      "coalition": "none",
+      "coalition": "blue",
       "runEverywhere": false
     },
     "台灣麻將最大黨": {
-      "coalition": "none",
+      "coalition": "green",
       "runEverywhere": false
     },
     "社會民主黨": {
@@ -127,15 +127,15 @@
       "runEverywhere": false
     },
     "中華愛國同心黨": {
-      "coalition": "none",
+      "coalition": "blue",
       "runEverywhere": false
     },
     "興中同盟會": {
-      "coalition": "none",
+      "coalition": "blue",
       "runEverywhere": false
     },
     "台灣革命黨": {
-      "coalition": "none",
+      "coalition": "green",
       "runEverywhere": false
     },
     "喜樂島聯盟": {
