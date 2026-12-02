@@ -37,6 +37,10 @@
             background: #191919; color: #f9fafb; font-size: 12px; line-height: 1.4;
             padding: 6px 8px; border-radius: 6px;
         }
+        dialog.explain { max-width: 40rem; width: calc(100% - 32px); border-radius: 12px; padding: 0; }
+        dialog.explain::backdrop { background: rgba(17, 24, 39, 0.5); }
+        dialog.explain ol { list-style: decimal; padding-left: 1.25rem; }
+        dialog.explain ol li + li { margin-top: 0.5rem; }
         .config-table select { font-size: 13px; padding: 2px 24px 2px 6px; border-radius: 6px; border: 1px solid #d1d5db; }
         .config-table td, .config-table th { padding: 4px 6px; }
         .btn { font-size: 13px; padding: 5px 10px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; }
@@ -49,7 +53,11 @@
         <header class="text-center mb-8">
             <h1 class="text-4xl font-bold text-gray-900">Taiwan 2024: STAR + RRV Simulator</h1>
             <p class="text-lg text-gray-600 mt-2">The 2024 Legislative Yuan election re-run with STAR districts and an RRV party list, compared with the actual FPTP + party list result and MMP.</p>
-            <p class="text-sm text-gray-500 mt-1"><a class="underline" href="starrrv.html">Generic simulator</a></p>
+            <p class="text-sm text-gray-500 mt-1 space-x-3">
+                <a class="underline" href="starrrv.html">Generic simulator</a>
+                <a class="underline" href="#how-star" data-explain="explain-star">How STAR voting works</a>
+                <a class="underline" href="#how-rrv" data-explain="explain-rrv">How RRV works</a>
+            </p>
         </header>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -203,6 +211,41 @@
         </footer>
     </div>
     <div id="map-tooltip" class="hidden"></div>
+
+    <!-- Explanations -->
+    <dialog id="explain-star" class="explain" aria-labelledby="explain-star-title">
+        <div class="p-6 space-y-3 text-gray-700">
+            <div class="flex items-start justify-between gap-4">
+                <h2 id="explain-star-title" class="text-xl font-bold text-gray-900">STAR voting (district seats)</h2>
+                <button type="button" class="close-explain btn" aria-label="Close">✕</button>
+            </div>
+            <p>STAR stands for <strong>Score Then Automatic Runoff</strong>. Voters give every candidate a score from 0 to 5. Giving the same score to several candidates is allowed, and an unscored candidate gets 0.</p>
+            <ol>
+                <li><strong>Scoring round:</strong> add up each candidate's scores. The two candidates with the highest totals are the finalists.</li>
+                <li><strong>Automatic runoff:</strong> each ballot counts as one vote for whichever finalist it scored higher. Ballots that score both finalists the same count for neither. The finalist preferred on more ballots wins. If the runoff is tied, the finalist with the higher total score wins.</li>
+            </ol>
+            <p><strong>Why it matters:</strong> under FPTP, voting for a small party can split the vote and help the candidate you like least, so many voters pick the larger party instead. With STAR you can give your favorite a 5 and still score the larger party in your coalition, so supporting a small party does not waste your vote.</p>
+            <p class="text-sm text-gray-500">In this simulator, select a district on the map to see its scoring round and runoff step by step.</p>
+        </div>
+    </dialog>
+    <dialog id="explain-rrv" class="explain" aria-labelledby="explain-rrv-title">
+        <div class="p-6 space-y-3 text-gray-700">
+            <div class="flex items-start justify-between gap-4">
+                <h2 id="explain-rrv-title" class="text-xl font-bold text-gray-900">Reweighted Range Voting (national party list seats)</h2>
+                <button type="button" class="close-explain btn" aria-label="Close">✕</button>
+            </div>
+            <p>On the same ballot, voters also score each party from 0 to 5. RRV fills the party list seats one at a time, to maximize total voter satisfaction while keeping the result proportional.</p>
+            <ol>
+                <li>Every ballot starts with a weight of 1.</li>
+                <li>Each party's total is the sum of its scores, multiplied by each ballot's weight.</li>
+                <li>The party with the highest total wins a seat. A party can win more than one seat.</li>
+                <li>Ballots that helped elect winners count for less from then on. Each ballot's new weight is 1 / (1 + SUM / 5), where SUM is the total score it gave to the seats won so far (a party's score counts once for each seat it has won).</li>
+                <li>Repeat steps 2–4 until all party list seats are filled.</li>
+            </ol>
+            <p><strong>Why it matters:</strong> voters whose favorite parties have already won seats have less say over the next seats. Voters who are still unrepresented get more say, so seats are spread in proportion to support.</p>
+            <p class="text-sm text-gray-500">Parties below the national seat threshold (their share of all scores) are not eligible for seats.</p>
+        </div>
+    </dialog>
 
     <script>
         const D = window.TAIWAN_2024;
@@ -1200,6 +1243,17 @@
         renderPartyConfig();
         renderCandidateConfig();
         renderSavedConfigs();
+
+        // Explanation pop-ups
+        document.querySelectorAll('[data-explain]').forEach(link => link.addEventListener('click', e => {
+            e.preventDefault();
+            document.getElementById(link.dataset.explain).showModal();
+        }));
+        document.querySelectorAll('dialog.explain').forEach(dialog => {
+            dialog.querySelector('.close-explain').addEventListener('click', () => dialog.close());
+            // Clicking the backdrop closes the dialog
+            dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+        });
         document.getElementById('run-simulation').addEventListener('click', runSimulation);
         runSimulation();
     </script>
