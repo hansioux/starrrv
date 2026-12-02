@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "election": "taiwan-2024",
+  "parties": {
+    "小民參政歐巴桑聯盟": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "台灣綠黨": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "臺灣雙語無法黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "台灣基進": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "中華統一促進黨": {
+      "coalition": "blue",
+      "runEverywhere": false
+    },
+    "民主進步黨": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "制度救世島": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "時代力量": {
+      "coalition": "green",
+      "runEverywhere": true
+    },
+    "中國國民黨": {
+      "coalition": "blue",
+      "runEverywhere": false
+    },
+    "司法改革黨": {
+      "coalition": "blue",
+      "runEverywhere": false
+    },
+    "新黨": {
+      "coalition": "blue",
+      "runEverywhere": false
+    },
+    "台灣民眾黨": {
+      "coalition": "blue",
+      "runEverywhere": true
+    },
+    "台灣維新": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "親民黨": {
+      "coalition": "blue",
+      "runEverywhere": false
+    },
+    "人民最大黨": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "台灣團結聯盟": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "勞動黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "無黨籍": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "復康聯盟黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "家庭基本收入": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "中華聯合黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "中華文化共和黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "中華婦女黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "台灣國民黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "司法正義黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "人民民主黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "台灣整復師聯盟工黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "合一行動聯盟": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "經濟黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "台灣麻將最大黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "社會民主黨": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "中華愛國同心黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "興中同盟會": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "台灣革命黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "喜樂島聯盟": {
+      "coalition": "green",
+      "runEverywhere": false
+    }
+  },
+  "candidates": {
+    "苗栗縣第1選舉區|陳超明": "blue",
+    "嘉義縣第2選舉區|林國慶": "blue",
+    "屏東縣第2選舉區|蘇孟淳": "blue",
+    "臺南市第2選舉區|陳昆和": "blue",
+    "臺南市第4選舉區|李全教": "blue",
+    "高雄市第1選舉區|林義迪": "blue",
+    "苗栗縣第2選舉區|曾玟學": "green",
+    "桃園市第6選舉區|趙正宇": "green",
+    "山地原住民|李我要單列族名我的布農族名字是Savungaz Valincinan": "green",
+    "山地原住民|高金素梅": "blue",
+    "山地原住民|張子孝": "blue",
+    "山地原住民|林果": "green",
+    "平地原住民|吳建智咖啡哥": "blue",
+    "平地原住民|忠仁．達祿斯": "blue",
+    "平地原住民|陳政宗": "blue",
+    "平地原住民|高美珠": "blue",
+    "雲林縣第1選舉區|陳俊龍": "blue",
+    "金門縣選舉區|洪和成": "blue",
+    "花蓮縣選舉區|許願神": "blue",
+    "臺東縣選舉區|劉櫂豪": "green",
+    "臺東縣選舉區|陳長宏": "green",
+    "臺東縣選舉區|許瑞貴": "blue",
+    "臺南市第1選舉區|侯陸太": "green",
+    "臺南市第1選舉區|魏耀乾": "green",
+    "臺北市第8選舉區|夏萬浪": "blue",
+    "臺北市第7選舉區|陳韋安": "blue",
+    "臺北市第5選舉區|孫智麗": "blue",
+    "臺北市第5選舉區|于美人": "green",
+    "臺北市第1選舉區|侯漢廷": "blue",
+    "臺中市第6選舉區|紀文清": "green",
+    "臺中市第4選舉區|陳志彬": "blue",
+    "臺中市第1選舉區|劉燈鐘": "blue",
+    "臺中市第1選舉區|賴信全": "green",
+    "桃園市第6選舉區|葉堂宇": "blue",
+    "桃園市第4選舉區|黃明莉": "blue",
+    "桃園市第2選舉區|王思玟": "green",
+    "桃園市第1選舉區|馬治薇": "blue",
+    "新竹市選舉區|柯美蘭": "blue",
+    "新北市第12選舉區|楊木火": "green",
+    "新北市第12選舉區|黃瑞傳": "blue",
+    "新北市第11選舉區|鄭添泉": "green",
+    "新北市第4選舉區|蘇輝湟": "green",
+    "新北市第4選舉區|洪懿馥": "green",
+    "新北市第3選舉區|蘇卿彥": "green",
+    "彰化縣第3選舉區|洪建興": "green",
+    "彰化縣第1選舉區|蘇群傑": "blue",
+    "屏東縣第1選舉區|曾鈺庭": "blue",
+    "宜蘭縣選舉區|林錦坤": "green",
+    "基隆市選舉區|王醒之": "green",
+    "嘉義縣第2選舉區|廖昱婧": "blue",
+    "嘉義市選舉區|簡明廉": "blue",
+    "南投縣第2選舉區|陳癸佑": "green"
+  }
+}

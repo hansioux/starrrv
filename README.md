@@ -3,6 +3,9 @@
 Run web-based simulation:
 [https://hansioux.github.io/starrrv/starrrv.html](https://hansioux.github.io/starrrv/starrrv.html)
 
+Run the Taiwan 2024 Legislative Yuan simulation:
+[https://hansioux.github.io/starrrv/starrrv_taiwan.html](https://hansioux.github.io/starrrv/starrrv_taiwan.html)
+
 ![Simulated STAR + RRV election result, 40% of major party voters scoring minor parties higher](/assets/images/result.png "Simulated STAR + RRV election result: 40% of major party voters score minor parties higher")
 
 ![Simulated STAR + RRV election result, 42% of major party voters scoring minor parties higher](/assets/images/result_42.png "Simulated STAR + RRV election result: 42% of major party voters score minor parties higher")
@@ -91,3 +94,17 @@ It accepts `-o`, `-v`, `-p`, `-d` and `-m` with the same meaning and defaults as
 | `--max` | `0.50` | Highest crossover value. |
 | `--step` | `0.005` | Step between crossover values. |
 | `-c`, `--compare-voters` | `1000` | Voters per district for the dashed comparison line. |
+
+## Taiwan 2024 Simulator
+[`starrrv_taiwan.html`](https://hansioux.github.io/starrrv/starrrv_taiwan.html) re-runs Taiwan's 2024 Legislative Yuan election (73 districts, 34 party list seats, 5% threshold, 6 indigenous seats) with STAR districts and an RRV party list. It compares the result with what actually happened under FPTP + party list, and with MMP.
+
+- **Ballots from real results:** each simulated voter has a district vote and a party list vote, sampled from that district's 2024 results. Only the totals of each are published, so votes are paired first within the same party, then within the same coalition, then in proportion. The party list vote is treated as the voter's favorite party.
+- **Coalitions:** the KMT leads the blue coalition (with the TPP) and the DPP leads the green one. Voters score their coalition's other parties and candidates above the rest. You can set the coalition of each party and candidate, then save setups in the browser or export/import them as JSON files.
+- **Map:** an interactive map of the 73 districts, colored by STAR winner, 2024 winner, STAR finalists or changed seats. Select a district to see its STAR scoring round and runoff next to the actual 2024 result.
+- **Indigenous seats:** kept at their actual 2024 results in every system.
+
+The page reads `data/taiwan/2024/taiwan_2024.js`, which `taiwan_data.py` builds from the Central Election Commission's polling station results (ods files from db.cec.gov.tw in `data/taiwan/2024/`) and the Ministry of the Interior's village boundaries ([taiwan-atlas](https://github.com/dkaoster/taiwan-atlas), downloaded on first run). Villages are grouped into districts using the CEC's polling station data, so districts that split a township are drawn correctly:
+
+```bash
+uv run --group taiwan taiwan_data.py
+```
