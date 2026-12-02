@@ -43,6 +43,7 @@
         dialog.explain ol li + li { margin-top: 0.5rem; }
         .config-table select { font-size: 13px; padding: 2px 24px 2px 6px; border-radius: 6px; border: 1px solid #d1d5db; }
         .config-table td, .config-table th { padding: 4px 6px; }
+        #seat-summary th, .config-table th { white-space: nowrap; }
         .btn { font-size: 13px; padding: 5px 10px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; }
         .btn:hover { background: #f3f4f6; }
     </style>
@@ -51,12 +52,13 @@
 
     <div class="container mx-auto p-4 md:p-8">
         <header class="text-center mb-8">
-            <h1 class="text-4xl font-bold text-gray-900">Taiwan 2024: STAR + RRV Simulator</h1>
-            <p class="text-lg text-gray-600 mt-2">The 2024 Legislative Yuan election re-run with STAR districts and an RRV party list, compared with the actual FPTP + party list result and MMP.</p>
+            <h1 class="text-4xl font-bold text-gray-900" data-i18n="h1">Taiwan 2024: STAR + RRV Simulator</h1>
+            <p class="text-lg text-gray-600 mt-2" data-i18n="subtitle">The 2024 Legislative Yuan election re-run with STAR districts and an RRV party list, compared with the actual FPTP + party list result and MMP.</p>
             <p class="text-sm text-gray-500 mt-1 space-x-3">
-                <a class="underline" href="starrrv.html">Generic simulator</a>
-                <a class="underline" href="#how-star" data-explain="explain-star">How STAR voting works</a>
-                <a class="underline" href="#how-rrv" data-explain="explain-rrv">How RRV works</a>
+                <a class="underline" href="starrrv.html" data-i18n="link_generic">Generic simulator</a>
+                <a class="underline" href="#how-star" data-explain="explain-star" data-i18n="link_star">How STAR voting works</a>
+                <a class="underline" href="#how-rrv" data-explain="explain-rrv" data-i18n="link_rrv">How RRV works</a>
+                <button id="lang-toggle" type="button" class="btn ml-2" lang="zh-Hant-TW">中文</button>
             </p>
         </header>
 
@@ -64,27 +66,27 @@
             <!-- Left column: parameters, coalitions, seat summary -->
             <div class="lg:col-span-1 space-y-8">
                 <div class="bg-white p-6 rounded-xl shadow-lg">
-                    <h2 class="text-2xl font-bold mb-6 border-b pb-3">Parameters</h2>
+                    <h2 class="text-2xl font-bold mb-6 border-b pb-3" data-i18n="params_title">Parameters</h2>
                     <div class="space-y-6">
                         <div>
-                            <label for="voters" class="block font-medium text-gray-700">Simulated Voters per District</label>
+                            <label for="voters" class="block font-medium text-gray-700" data-i18n="voters_label">Simulated Voters per District</label>
                             <input type="number" id="voters" value="10000" min="100" step="1000" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
-                            <p class="text-xs text-gray-500 mt-1">A sample of each district's real voters. National results are weighted by each district's real turnout.</p>
+                            <p class="text-xs text-gray-500 mt-1" data-i18n="voters_help">A sample of each district's real voters. National results are weighted by each district's real turnout.</p>
                         </div>
                         <div>
-                            <label for="national" class="block font-medium text-gray-700">National Party List Seats</label>
+                            <label for="national" class="block font-medium text-gray-700" data-i18n="national_label">National Party List Seats</label>
                             <input type="number" id="national" value="34" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                         </div>
                         <div class="pt-4 border-t">
-                            <label for="star" class="block font-medium text-gray-700">Ratio of FPTP Major Party Voters Scoring a Coalition Party Higher (STAR)</label>
+                            <label for="star" class="block font-medium text-gray-700" data-i18n="star_label">Ratio of FPTP Major Party Voters Scoring a Coalition Party Higher (STAR)</label>
                             <div class="flex items-center space-x-4 mt-1">
                                 <input type="range" id="star" min="0" max="1" step="0.01" value="0.25" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
                                 <span id="star-value" class="font-semibold text-indigo-600 w-12 text-right">25%</span>
                             </div>
-                            <p class="text-xs text-gray-500 mt-1">0% uses the 2024 votes as they are: a voter's party list vote is their favorite party. Raise it to move more KMT and DPP voters to their coalition partners.</p>
+                            <p class="text-xs text-gray-500 mt-1" data-i18n="star_help">0% uses the 2024 votes as they are: a voter's party list vote is their favorite party. Raise it to move more KMT and DPP voters to their coalition partners.</p>
                         </div>
                         <div>
-                            <label for="threshold" class="block font-medium text-gray-700">National Seat Threshold</label>
+                            <label for="threshold" class="block font-medium text-gray-700" data-i18n="threshold_label">National Seat Threshold</label>
                             <div class="flex items-center space-x-4 mt-1">
                                 <input type="range" id="threshold" min="0" max="0.1" step="0.005" value="0.05" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
                                 <span id="threshold-value" class="font-semibold text-indigo-600 w-12 text-right">5.0%</span>
@@ -92,27 +94,25 @@
                         </div>
                         <label class="flex items-start gap-2 text-gray-700">
                             <input type="checkbox" id="indigenous" checked class="mt-1 rounded border-gray-300">
-                            <span>Include the 6 indigenous seats<span class="block text-xs text-gray-500">Kept at their actual 2024 results in every system.</span></span>
+                            <span><span data-i18n="indigenous_label">Include the 6 indigenous seats</span><span class="block text-xs text-gray-500" data-i18n="indigenous_help">Kept at their actual 2024 results in every system.</span></span>
                         </label>
                     </div>
                     <div class="mt-8">
-                        <button id="run-simulation" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 transition duration-300 shadow-md">
-                            Run Simulation
-                        </button>
+                        <button id="run-simulation" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 transition duration-300 shadow-md" data-i18n="run">Run Simulation</button>
                     </div>
                 </div>
 
                 <!-- Seat Summary (shown after a simulation) -->
                 <div id="seat-summary" class="hidden bg-white p-6 rounded-xl shadow-lg">
-                    <h2 class="text-2xl font-bold mb-4 border-b pb-3">Seat Summary</h2>
+                    <h2 class="text-2xl font-bold mb-4 border-b pb-3" data-i18n="summary_title">Seat Summary</h2>
                     <table class="w-full text-left text-sm">
                         <thead>
                             <tr class="text-gray-500 border-b">
-                                <th class="py-2 font-medium">System</th>
-                                <th class="py-2 pl-2 font-medium text-right">Green</th>
-                                <th class="py-2 pl-2 font-medium text-right">Blue</th>
-                                <th class="py-2 pl-2 font-medium text-right">Unaligned</th>
-                                <th class="py-2 pl-2 font-medium text-right">Total</th>
+                                <th class="py-2 font-medium" data-i18n="th_system">System</th>
+                                <th class="py-2 pl-2 font-medium text-right" data-i18n="th_green">Green</th>
+                                <th class="py-2 pl-2 font-medium text-right" data-i18n="th_blue">Blue</th>
+                                <th class="py-2 pl-2 font-medium text-right" data-i18n="th_none">Unaligned</th>
+                                <th class="py-2 pl-2 font-medium text-right" data-i18n="th_total">Total</th>
                             </tr>
                         </thead>
                         <tbody id="coalition-summary-body"></tbody>
@@ -120,9 +120,9 @@
                     <table class="w-full text-left text-sm mt-5">
                         <thead>
                             <tr class="text-gray-500 border-b">
-                                <th class="py-2 font-medium">System</th>
-                                <th class="py-2 pl-2 font-medium text-right">KMT + DPP</th>
-                                <th class="py-2 pl-2 font-medium text-right">Other</th>
+                                <th class="py-2 font-medium" data-i18n="th_system">System</th>
+                                <th class="py-2 pl-2 font-medium text-right" data-i18n="th_major">KMT + DPP</th>
+                                <th class="py-2 pl-2 font-medium text-right" data-i18n="th_other">Other</th>
                             </tr>
                         </thead>
                         <tbody id="major-summary-body"></tbody>
@@ -132,59 +132,59 @@
 
                 <!-- Coalition configuration -->
                 <div class="bg-white p-6 rounded-xl shadow-lg">
-                    <h2 class="text-2xl font-bold mb-2 border-b pb-3">Coalition Leaning</h2>
-                    <p class="text-sm text-gray-600 mb-4">The KMT leads the blue coalition and the DPP the green one. Voters score parties and candidates in their own coalition above the others. Changes take effect on the next run.</p>
+                    <h2 class="text-2xl font-bold mb-2 border-b pb-3" data-i18n="coalition_title">Coalition Leaning</h2>
+                    <p class="text-sm text-gray-600 mb-4" data-i18n="coalition_intro">The KMT leads the blue coalition and the DPP the green one. Voters score parties and candidates in their own coalition above the others. Changes take effect on the next run.</p>
 
                     <div class="space-y-2 mb-5">
                         <div class="flex flex-wrap gap-2 items-center">
-                            <label for="saved-configs" class="text-sm font-medium">Saved</label>
+                            <label for="saved-configs" class="text-sm font-medium" data-i18n="saved_label">Saved</label>
                             <select id="saved-configs" class="flex-1 min-w-0 text-sm rounded-md border-gray-300"></select>
-                            <button id="load-config" class="btn" type="button">Load</button>
-                            <button id="delete-config" class="btn" type="button">Delete</button>
+                            <button id="load-config" class="btn" type="button" data-i18n="load">Load</button>
+                            <button id="delete-config" class="btn" type="button" data-i18n="delete">Delete</button>
                         </div>
                         <div class="flex flex-wrap gap-2 items-center">
                             <input id="config-name" type="text" placeholder="Name this setup" class="flex-1 min-w-0 text-sm rounded-md border-gray-300">
-                            <button id="save-config" class="btn" type="button">Save</button>
+                            <button id="save-config" class="btn" type="button" data-i18n="save">Save</button>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <button id="export-config" class="btn" type="button">Export file</button>
-                            <button id="import-config" class="btn" type="button">Import file</button>
+                            <button id="export-config" class="btn" type="button" data-i18n="export">Export file</button>
+                            <button id="import-config" class="btn" type="button" data-i18n="import">Import file</button>
                             <input id="import-file" type="file" accept="application/json,.json" class="hidden">
-                            <button id="reset-config" class="btn" type="button">Reset to defaults</button>
+                            <button id="reset-config" class="btn" type="button" data-i18n="reset">Reset to defaults</button>
                         </div>
                         <p id="config-status" class="text-xs text-gray-500" role="status"></p>
                     </div>
 
-                    <h3 class="font-semibold mb-1">Parties</h3>
-                    <p class="text-xs text-gray-500 mb-2">"All": under STAR there is no spoiler effect, so the party runs a candidate in every district that it skipped in 2024.</p>
+                    <h3 class="font-semibold mb-1" data-i18n="parties_h">Parties</h3>
+                    <p class="text-xs text-gray-500 mb-2" data-i18n="parties_help">"All": under STAR there is no spoiler effect, so the party runs a candidate in every district that it skipped in 2024.</p>
                     <div class="overflow-x-auto">
                         <table class="config-table w-full text-sm">
                             <thead><tr class="text-gray-500 border-b text-left">
-                                <th class="font-medium">Party</th>
-                                <th class="font-medium text-right">List vote</th>
-                                <th class="font-medium">Leaning</th>
-                                <th class="font-medium text-center" title="Runs a candidate in all districts">All</th>
+                                <th class="font-medium" data-i18n="th_party">Party</th>
+                                <th class="font-medium text-right" data-i18n="th_listvote">List vote</th>
+                                <th class="font-medium" data-i18n="th_leaning">Leaning</th>
+                                <th class="font-medium text-center" title="Runs a candidate in all districts" data-i18n="th_all">All</th>
                             </tr></thead>
                             <tbody id="party-config"></tbody>
                         </table>
                     </div>
                     <details class="mt-3">
-                        <summary class="text-sm cursor-pointer text-gray-700">Parties that only ran district candidates (<span id="district-party-count"></span>)</summary>
+                        <summary class="text-sm cursor-pointer text-gray-700"><span data-i18n="district_only">Parties that only ran district candidates</span> (<span id="district-party-count"></span>)</summary>
                         <table class="config-table w-full text-sm mt-2"><tbody id="district-party-config"></tbody></table>
                     </details>
 
-                    <h3 class="font-semibold mt-6 mb-1">Candidates</h3>
-                    <p class="text-xs text-gray-500 mb-2">A candidate follows their party's coalition unless set here. Independents without a setting are unaligned.</p>
+                    <h3 class="font-semibold mt-6 mb-1" data-i18n="candidates_h">Candidates</h3>
+                    <p class="text-xs text-gray-500 mb-2" data-i18n="candidates_help">A candidate follows their party's coalition unless set here. Independents without a setting are unaligned.</p>
                     <div class="flex flex-wrap gap-3 items-center mb-2">
                         <input id="candidate-search" type="search" placeholder="Search name, party or district" class="flex-1 min-w-0 text-sm rounded-md border-gray-300">
-                        <label class="text-sm flex items-center gap-1"><input id="independents-only" type="checkbox" checked class="rounded border-gray-300"> Independents only</label>
+                        <label class="text-sm flex items-center gap-1"><input id="independents-only" type="checkbox" checked class="rounded border-gray-300"> <span data-i18n="independents_only">Independents only</span></label>
                     </div>
                     <div class="max-h-96 overflow-y-auto border rounded-md">
                         <table class="config-table w-full text-sm">
                             <thead class="sticky top-0 bg-white"><tr class="text-gray-500 border-b text-left">
-                                <th class="font-medium">Candidate</th>
-                                <th class="font-medium text-right">Votes</th>
-                                <th class="font-medium">Leaning</th>
+                                <th class="font-medium" data-i18n="th_candidate">Candidate</th>
+                                <th class="font-medium text-right" data-i18n="th_votes">Votes</th>
+                                <th class="font-medium" data-i18n="th_leaning">Leaning</th>
                             </tr></thead>
                             <tbody id="candidate-config"></tbody>
                         </table>
@@ -194,20 +194,20 @@
 
             <!-- Results -->
             <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg">
-                <h2 class="text-2xl font-bold mb-4 border-b pb-3">Results</h2>
+                <h2 class="text-2xl font-bold mb-4 border-b pb-3" data-i18n="results_title">Results</h2>
                 <div id="loading" class="hidden text-center py-16">
                     <svg class="animate-spin h-10 w-10 text-indigo-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    <p class="mt-4 text-gray-600 font-medium">Running simulation...</p>
+                    <p class="mt-4 text-gray-600 font-medium" data-i18n="running">Running simulation...</p>
                 </div>
                 <div id="results-container" class="space-y-8"></div>
             </div>
         </div>
 
         <footer class="text-xs text-gray-500 mt-8 space-y-1">
-            <p>Election data: Central Election Commission (db.cec.gov.tw), 11th Legislative Yuan election, January 13, 2024. District boundaries: Ministry of the Interior village boundaries via <a class="underline" href="https://github.com/dkaoster/taiwan-atlas">taiwan-atlas</a>, grouped into electoral districts with the CEC's polling station data.</p>
+            <p data-i18n="footer">Election data: Central Election Commission (db.cec.gov.tw), 11th Legislative Yuan election, January 13, 2024. District boundaries: Ministry of the Interior village boundaries via <a class="underline" href="https://github.com/dkaoster/taiwan-atlas">taiwan-atlas</a>, grouped into electoral districts with the CEC's polling station data.</p>
         </footer>
     </div>
     <div id="map-tooltip" class="hidden"></div>
@@ -216,34 +216,34 @@
     <dialog id="explain-star" class="explain" aria-labelledby="explain-star-title">
         <div class="p-6 space-y-3 text-gray-700">
             <div class="flex items-start justify-between gap-4">
-                <h2 id="explain-star-title" class="text-xl font-bold text-gray-900">STAR voting (district seats)</h2>
+                <h2 id="explain-star-title" class="text-xl font-bold text-gray-900" data-i18n="star_title">STAR voting (district seats)</h2>
                 <button type="button" class="close-explain btn" aria-label="Close">✕</button>
             </div>
-            <p>STAR stands for <strong>Score Then Automatic Runoff</strong>. Voters give every candidate a score from 0 to 5. Giving the same score to several candidates is allowed, and an unscored candidate gets 0.</p>
+            <p data-i18n="star_p1">STAR stands for <strong>Score Then Automatic Runoff</strong>. Voters give every candidate a score from 0 to 5. Giving the same score to several candidates is allowed, and an unscored candidate gets 0.</p>
             <ol>
-                <li><strong>Scoring round:</strong> add up each candidate's scores. The two candidates with the highest totals are the finalists.</li>
-                <li><strong>Automatic runoff:</strong> each ballot counts as one vote for whichever finalist it scored higher. Ballots that score both finalists the same count for neither. The finalist preferred on more ballots wins. If the runoff is tied, the finalist with the higher total score wins.</li>
+                <li data-i18n="star_li1"><strong>Scoring round:</strong> add up each candidate's scores. The two candidates with the highest totals are the finalists.</li>
+                <li data-i18n="star_li2"><strong>Automatic runoff:</strong> each ballot counts as one vote for whichever finalist it scored higher. Ballots that score both finalists the same count for neither. The finalist preferred on more ballots wins. If the runoff is tied, the finalist with the higher total score wins.</li>
             </ol>
-            <p><strong>Why it matters:</strong> under FPTP, voting for a small party can split the vote and help the candidate you like least, so many voters pick the larger party instead. With STAR you can give your favorite a 5 and still score the larger party in your coalition, so supporting a small party does not waste your vote.</p>
-            <p class="text-sm text-gray-500">In this simulator, select a district on the map to see its scoring round and runoff step by step.</p>
+            <p data-i18n="star_p2"><strong>Why it matters:</strong> under FPTP, voting for a small party can split the vote and help the candidate you like least, so many voters pick the larger party instead. With STAR you can give your favorite a 5 and still score the larger party in your coalition, so supporting a small party does not waste your vote.</p>
+            <p class="text-sm text-gray-500" data-i18n="star_p3">In this simulator, select a district on the map to see its scoring round and runoff step by step.</p>
         </div>
     </dialog>
     <dialog id="explain-rrv" class="explain" aria-labelledby="explain-rrv-title">
         <div class="p-6 space-y-3 text-gray-700">
             <div class="flex items-start justify-between gap-4">
-                <h2 id="explain-rrv-title" class="text-xl font-bold text-gray-900">Reweighted Range Voting (national party list seats)</h2>
+                <h2 id="explain-rrv-title" class="text-xl font-bold text-gray-900" data-i18n="rrv_title">Reweighted Range Voting (national party list seats)</h2>
                 <button type="button" class="close-explain btn" aria-label="Close">✕</button>
             </div>
-            <p>On the same ballot, voters also score each party from 0 to 5. RRV fills the party list seats one at a time, to maximize total voter satisfaction while keeping the result proportional.</p>
+            <p data-i18n="rrv_p1">On the same ballot, voters also score each party from 0 to 5. RRV fills the party list seats one at a time, to maximize total voter satisfaction while keeping the result proportional.</p>
             <ol>
-                <li>Every ballot starts with a weight of 1.</li>
-                <li>Each party's total is the sum of its scores, multiplied by each ballot's weight.</li>
-                <li>The party with the highest total wins a seat. A party can win more than one seat.</li>
-                <li>Ballots that helped elect winners count for less from then on. Each ballot's new weight is 1 / (1 + SUM / 5), where SUM is the total score it gave to the seats won so far (a party's score counts once for each seat it has won).</li>
-                <li>Repeat steps 2–4 until all party list seats are filled.</li>
+                <li data-i18n="rrv_li1">Every ballot starts with a weight of 1.</li>
+                <li data-i18n="rrv_li2">Each party's total is the sum of its scores, multiplied by each ballot's weight.</li>
+                <li data-i18n="rrv_li3">The party with the highest total wins a seat. A party can win more than one seat.</li>
+                <li data-i18n="rrv_li4">Ballots that helped elect winners count for less from then on. Each ballot's new weight is 1 / (1 + SUM / 5), where SUM is the total score it gave to the seats won so far (a party's score counts once for each seat it has won).</li>
+                <li data-i18n="rrv_li5">Repeat steps 2–4 until all party list seats are filled.</li>
             </ol>
-            <p><strong>Why it matters:</strong> voters whose favorite parties have already won seats have less say over the next seats. Voters who are still unrepresented get more say, so seats are spread in proportion to support.</p>
-            <p class="text-sm text-gray-500">Parties below the national seat threshold (their share of all scores) are not eligible for seats.</p>
+            <p data-i18n="rrv_p2"><strong>Why it matters:</strong> voters whose favorite parties have already won seats have less say over the next seats. Voters who are still unrepresented get more say, so seats are spread in proportion to support.</p>
+            <p class="text-sm text-gray-500" data-i18n="rrv_p3">Parties below the national seat threshold (their share of all scores) are not eligible for seats.</p>
         </div>
     </dialog>
 
@@ -255,13 +255,259 @@
             throw new Error('Taiwan data not loaded');
         }
 
+        // --- Language: Traditional Chinese for Traditional Chinese or Taiwan locales, else English ---
+        // ?lang=zh or ?lang=en, or the language button, overrides the browser setting.
+        const STORAGE_LANG = 'starrrv-taiwan-lang';
+        function isTraditionalChineseOrTaiwan(tag) {
+            const t = String(tag || '').toLowerCase();
+            return t.startsWith('zh-hant') || /^zh-(tw|hk|mo)(-|$)/.test(t) || /-tw(-|$)/.test(t);
+        }
+        function detectLanguage() {
+            const param = new URLSearchParams(location.search).get('lang');
+            if (param) return /^zh/i.test(param) ? 'zh' : 'en';
+            try {
+                const saved = localStorage.getItem(STORAGE_LANG);
+                if (saved === 'zh' || saved === 'en') return saved;
+            } catch (e) { /* storage unavailable */ }
+            const locales = [
+                navigator.languages && navigator.languages[0],
+                navigator.language,
+                Intl.DateTimeFormat().resolvedOptions().locale,
+            ];
+            return locales.some(isTraditionalChineseOrTaiwan) ? 'zh' : 'en';
+        }
+        let LANG = detectLanguage();
+        const zh = () => LANG === 'zh';
+
+        // Static page text in Traditional Chinese, keyed by data-i18n. English stays in the HTML.
+        const STATIC_ZH = {
+            h1: '2024 台灣立委選舉：STAR + RRV 模擬器',
+            subtitle: '以 STAR 區域選舉與 RRV 政黨名單重跑 2024 年立法委員選舉，並與實際的相對多數決＋政黨名單結果及聯立制（MMP）比較。',
+            link_generic: '通用模擬器',
+            link_star: 'STAR 投票如何運作',
+            link_rrv: 'RRV 如何運作',
+            params_title: '參數',
+            voters_label: '每選區模擬選民數',
+            voters_help: '從每個選區的真實選民中抽樣。全國結果依各選區實際有效票數加權。',
+            national_label: '不分區政黨名單席次',
+            star_label: 'FPTP 大黨選民中給同陣營政黨較高分的比例（STAR）',
+            star_help: '0% 代表直接使用 2024 年的選票：選民的政黨票即為其最支持的政黨。調高此值，會讓更多國民黨與民進黨選民轉而支持同陣營的其他政黨。',
+            threshold_label: '不分區席次門檻',
+            indigenous_label: '納入 6 席原住民立委',
+            indigenous_help: '各制度皆維持 2024 年實際結果。',
+            run: '執行模擬',
+            summary_title: '席次總覽',
+            th_system: '制度',
+            th_green: '泛綠',
+            th_blue: '泛藍',
+            th_none: '中立',
+            th_total: '合計',
+            th_major: '國民黨＋民進黨',
+            th_other: '其他',
+            coalition_title: '陣營傾向',
+            coalition_intro: '國民黨領導泛藍陣營，民進黨領導泛綠陣營。選民給同陣營政黨與候選人的分數高於其他政黨。變更會在下次執行模擬時生效。',
+            saved_label: '已儲存',
+            load: '載入',
+            delete: '刪除',
+            save: '儲存',
+            export: '匯出檔案',
+            import: '匯入檔案',
+            reset: '恢復預設值',
+            parties_h: '政黨',
+            parties_help: '「全區」：STAR 沒有棄保效應，因此該政黨會在 2024 年未提名的每個選區推出候選人。',
+            th_party: '政黨',
+            th_listvote: '政黨票',
+            th_leaning: '傾向',
+            th_all: '全區',
+            district_only: '只提名區域候選人的政黨',
+            candidates_h: '候選人',
+            candidates_help: '候選人預設跟隨所屬政黨的傾向，除非在此另行設定。未設定的無黨籍候選人為中立。',
+            independents_only: '只顯示無黨籍',
+            th_candidate: '候選人',
+            th_votes: '得票率',
+            results_title: '結果',
+            running: '模擬執行中⋯',
+            footer: '選舉資料：中央選舉委員會（db.cec.gov.tw），第 11 屆立法委員選舉，2024 年 1 月 13 日。選區界線：內政部村里界圖，經 <a class="underline" href="https://github.com/dkaoster/taiwan-atlas">taiwan-atlas</a> 取得，並以中選會投開票所資料組成選舉區。',
+            star_title: 'STAR 投票（區域席次）',
+            star_p1: 'STAR 是 <strong>Score Then Automatic Runoff</strong>（先評分、再自動決選）的縮寫。選民為每位候選人評 0 到 5 分，可以給多位候選人相同分數，未評分的候選人以 0 分計。',
+            star_li1: '<strong>評分回合：</strong>加總每位候選人的得分，總分最高的兩位候選人進入決選。',
+            star_li2: '<strong>自動決選：</strong>每張選票會計給它評分較高的那位決選者。對兩位決選者給分相同的選票不計入任何一方。獲得較多選票偏好的決選者當選；若決選平手，由總分較高者當選。',
+            star_p2: '<strong>為什麼重要：</strong>在相對多數決下，投給小黨可能分散選票，反而幫助你最不喜歡的候選人，所以許多選民改投大黨。使用 STAR，你可以給最支持的候選人 5 分，同時也給同陣營的大黨高分，支持小黨不會浪費你的選票。',
+            star_p3: '在本模擬器中，點選地圖上的選區，即可逐步查看該選區的評分回合與決選。',
+            rrv_title: '重新加權評分投票 RRV（不分區政黨名單席次）',
+            rrv_p1: '在同一張選票上，選民也為每個政黨評 0 到 5 分。RRV 一次分配一席不分區席次，在維持比例代表性的同時，讓選民整體的滿意度最大化。',
+            rrv_li1: '每張選票的初始權重為 1。',
+            rrv_li2: '每個政黨的總分，是各選票給它的分數乘以該選票權重後的總和。',
+            rrv_li3: '總分最高的政黨獲得一席。一個政黨可以獲得多席。',
+            rrv_li4: '幫助選出當選者的選票，之後的影響力會降低。每張選票的新權重為 1 / (1 + SUM / 5)，SUM 是該選票給目前已當選席次的分數總和（政黨每贏得一席，其分數就計算一次）。',
+            rrv_li5: '重複步驟 2–4，直到所有不分區席次分配完畢。',
+            rrv_p2: '<strong>為什麼重要：</strong>最支持的政黨已經獲得席次的選民，對下一席的影響力較小；仍未獲得代表的選民影響力較大，因此席次會依支持度按比例分配。',
+            rrv_p3: '未達不分區席次門檻（占所有評分的比例）的政黨，不得分配席次。',
+        };
+        // Attributes: [selector, attribute, English, Chinese]
+        const STATIC_ATTRS = [
+            ['#config-name', 'placeholder', 'Name this setup', '為此設定命名'],
+            ['#candidate-search', 'placeholder', 'Search name, party or district', '搜尋姓名、政黨或選區'],
+            ['[data-i18n="th_all"]', 'title', 'Runs a candidate in all districts', '在所有選區推出候選人'],
+            ['.close-explain', 'aria-label', 'Close', '關閉'],
+        ];
+
+        // Text built by the script: a string or a function of its arguments
+        const TEXT = {
+            en: {
+                pageTitle: 'Taiwan 2024 STAR + RRV Simulator',
+                langButton: '中文',
+                green: 'Green', blue: 'Blue', none: 'Unaligned',
+                major: c => `${c} (major)`,
+                listSep: ', ',
+                changesSaved: 'Changes saved in this browser. Run the simulation to see them.',
+                runsEverywhere: p => `${p} runs in every district`,
+                followParty: c => `Party (${c})`,
+                noMatches: 'No matching candidates.',
+                noSaved: 'No saved setups',
+                enterName: 'Enter a name first.',
+                savedAs: n => `Saved "${n}" in this browser.`,
+                saveBlocked: 'This browser blocked saving. Use Export file instead.',
+                nothingToLoad: 'Nothing to load.',
+                loaded: n => `Loaded "${n}". Run the simulation to see it.`,
+                confirmDelete: n => `Delete the saved setup "${n}"?`,
+                deleted: n => `Deleted "${n}".`,
+                imported: f => `Imported ${f}. Run the simulation to see it.`,
+                invalidFile: f => `${f} is not a valid setup file.`,
+                confirmReset: 'Reset all coalitions to the defaults?',
+                resetDone: 'Reset to defaults. Run the simulation to see it.',
+                hypothetical: p => `${p} candidate`,
+                lowland: 'Lowland Indigenous', highland: 'Highland Indigenous',
+                sysStar: 'STAR + RRV', sysFptp: 'FPTP + Party List (actual)', sysMmp: 'MMP',
+                partDistrictStar: 'District (STAR)', partNationalRrv: 'National (RRV)',
+                partDistrictFptp: 'District (FPTP)', partHare: 'National (Hare quota)', partTopup: 'Top-up',
+                partIndigenous: 'Indigenous (actual)',
+                majorityNote: (m, t) => `A majority is ${m} of ${t} seats. Independents count toward the coalition set for them.`,
+                seats: 'Seats',
+                chartTitle: (name, thr) => `${name} (${thr}% Threshold)`,
+                pairMajor: 'Major vs major', pairMixed: 'Major vs minor', pairMinor: 'Minor vs minor',
+                modeStar: 'STAR winner', modeActual: '2024 winner', modePair: 'STAR finalists', modeChanged: 'Changed seats',
+                mapTitle: 'District Map',
+                mapIntro: 'Each of the 73 districts colored by its winner. Hover for a summary; select a district to see its STAR scoring round and runoff.',
+                mapColoring: 'Map coloring',
+                mapAria: 'Map of Taiwan legislative districts',
+                districtAria: (d, w, a) => `${d}: STAR winner ${w}; 2024 winner ${a}`,
+                tipFinalists: f => `STAR finalists: ${f.join(' vs ')}`,
+                tipWinner: w => `STAR winner: ${w}`,
+                tipActual: (w, p) => `2024 winner (FPTP): ${w}, ${p}`,
+                insets: { '連江縣': 'Matsu', '金門縣': 'Kinmen', '澎湖縣': 'Penghu' },
+                district: 'District',
+                step1: 'Step 1: Scoring round',
+                step1Desc: 'Average score from all simulated ballots (0-5). The two highest go to the runoff.',
+                closest: (c, gap, f) => `★ Finalist. Closest to the runoff: ${c}, ${gap} total points behind ${f}.`,
+                tiedOut: (c, f) => `★ Finalist. ${c} tied ${f} on total score and missed the runoff on ballot order.`,
+                hypoNote: 'Candidates without a name are added because their party is set to run in every district.',
+                step2: 'Step 2: Automatic runoff',
+                step2Desc: 'Each ballot counts for the finalist it scored higher. Equal scores count for neither.',
+                prefer: n => `Prefer ${n}`,
+                equal: 'Equal scores',
+                runoffTie: w => `Runoff tied; ${w} wins on higher total score.`,
+                winsRunoff: (w, won, lost) => `${w} wins the runoff, ${won} ballots to ${lost}.`,
+                onlyOne: w => `Only one candidate: ${w} wins.`,
+                actualTitle: 'Actual 2024 result (FPTP)',
+                sameWinner: 'STAR elects the same candidate.',
+                differentWinner: (w, a) => `STAR elects ${w} instead of ${a}.`,
+                legendSame: n => `Same winner as 2024 (${n})`,
+                infoTitle: 'Coalition Leaning',
+                infoLine: (label, major, members) => `${label}: ${major} (major)${members.length ? ', ' + members.join(', ') : ''}`,
+                changedCount: (c, t) => `STAR changes the winner in ${c} of ${t} districts.`,
+            },
+            zh: {
+                pageTitle: '2024 台灣立委選舉 STAR + RRV 模擬器',
+                langButton: 'English',
+                green: '泛綠', blue: '泛藍', none: '中立',
+                major: c => `${c}（大黨）`,
+                listSep: '、',
+                changesSaved: '變更已儲存在此瀏覽器。執行模擬即可查看結果。',
+                runsEverywhere: p => `${p}在所有選區推出候選人`,
+                followParty: c => `依政黨（${c}）`,
+                noMatches: '沒有符合的候選人。',
+                noSaved: '沒有已儲存的設定',
+                enterName: '請先輸入名稱。',
+                savedAs: n => `已在此瀏覽器儲存「${n}」。`,
+                saveBlocked: '此瀏覽器封鎖了儲存功能，請改用匯出檔案。',
+                nothingToLoad: '沒有可載入的設定。',
+                loaded: n => `已載入「${n}」。執行模擬即可查看結果。`,
+                confirmDelete: n => `要刪除已儲存的設定「${n}」嗎？`,
+                deleted: n => `已刪除「${n}」。`,
+                imported: f => `已匯入 ${f}。執行模擬即可查看結果。`,
+                invalidFile: f => `${f} 不是有效的設定檔。`,
+                confirmReset: '要將所有陣營傾向恢復為預設值嗎？',
+                resetDone: '已恢復預設值。執行模擬即可查看結果。',
+                hypothetical: p => `${p}候選人`,
+                lowland: '平地原住民', highland: '山地原住民',
+                sysStar: 'STAR + RRV', sysFptp: '相對多數決＋政黨名單（實際）', sysMmp: '聯立制（MMP）',
+                partDistrictStar: '區域（STAR）', partNationalRrv: '不分區（RRV）',
+                partDistrictFptp: '區域（FPTP）', partHare: '不分區（最大餘數法）', partTopup: '補償席次',
+                partIndigenous: '原住民（實際）',
+                majorityNote: (m, t) => `過半數為 ${t} 席中的 ${m} 席。無黨籍立委依其設定的陣營計算。`,
+                seats: '席次',
+                chartTitle: (name, thr) => `${name}（門檻 ${thr}%）`,
+                pairMajor: '大黨對大黨', pairMixed: '大黨對小黨', pairMinor: '小黨對小黨',
+                modeStar: 'STAR 當選者', modeActual: '2024 當選者', modePair: 'STAR 決選組合', modeChanged: '改變的席次',
+                mapTitle: '選區地圖',
+                mapIntro: '73 個選區依當選者上色。滑鼠移到選區上可查看摘要；點選選區可查看 STAR 評分回合與決選。',
+                mapColoring: '地圖著色',
+                mapAria: '台灣立法委員選舉區地圖',
+                districtAria: (d, w, a) => `${d}：STAR 當選者 ${w}；2024 當選者 ${a}`,
+                tipFinalists: f => `STAR 決選：${f.join(' 對 ')}`,
+                tipWinner: w => `STAR 當選者：${w}`,
+                tipActual: (w, p) => `2024 當選者（FPTP）：${w}，${p}`,
+                insets: { '連江縣': '馬祖', '金門縣': '金門', '澎湖縣': '澎湖' },
+                district: '選區',
+                step1: '步驟一：評分回合',
+                step1Desc: '所有模擬選票的平均分數（0–5）。最高的兩位進入決選。',
+                closest: (c, gap, f) => `★ 決選者。最接近決選的是${c}，總分比${f}少 ${gap} 分。`,
+                tiedOut: (c, f) => `★ 決選者。${c}與${f}總分相同，但因選票順序未進入決選。`,
+                hypoNote: '沒有姓名的候選人，是因其政黨設定為在所有選區參選而加入。',
+                step2: '步驟二：自動決選',
+                step2Desc: '每張選票計給它評分較高的決選者，給分相同的選票不計入任何一方。',
+                prefer: n => `偏好${n}`,
+                equal: '給分相同',
+                runoffTie: w => `決選平手；${w}以較高總分當選。`,
+                winsRunoff: (w, won, lost) => `${w}在決選中以 ${won} 票對 ${lost} 票勝出。`,
+                onlyOne: w => `只有一位候選人：${w}當選。`,
+                actualTitle: '2024 年實際結果（FPTP）',
+                sameWinner: 'STAR 選出相同的候選人。',
+                differentWinner: (w, a) => `STAR 選出${w}，而非${a}。`,
+                legendSame: n => `與 2024 相同的當選者（${n}）`,
+                infoTitle: '陣營傾向',
+                infoLine: (label, major, members) => `${label}：${major}（大黨）${members.length ? '、' + members.join('、') : ''}`,
+                changedCount: (c, t) => `STAR 在 ${t} 個選區中，改變了 ${c} 個選區的當選者。`,
+            },
+        };
+        function t(key, ...args) {
+            const entry = TEXT[LANG][key] ?? TEXT.en[key];
+            return typeof entry === 'function' ? entry(...args) : entry;
+        }
+
+        function applyStaticText() {
+            document.documentElement.lang = zh() ? 'zh-Hant-TW' : 'en';
+            document.title = t('pageTitle');
+            document.querySelectorAll('[data-i18n]').forEach(node => {
+                if (node.dataset.en === undefined) node.dataset.en = node.innerHTML;
+                node.innerHTML = zh() ? STATIC_ZH[node.dataset.i18n] : node.dataset.en;
+            });
+            STATIC_ATTRS.forEach(([selector, attr, en, zhText]) => {
+                document.querySelectorAll(selector).forEach(node => node.setAttribute(attr, zh() ? zhText : en));
+            });
+            const toggle = document.getElementById('lang-toggle');
+            toggle.textContent = t('langButton');
+            toggle.lang = zh() ? 'en' : 'zh-Hant-TW';
+        }
+
         // --- Parties and coalitions ---
         const KMT = '中國國民黨', DPP = '民主進步黨', TPP = '台灣民眾黨', IND = '無黨籍';
         const MAJOR = { green: DPP, blue: KMT };
         const COALITIONS = {
-            green: { label: 'Green', color: '#1B9431' },
-            blue: { label: 'Blue', color: '#000095' },
-            none: { label: 'Unaligned', color: '#9CA3AF' },
+            green: { get label() { return t('green'); }, color: '#1B9431' },
+            blue: { get label() { return t('blue'); }, color: '#000095' },
+            none: { get label() { return t('none'); }, color: '#9CA3AF' },
         };
         const COUNTY_EN = {
             '臺北市': 'Taipei City', '新北市': 'New Taipei City', '桃園市': 'Taoyuan City', '臺中市': 'Taichung City',
@@ -361,8 +607,8 @@
         const LIST_PARTIES = D.listParties;
         const LIST_INDEX = Object.fromEntries(LIST_PARTIES.map((p, k) => [p, k]));
         const INDIGENOUS = [
-            { key: 'plains', name: '平地原住民', label: 'Lowland Indigenous' },
-            { key: 'mountain', name: '山地原住民', label: 'Highland Indigenous' },
+            { key: 'plains', name: '平地原住民', labelKey: 'lowland' },
+            { key: 'mountain', name: '山地原住民', labelKey: 'highland' },
         ].map(x => ({ ...x, ...D.indigenous[x.key] }));
         const ALL_PARTIES = [...new Set([
             ...LIST_PARTIES,
@@ -372,11 +618,13 @@
         const DISTRICT_ONLY_PARTIES = ALL_PARTIES.filter(p => !(p in LIST_INDEX) && p !== IND);
 
         const enName = p => D.partyEnglish[p] || p;
-        const partyLabel = p => enName(p) === p ? p : `${enName(p)} ${p}`;
+        // Party name in the page language (the CEC data is in Chinese)
+        const partyName = p => zh() ? p : enName(p);
+        const partyLabel = p => zh() || enName(p) === p ? p : `${enName(p)} ${p}`;
         const partyColor = p => PARTY_COLORS[p] || OTHER_COLOR;
         const countyDistricts = {};
         D.districts.forEach(d => { countyDistricts[d.county] = (countyDistricts[d.county] || 0) + 1; });
-        const districtLabel = d => countyDistricts[d.county] > 1 ? `${COUNTY_EN[d.county]} ${d.number}` : COUNTY_EN[d.county];
+        const districtLabel = d => zh() ? d.name : (countyDistricts[d.county] > 1 ? `${COUNTY_EN[d.county]} ${d.number}` : COUNTY_EN[d.county]);
         const candKey = (districtName, c) => `${districtName}|${c.name}`;
         const fmt = n => n.toLocaleString('en-US');
         const pct = (n, total) => `${(100 * n / total).toFixed(1)}%`;
@@ -423,7 +671,7 @@
 
         function configChanged(message) {
             storageSet(STORAGE_CURRENT, config);
-            setStatus(message || 'Changes saved in this browser. Run the simulation to see them.');
+            setStatus(message || t('changesSaved'));
         }
         function setStatus(text) { document.getElementById('config-status').textContent = text; }
 
@@ -461,15 +709,16 @@
                 const label = el('span', 'flex items-start gap-2');
                 label.appendChild(swatch(partyColor(p)));
                 const names = el('span', 'leading-tight');
-                names.appendChild(el('span', 'block', enName(p)));
-                if (enName(p) !== p) names.appendChild(el('span', 'block text-xs text-gray-500', p));
+                names.appendChild(el('span', 'block', partyName(p)));
+                const otherName = zh() ? enName(p) : p;
+                if (enName(p) !== p) names.appendChild(el('span', 'block text-xs text-gray-500', otherName));
                 label.appendChild(names);
                 name.appendChild(label);
                 row.appendChild(name);
                 row.appendChild(el('td', 'text-right tabular-nums', pct(D.national.votes[k], listTotal)));
                 const coalitionCell = el('td');
                 if (p === KMT || p === DPP) {
-                    coalitionCell.appendChild(el('span', 'text-gray-600', `${COALITIONS[partyCoalition(p)].label} (major)`));
+                    coalitionCell.appendChild(el('span', 'text-gray-600', t('major', COALITIONS[partyCoalition(p)].label)));
                 } else {
                     coalitionCell.appendChild(coalitionSelect(partyCoalition(p), v => {
                         config.parties[p].coalition = v;
@@ -482,7 +731,7 @@
                 const run = el('input', 'rounded border-gray-300');
                 run.type = 'checkbox';
                 run.checked = config.parties[p].runEverywhere;
-                run.setAttribute('aria-label', `${partyLabel(p)} runs in every district`);
+                run.setAttribute('aria-label', t('runsEverywhere', partyLabel(p)));
                 run.addEventListener('change', () => { config.parties[p].runEverywhere = run.checked; configChanged(); });
                 runCell.appendChild(run);
                 row.appendChild(runCell);
@@ -506,10 +755,12 @@
             });
         }
 
-        const ALL_CANDIDATES = [
+        // Rebuilt when the language changes, since district labels are translated
+        const buildCandidateList = () => [
             ...D.districts.flatMap(d => d.candidates.map(c => ({ district: d.name, label: districtLabel(d), share: c.votes / d.valid, ...c }))),
-            ...INDIGENOUS.flatMap(x => x.candidates.map(c => ({ district: x.name, label: x.label, share: c.votes / x.valid, ...c }))),
+            ...INDIGENOUS.flatMap(x => x.candidates.map(c => ({ district: x.name, label: t(x.labelKey), share: c.votes / x.valid, ...c }))),
         ];
+        let ALL_CANDIDATES = buildCandidateList();
 
         function renderCandidateConfig() {
             const query = document.getElementById('candidate-search').value.trim().toLowerCase();
@@ -524,20 +775,20 @@
                 const row = el('tr', 'border-b last:border-b-0');
                 const who = el('td');
                 who.appendChild(el('div', 'font-medium', c.name));
-                who.appendChild(el('div', 'text-xs text-gray-500', `${c.label} · ${enName(c.party)}`));
+                who.appendChild(el('div', 'text-xs text-gray-500', `${c.label} · ${partyName(c.party)}`));
                 row.appendChild(who);
                 row.appendChild(el('td', 'text-right tabular-nums align-top', pct(c.share, 1)));
                 const cell = el('td', 'align-top');
                 cell.appendChild(coalitionSelect(config.candidates[key] || '', v => {
                     if (v) config.candidates[key] = v; else delete config.candidates[key];
                     configChanged();
-                }, { label: `Party (${COALITIONS[partyCoalition(c.party)].label})` }));
+                }, { label: t('followParty', COALITIONS[partyCoalition(c.party)].label) }));
                 row.appendChild(cell);
                 tbody.appendChild(row);
             });
             if (!tbody.children.length) {
                 const row = el('tr');
-                row.appendChild(Object.assign(el('td', 'text-gray-500 py-3', 'No matching candidates.'), { colSpan: 3 }));
+                row.appendChild(Object.assign(el('td', 'text-gray-500 py-3', t('noMatches')), { colSpan: 3 }));
                 tbody.appendChild(row);
             }
         }
@@ -547,7 +798,7 @@
             const select = document.getElementById('saved-configs');
             select.textContent = '';
             const names = Object.keys(saved).sort();
-            if (!names.length) select.appendChild(Object.assign(el('option', '', 'No saved setups'), { value: '' }));
+            if (!names.length) select.appendChild(Object.assign(el('option', '', t('noSaved')), { value: '' }));
             names.forEach(n => select.appendChild(Object.assign(el('option', '', n), { value: n })));
             if (selected) select.value = selected;
         }
@@ -561,28 +812,28 @@
 
         document.getElementById('save-config').addEventListener('click', () => {
             const name = document.getElementById('config-name').value.trim();
-            if (!name) { setStatus('Enter a name first.'); return; }
+            if (!name) { setStatus(t('enterName')); return; }
             const saved = storageGet(STORAGE_SAVED, {});
             saved[name] = config;
-            setStatus(storageSet(STORAGE_SAVED, saved) ? `Saved "${name}" in this browser.` : 'This browser blocked saving. Use Export file instead.');
+            setStatus(storageSet(STORAGE_SAVED, saved) ? t('savedAs', name) : t('saveBlocked'));
             renderSavedConfigs(name);
         });
         document.getElementById('load-config').addEventListener('click', () => {
             const name = document.getElementById('saved-configs').value;
             const saved = storageGet(STORAGE_SAVED, {});
-            if (!name || !saved[name]) { setStatus('Nothing to load.'); return; }
+            if (!name || !saved[name]) { setStatus(t('nothingToLoad')); return; }
             document.getElementById('config-name').value = name;
-            applyConfig(saved[name], `Loaded "${name}". Run the simulation to see it.`);
+            applyConfig(saved[name], t('loaded', name));
         });
         document.getElementById('delete-config').addEventListener('click', () => {
             const name = document.getElementById('saved-configs').value;
             const saved = storageGet(STORAGE_SAVED, {});
             if (!name || !saved[name]) return;
-            if (!confirm(`Delete the saved setup "${name}"?`)) return;
+            if (!confirm(t('confirmDelete', name))) return;
             delete saved[name];
             storageSet(STORAGE_SAVED, saved);
             renderSavedConfigs();
-            setStatus(`Deleted "${name}".`);
+            setStatus(t('deleted', name));
         });
         document.getElementById('export-config').addEventListener('click', () => {
             const name = document.getElementById('config-name').value.trim() || 'coalitions';
@@ -600,13 +851,13 @@
             const file = e.target.files[0];
             if (!file) return;
             file.text().then(text => {
-                applyConfig(JSON.parse(text), `Imported ${file.name}. Run the simulation to see it.`);
+                applyConfig(JSON.parse(text), t('imported', file.name));
                 document.getElementById('config-name').value = file.name.replace(/\.json$/i, '').replace(/^starrrv-taiwan-2024-/, '');
-            }).catch(() => setStatus(`${file.name} is not a valid setup file.`));
+            }).catch(() => setStatus(t('invalidFile', file.name)));
             e.target.value = '';
         });
         document.getElementById('reset-config').addEventListener('click', () => {
-            if (confirm('Reset all coalitions to the defaults?')) applyConfig(null, 'Reset to defaults. Run the simulation to see it.');
+            if (confirm(t('confirmReset'))) applyConfig(null, t('resetDone'));
         });
         document.getElementById('candidate-search').addEventListener('input', renderCandidateConfig);
         document.getElementById('independents-only').addEventListener('change', renderCandidateConfig);
@@ -755,7 +1006,7 @@
             const running = new Set(candidates.map(c => c.party));
             LIST_PARTIES.forEach(p => {
                 if (config.parties[p].runEverywhere && !running.has(p)) {
-                    candidates.push({ no: null, name: `${enName(p)} candidate`, party: p, votes: 0, coalition: partyCoalition(p), hypothetical: true });
+                    candidates.push({ no: null, name: t('hypothetical', partyName(p)), party: p, votes: 0, coalition: partyCoalition(p), hypothetical: true });
                 }
             });
             return candidates;
@@ -898,9 +1149,9 @@
             }
             const total = s => ['district', 'national', 'indigenous'].reduce((t, part) => t + Object.values(s[part]).reduce((a, b) => a + b, 0), 0);
             return [
-                { key: 'star', name: 'STAR + RRV', seats: star, total: total(star), parts: ['District (STAR)', 'National (RRV)'] },
-                { key: 'fptp', name: 'FPTP + Party List (actual)', seats: fptp, total: total(fptp), parts: ['District (FPTP)', 'National (Hare quota)'] },
-                { key: 'mmp', name: 'MMP', seats: mmp, total: total(mmp), parts: ['District (FPTP)', 'Top-up'] },
+                { key: 'star', name: t('sysStar'), seats: star, total: total(star), parts: [t('partDistrictStar'), t('partNationalRrv')] },
+                { key: 'fptp', name: t('sysFptp'), seats: fptp, total: total(fptp), parts: [t('partDistrictFptp'), t('partHare')] },
+                { key: 'mmp', name: t('sysMmp'), seats: mmp, total: total(mmp), parts: [t('partDistrictFptp'), t('partTopup')] },
             ];
         }
 
@@ -924,7 +1175,7 @@
             });
             const majority = Math.floor(systems[0].total / 2) + 1;
             document.getElementById('seat-summary-note').textContent =
-                `A majority is ${majority} of ${systems[0].total} seats. Independents count toward the coalition set for them.`;
+                t('majorityNote', majority, systems[0].total);
             document.getElementById('seat-summary').classList.remove('hidden');
         }
 
@@ -944,7 +1195,7 @@
                 options: {
                     indexAxis: 'y', responsive: true, maintainAspectRatio: false,
                     scales: {
-                        x: { stacked: true, beginAtZero: true, title: { display: true, text: 'Seats' } },
+                        x: { stacked: true, beginAtZero: true, title: { display: true, text: t('seats') } },
                         y: { stacked: true },
                     },
                     plugins: {
@@ -960,23 +1211,23 @@
             const order = [...LIST_PARTIES].sort((a, b) => D.national.votes[LIST_INDEX[b]] - D.national.votes[LIST_INDEX[a]]);
             const hasSeats = p => systems.some(s => ['district', 'national', 'indigenous'].some(part => s.seats[part][p]));
             const parties = [...order, ...DISTRICT_ONLY_PARTIES, IND].filter(p => [KMT, DPP, TPP].includes(p) || hasSeats(p));
-            const labels = parties.map(enName);
+            const labels = parties.map(partyName);
             const colors = { star: ['#fde047', '#7dd3fc'], fptp: ['#fca5a5', '#fdba74'], mmp: ['#bbf7d0', '#86efac'] };
             systems.forEach(s => {
                 const datasets = [
                     { label: s.parts[0], data: parties.map(p => s.seats.district[p] || 0), backgroundColor: colors[s.key][0] },
                     { label: s.parts[1], data: parties.map(p => s.seats.national[p] || 0), backgroundColor: colors[s.key][1] },
                 ];
-                if (params.indigenous) datasets.push({ label: 'Indigenous (actual)', data: parties.map(p => s.seats.indigenous[p] || 0), backgroundColor: '#d4d4d8' });
-                charts.push(createChart(container, `${s.name} (${(params.threshold * 100).toFixed(1)}% Threshold)`, labels, datasets));
+                if (params.indigenous) datasets.push({ label: t('partIndigenous'), data: parties.map(p => s.seats.indigenous[p] || 0), backgroundColor: '#d4d4d8' });
+                charts.push(createChart(container, t('chartTitle', s.name, (params.threshold * 100).toFixed(1)), labels, datasets));
             });
         }
 
         // --- Map and district detail ---
         const PAIR_TYPES = [
-            { label: 'Major vs major', color: 'var(--major)' },
-            { label: 'Major vs minor', color: 'var(--mixed)' },
-            { label: 'Minor vs minor', color: 'var(--minor)' },
+            { get label() { return t('pairMajor'); }, color: 'var(--major)' },
+            { get label() { return t('pairMixed'); }, color: 'var(--mixed)' },
+            { get label() { return t('pairMinor'); }, color: 'var(--minor)' },
         ];
         const isMajorCand = c => c.party === KMT || c.party === DPP;
         const pairOf = x => {
@@ -984,28 +1235,27 @@
             return PAIR_TYPES[2 - x.star.finalists.filter(i => isMajorCand(x.candidates[i])).length];
         };
         const MAP_MODES = [
-            { key: 'star', label: 'STAR winner' },
-            { key: 'actual', label: '2024 winner' },
-            { key: 'pair', label: 'STAR finalists' },
-            { key: 'changed', label: 'Changed seats' },
+            { key: 'star', get label() { return t('modeStar'); } },
+            { key: 'actual', get label() { return t('modeActual'); } },
+            { key: 'pair', get label() { return t('modePair'); } },
+            { key: 'changed', get label() { return t('modeChanged'); } },
         ];
 
         function geometryPath(geometry) {
             const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
             return polygons.map(rings => rings.map(ring => 'M' + ring.map(p => `${p[0]},${p[1]}`).join('L') + 'Z').join('')).join('');
         }
-        const candLabel = c => c.hypothetical ? c.name : `${c.name} (${enName(c.party)})`;
+        const candLabel = c => c.hypothetical ? c.name : (zh() ? `${c.name}（${partyName(c.party)}）` : `${c.name} (${partyName(c.party)})`);
 
         function showDistricts(sim, container) {
             const section = el('div', 'star-viz');
-            section.appendChild(el('h3', 'text-xl font-bold mb-1', 'District Map'));
-            section.appendChild(el('p', 'text-sm text-gray-600 mb-3',
-                'Each of the 73 districts colored by its winner. Hover for a summary; select a district to see its STAR scoring round and runoff.'));
+            section.appendChild(el('h3', 'text-xl font-bold mb-1', t('mapTitle')));
+            section.appendChild(el('p', 'text-sm text-gray-600 mb-3', t('mapIntro')));
 
             const toolbar = el('div', 'flex flex-wrap items-center gap-3 mb-3');
             const modes = el('div', 'inline-flex');
             modes.setAttribute('role', 'group');
-            modes.setAttribute('aria-label', 'Map coloring');
+            modes.setAttribute('aria-label', t('mapColoring'));
             toolbar.appendChild(modes);
             section.appendChild(toolbar);
 
@@ -1019,7 +1269,7 @@
             svg.setAttribute('viewBox', '18 0 424 600');
             svg.setAttribute('class', 'w-full max-w-lg mx-auto block');
             svg.setAttribute('role', 'group');
-            svg.setAttribute('aria-label', 'Map of Taiwan legislative districts');
+            svg.setAttribute('aria-label', t('mapAria'));
             D.map.insetBorders.forEach(b => {
                 const path = document.createElementNS(svgNS, 'path');
                 path.setAttribute('class', 'inset');
@@ -1034,14 +1284,14 @@
                 path.setAttribute('d', geometryPath(f.geometry));
                 path.setAttribute('tabindex', '0');
                 path.setAttribute('role', 'button');
-                path.setAttribute('aria-label', `${districtLabel(x.d)}: STAR winner ${candLabel(x.winner)}; 2024 winner ${candLabel(x.actualWinner)}`);
+                path.setAttribute('aria-label', t('districtAria', districtLabel(x.d), candLabel(x.winner), candLabel(x.actualWinner)));
                 path.addEventListener('mouseenter', () => {
                     tooltip.className = '';
                     tooltip.textContent = '';
-                    tooltip.appendChild(el('div', 'font-semibold', `${districtLabel(x.d)} · ${x.d.name}`));
-                    tooltip.appendChild(el('div', '', `STAR finalists: ${x.star.finalists.map(i => candLabel(x.candidates[i])).join(' vs ')}`));
-                    tooltip.appendChild(el('div', '', `STAR winner: ${candLabel(x.winner)}`));
-                    tooltip.appendChild(el('div', '', `2024 winner (FPTP): ${candLabel(x.actualWinner)}, ${pct(x.actualWinner.votes, x.d.valid)}`));
+                    tooltip.appendChild(el('div', 'font-semibold', zh() ? x.d.name : `${districtLabel(x.d)} · ${x.d.name}`));
+                    tooltip.appendChild(el('div', '', t('tipFinalists', x.star.finalists.map(i => candLabel(x.candidates[i])))));
+                    tooltip.appendChild(el('div', '', t('tipWinner', candLabel(x.winner))));
+                    tooltip.appendChild(el('div', '', t('tipActual', candLabel(x.actualWinner), pct(x.actualWinner.votes, x.d.valid))));
                 });
                 path.addEventListener('mousemove', e => {
                     tooltip.style.left = `${Math.min(e.clientX + 14, window.innerWidth - tooltip.offsetWidth - 8)}px`;
@@ -1054,7 +1304,7 @@
                 return { path, x };
             });
             // Inset labels, inside the top-left corner of each inset frame
-            const INSET_NAMES = { '連江縣': 'Matsu', '金門縣': 'Kinmen', '澎湖縣': 'Penghu' };
+            const INSET_NAMES = t('insets');
             D.map.insetBorders.filter(b => INSET_NAMES[b.name]).forEach(b => {
                 const xs = b.geometry.coordinates.map(p => p[0]), ys = b.geometry.coordinates.map(p => p[1]);
                 const text = INSET_NAMES[b.name];
@@ -1071,9 +1321,9 @@
 
             const detail = el('div', 'bg-gray-50 border rounded-lg p-4');
             const header = el('div', 'flex flex-wrap items-center gap-3 mb-4');
-            header.appendChild(el('label', 'font-semibold', 'District'));
+            header.appendChild(el('label', 'font-semibold', t('district')));
             const picker = el('select', 'rounded-md border-gray-300 shadow-sm text-sm');
-            sim.districts.forEach((x, i) => picker.appendChild(Object.assign(el('option', '', `${districtLabel(x.d)}: ${x.winner.name}`), { value: i })));
+            sim.districts.forEach((x, i) => picker.appendChild(Object.assign(el('option', '', `${districtLabel(x.d)}${zh() ? '：' : ': '}${x.winner.name}`), { value: i })));
             picker.addEventListener('change', () => select(Number(picker.value)));
             header.appendChild(picker);
             detail.appendChild(header);
@@ -1097,7 +1347,7 @@
                     legend.appendChild(span);
                 };
                 if (mode === 'pair') {
-                    PAIR_TYPES.forEach(t => item(t.color, `${t.label} (${sim.districts.filter(x => pairOf(x) === t).length})`));
+                    PAIR_TYPES.forEach(type => item(type.color, `${type.label} (${sim.districts.filter(x => pairOf(x) === type).length})`));
                     return;
                 }
                 const counts = {};
@@ -1106,8 +1356,8 @@
                     if (mode === 'changed' && w.name === x.actualWinner.name) return;
                     counts[w.party] = (counts[w.party] || 0) + 1;
                 });
-                if (mode === 'changed') item('#e5e7eb', `Same winner as 2024 (${sim.districts.filter(x => x.winner.name === x.actualWinner.name).length})`);
-                Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([p, n]) => item(partyColor(p), `${enName(p)} (${n})`));
+                if (mode === 'changed') item('#e5e7eb', t('legendSame', sim.districts.filter(x => x.winner.name === x.actualWinner.name).length));
+                Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([p, n]) => item(partyColor(p), `${partyName(p)} (${n})`));
             }
             function setMode(mode) {
                 [...modes.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
@@ -1144,8 +1394,8 @@
                 body.textContent = '';
 
                 const step1 = el('div', 'space-y-2');
-                step1.appendChild(el('h4', 'font-semibold', 'Step 1: Scoring round'));
-                step1.appendChild(el('p', 'text-sm text-gray-600', 'Average score from all simulated ballots (0-5). The two highest go to the runoff.'));
+                step1.appendChild(el('h4', 'font-semibold', t('step1')));
+                step1.appendChild(el('p', 'text-sm text-gray-600', t('step1Desc')));
                 const averages = star.totals.map(t => t / x.voters);
                 const order = candidates.map((c, i) => i).sort((a, b) => star.totals[b] - star.totals[a]);
                 order.forEach(i => {
@@ -1157,39 +1407,39 @@
                     const closest = order[2];
                     const gap = star.totals[star.finalists[1]] - star.totals[closest];
                     step1.appendChild(el('p', 'text-sm text-gray-600', gap > 0
-                        ? `★ Finalist. Closest to the runoff: ${candidates[closest].name}, ${fmt(gap)} total points behind ${candidates[star.finalists[1]].name}.`
-                        : `★ Finalist. ${candidates[closest].name} tied ${candidates[star.finalists[1]].name} on total score and missed the runoff on ballot order.`));
+                        ? t('closest', candidates[closest].name, fmt(gap), candidates[star.finalists[1]].name)
+                        : t('tiedOut', candidates[closest].name, candidates[star.finalists[1]].name)));
                 }
                 if (candidates.some(c => c.hypothetical)) {
-                    step1.appendChild(el('p', 'text-xs text-gray-500', 'Candidates without a name are added because their party is set to run in every district.'));
+                    step1.appendChild(el('p', 'text-xs text-gray-500', t('hypoNote')));
                 }
                 body.appendChild(step1);
 
                 const step2 = el('div', 'space-y-2');
-                step2.appendChild(el('h4', 'font-semibold', 'Step 2: Automatic runoff'));
+                step2.appendChild(el('h4', 'font-semibold', t('step2')));
                 if (star.finalists.length > 1) {
                     const [a, b] = star.finalists;
-                    step2.appendChild(el('p', 'text-sm text-gray-600', 'Each ballot counts for the finalist it scored higher. Equal scores count for neither.'));
-                    step2.appendChild(barRow(`Prefer ${candidates[a].name}`, pct(star.prefer[0], x.voters), 100 * star.prefer[0] / x.voters, partyColor(candidates[a].party), star.winner === a));
-                    step2.appendChild(barRow('Equal scores', pct(star.equal, x.voters), 100 * star.equal / x.voters, 'var(--equal)', false));
-                    step2.appendChild(barRow(`Prefer ${candidates[b].name}`, pct(star.prefer[1], x.voters), 100 * star.prefer[1] / x.voters, partyColor(candidates[b].party), star.winner === b));
+                    step2.appendChild(el('p', 'text-sm text-gray-600', t('step2Desc')));
+                    step2.appendChild(barRow(t('prefer', candidates[a].name), pct(star.prefer[0], x.voters), 100 * star.prefer[0] / x.voters, partyColor(candidates[a].party), star.winner === a));
+                    step2.appendChild(barRow(t('equal'), pct(star.equal, x.voters), 100 * star.equal / x.voters, 'var(--equal)', false));
+                    step2.appendChild(barRow(t('prefer', candidates[b].name), pct(star.prefer[1], x.voters), 100 * star.prefer[1] / x.voters, partyColor(candidates[b].party), star.winner === b));
                     const [won, lost] = star.winner === a ? [star.prefer[0], star.prefer[1]] : [star.prefer[1], star.prefer[0]];
                     step2.appendChild(el('p', 'text-sm font-semibold pt-1', star.runoff_tie
-                        ? `Runoff tied; ${candLabel(x.winner)} wins on higher total score.`
-                        : `${candLabel(x.winner)} wins the runoff, ${fmt(won)} ballots to ${fmt(lost)}.`));
+                        ? t('runoffTie', candLabel(x.winner))
+                        : t('winsRunoff', candLabel(x.winner), fmt(won), fmt(lost))));
                 } else {
-                    step2.appendChild(el('p', 'text-sm', `Only one candidate: ${candLabel(x.winner)} wins.`));
+                    step2.appendChild(el('p', 'text-sm', t('onlyOne', candLabel(x.winner))));
                 }
                 body.appendChild(step2);
 
                 const actual = el('div', 'space-y-2');
-                actual.appendChild(el('h4', 'font-semibold', 'Actual 2024 result (FPTP)'));
+                actual.appendChild(el('h4', 'font-semibold', t('actualTitle')));
                 [...x.d.candidates].sort((a, b) => b.votes - a.votes).forEach(c => {
                     actual.appendChild(barRow(candLabel(c), pct(c.votes, x.d.valid), 100 * c.votes / x.d.valid, partyColor(c.party), c === x.actualWinner));
                 });
                 actual.appendChild(el('p', 'text-sm text-gray-600', x.winner.name === x.actualWinner.name
-                    ? 'STAR elects the same candidate.'
-                    : `STAR elects ${candLabel(x.winner)} instead of ${candLabel(x.actualWinner)}.`));
+                    ? t('sameWinner')
+                    : t('differentWinner', candLabel(x.winner), candLabel(x.actualWinner))));
                 body.appendChild(actual);
             }
 
@@ -1221,13 +1471,13 @@
                 const systems = tallySystems(sim, params);
 
                 const info = el('div', 'bg-indigo-50 border border-indigo-100 rounded-lg p-4 text-gray-700 text-sm space-y-1');
-                info.appendChild(el('p', 'font-semibold', 'Coalition Leaning'));
+                info.appendChild(el('p', 'font-semibold', t('infoTitle')));
                 ['green', 'blue'].forEach(c => {
-                    const members = ALL_PARTIES.filter(p => p in LIST_INDEX && partyCoalition(p) === c && p !== MAJOR[c]).map(enName);
-                    info.appendChild(el('p', '', `${COALITIONS[c].label}: ${enName(MAJOR[c])} (major)${members.length ? ', ' + members.join(', ') : ''}`));
+                    const members = ALL_PARTIES.filter(p => p in LIST_INDEX && partyCoalition(p) === c && p !== MAJOR[c]).map(partyName);
+                    info.appendChild(el('p', '', t('infoLine', COALITIONS[c].label, partyName(MAJOR[c]), members)));
                 });
                 const changed = sim.districts.filter(x => x.winner.name !== x.actualWinner.name).length;
-                info.appendChild(el('p', '', `STAR changes the winner in ${changed} of ${sim.districts.length} districts.`));
+                info.appendChild(el('p', '', t('changedCount', changed, sim.districts.length)));
                 container.appendChild(info);
 
                 showDistricts(sim, container);
@@ -1240,6 +1490,21 @@
             }, 50);
         }
 
+        // Switching language re-renders the editor and re-runs the simulation in the new language
+        function setLanguage(lang) {
+            LANG = lang;
+            try { localStorage.setItem(STORAGE_LANG, lang); } catch (e) { /* storage unavailable */ }
+            applyStaticText();
+            ALL_CANDIDATES = buildCandidateList();
+            renderPartyConfig();
+            renderCandidateConfig();
+            renderSavedConfigs(document.getElementById('saved-configs').value);
+            setStatus('');
+            runSimulation();
+        }
+        document.getElementById('lang-toggle').addEventListener('click', () => setLanguage(zh() ? 'en' : 'zh'));
+
+        applyStaticText();
         renderPartyConfig();
         renderCandidateConfig();
         renderSavedConfigs();
