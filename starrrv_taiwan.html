@@ -3,10 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Taiwan 2024 STAR + RRV Simulator</title>
+    <title>Taiwan STAR + RRV Simulator</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <script src="data/taiwan/2024/taiwan_2024.js"></script>
+    <script>
+        // Election shown: ?year=, else the one chosen last, else DEFAULT_YEAR.
+        // Each year's data file is built by taiwan_data.py.
+        const ELECTION_YEARS = ['2016', '2020', '2024'];
+        const DEFAULT_YEAR = '2020';
+        const STORAGE_YEAR = 'starrrv-taiwan-year';
+        const YEAR = (() => {
+            const param = new URLSearchParams(location.search).get('year');
+            if (ELECTION_YEARS.includes(param)) return param;
+            try {
+                const saved = localStorage.getItem(STORAGE_YEAR);
+                if (ELECTION_YEARS.includes(saved)) return saved;
+            } catch (e) { /* storage unavailable */ }
+            return DEFAULT_YEAR;
+        })();
+        // A parser-inserted script loads before the page script runs, also from file://
+        document.write(`<script src="data/taiwan/${YEAR}/taiwan_${YEAR}.js"><\/script>`);
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif; }
@@ -60,14 +77,18 @@
 
     <div class="container mx-auto p-4 md:p-8">
         <header class="text-center mb-8">
-            <h1 class="text-4xl font-bold text-gray-900" data-i18n="h1">Taiwan 2024: STAR + RRV Simulator</h1>
-            <p class="text-lg text-gray-600 mt-2" data-i18n="subtitle">The 2024 Legislative Yuan election re-run with STAR districts and an RRV party list, compared with the actual FPTP + party list result and MMP.</p>
+            <h1 class="text-4xl font-bold text-gray-900" data-i18n="h1">Taiwan {year}: STAR + RRV Simulator</h1>
+            <p class="text-lg text-gray-600 mt-2" data-i18n="subtitle">The {year} Legislative Yuan election re-run with STAR districts and an RRV party list, compared with the actual FPTP + party list result and MMP.</p>
             <p class="text-sm text-gray-500 mt-1 space-x-3">
                 <a class="underline" href="starrrv.html" data-i18n="link_generic">Generic simulator</a>
                 <a class="underline" href="#how-star" data-explain="explain-star" data-i18n="link_star">How STAR voting works</a>
                 <a class="underline" href="#how-rrv" data-explain="explain-rrv" data-i18n="link_rrv">How RRV works</a>
                 <button id="lang-toggle" type="button" class="btn ml-2" lang="zh-Hant-TW">中文</button>
             </p>
+            <div class="mt-4 flex items-center justify-center gap-2">
+                <span id="election-label" class="text-sm font-medium text-gray-700" data-i18n="election_label">Election</span>
+                <div id="election-picker" class="inline-flex" role="group" aria-labelledby="election-label"></div>
+            </div>
         </header>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -95,7 +116,7 @@
                                 <input type="range" id="star" min="0" max="1" step="0.01" value="0.25" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
                                 <span id="star-value" class="font-semibold text-indigo-600 w-12 text-right">25%</span>
                             </div>
-                            <p class="text-xs text-gray-500 mt-1" data-i18n="star_help">0% uses the 2024 votes as they are: a voter's party list vote is their favorite party. Raise it to move more KMT and DPP voters to their coalition partners.</p>
+                            <p class="text-xs text-gray-500 mt-1" data-i18n="star_help">0% uses the {year} votes as they are: a voter's party list vote is their favorite party. Raise it to move more KMT and DPP voters to their coalition partners.</p>
                         </div>
                         <div>
                             <label for="threshold" class="block font-medium text-gray-700" data-i18n="threshold_label">National Seat Threshold</label>
@@ -106,7 +127,7 @@
                         </div>
                         <label class="flex items-start gap-2 text-gray-700">
                             <input type="checkbox" id="indigenous" checked class="mt-1 rounded border-gray-300">
-                            <span><span data-i18n="indigenous_label">Include the 6 indigenous seats</span><span class="block text-xs text-gray-500" data-i18n="indigenous_help">Kept at their actual 2024 results in every system.</span></span>
+                            <span><span data-i18n="indigenous_label">Include the 6 indigenous seats</span><span class="block text-xs text-gray-500" data-i18n="indigenous_help">Kept at their actual {year} results in every system.</span></span>
                         </label>
                     </div>
                     <div class="mt-8">
@@ -178,7 +199,7 @@
                     </div>
 
                     <h3 class="font-semibold mb-1" data-i18n="parties_h">Parties</h3>
-                    <p class="text-xs text-gray-500 mb-2" data-i18n="parties_help">"All": under STAR there is no spoiler effect, so the party runs a candidate in every district that it skipped in 2024.</p>
+                    <p class="text-xs text-gray-500 mb-2" data-i18n="parties_help">"All": under STAR there is no spoiler effect, so the party runs a candidate in every district that it skipped in {year}.</p>
                     <div class="overflow-x-auto">
                         <table class="config-table w-full text-sm">
                             <thead><tr class="text-gray-500 border-b text-left">
@@ -230,7 +251,7 @@
         </div>
 
         <footer class="text-xs text-gray-500 mt-8 space-y-1">
-            <p data-i18n="footer">Election data: Central Election Commission (db.cec.gov.tw), 11th Legislative Yuan election, January 13, 2024. District boundaries: Ministry of the Interior village boundaries via <a class="underline" href="https://github.com/dkaoster/taiwan-atlas">taiwan-atlas</a>, grouped into electoral districts with the CEC's polling station data.</p>
+            <p data-i18n="footer">Election data: Central Election Commission (db.cec.gov.tw), {term} Legislative Yuan election, {date}. District boundaries: Ministry of the Interior village boundaries via <a class="underline" href="https://github.com/dkaoster/taiwan-atlas">taiwan-atlas</a>, grouped into electoral districts with the CEC's polling station data.</p>
         </footer>
     </div>
     <div id="map-tooltip" class="hidden"></div>
@@ -271,10 +292,10 @@
     </dialog>
 
     <script>
-        const D = window.TAIWAN_2024;
+        const D = (window.TAIWAN_ELECTIONS || {})[YEAR];
         if (!D) {
             document.getElementById('results-container').textContent =
-                'Could not load data/taiwan/2024/taiwan_2024.js. Run "uv run --group taiwan taiwan_data.py" to build it.';
+                `Could not load data/taiwan/${YEAR}/taiwan_${YEAR}.js. Run "uv run --group taiwan taiwan_data.py" to build it.`;
             throw new Error('Taiwan data not loaded');
         }
 
@@ -304,8 +325,9 @@
 
         // Static page text in Traditional Chinese, keyed by data-i18n. English stays in the HTML.
         const STATIC_ZH = {
-            h1: '2024 台灣立委選舉：STAR + RRV 模擬器',
-            subtitle: '以 STAR 區域選舉與 RRV 政黨名單重跑 2024 年立法委員選舉，並與實際的相對多數決＋政黨名單結果及聯立制（MMP）比較。',
+            h1: '{year} 台灣立委選舉：STAR + RRV 模擬器',
+            election_label: '選舉',
+            subtitle: '以 STAR 區域選舉與 RRV 政黨名單重跑 {year} 年立法委員選舉，並與實際的相對多數決＋政黨名單結果及聯立制（MMP）比較。',
             link_generic: '通用模擬器',
             link_star: 'STAR 投票如何運作',
             link_rrv: 'RRV 如何運作',
@@ -314,10 +336,10 @@
             voters_help: '從每個選區的真實選民中抽樣。全國結果依各選區實際有效票數加權。',
             national_label: '不分區政黨名單席次',
             star_label: 'FPTP 大黨選民中給同陣營政黨較高分的比例（STAR）',
-            star_help: '0% 代表直接使用 2024 年的選票：選民的政黨票即為其最支持的政黨。調高此值，會讓更多國民黨與民進黨選民轉而支持同陣營的其他政黨。',
+            star_help: '0% 代表直接使用 {year} 年的選票：選民的政黨票即為其最支持的政黨。調高此值，會讓更多國民黨與民進黨選民轉而支持同陣營的其他政黨。',
             threshold_label: '不分區席次門檻',
             indigenous_label: '納入 6 席原住民立委',
-            indigenous_help: '各制度皆維持 2024 年實際結果。',
+            indigenous_help: '各制度皆維持 {year} 年實際結果。',
             run: '執行模擬',
             summary_title: '席次總覽',
             th_system: '制度',
@@ -337,7 +359,7 @@
             import: '匯入檔案',
             reset: '恢復預設值',
             parties_h: '政黨',
-            parties_help: '「全區」：STAR 沒有棄保效應，因此該政黨會在 2024 年未提名的每個選區推出候選人。',
+            parties_help: '「全區」：STAR 沒有棄保效應，因此該政黨會在 {year} 年未提名的每個選區推出候選人。',
             th_party: '政黨',
             th_listvote: '政黨票',
             th_leaning: '傾向',
@@ -350,7 +372,7 @@
             th_votes: '得票率',
             results_title: '結果',
             running: '模擬執行中⋯',
-            footer: '選舉資料：中央選舉委員會（db.cec.gov.tw），第 11 屆立法委員選舉，2024 年 1 月 13 日。選區界線：內政部村里界圖，經 <a class="underline" href="https://github.com/dkaoster/taiwan-atlas">taiwan-atlas</a> 取得，並以中選會投開票所資料組成選舉區。',
+            footer: '選舉資料：中央選舉委員會（db.cec.gov.tw），第 {term} 屆立法委員選舉，{date}。選區界線：內政部村里界圖，經 <a class="underline" href="https://github.com/dkaoster/taiwan-atlas">taiwan-atlas</a> 取得，並以中選會投開票所資料組成選舉區。',
             star_title: 'STAR 投票（區域席次）',
             star_p1: 'STAR 是 <strong>Score Then Automatic Runoff</strong>（先評分、再自動決選）的縮寫。選民為每位候選人評 0 到 5 分，可以給多位候選人相同分數，未評分的候選人以 0 分計。',
             star_li1: '<strong>評分回合：</strong>加總每位候選人的得分，總分最高的兩位候選人進入決選。',
@@ -378,7 +400,7 @@
         // Text built by the script: a string or a function of its arguments
         const TEXT = {
             en: {
-                pageTitle: 'Taiwan 2024 STAR + RRV Simulator',
+                pageTitle: `Taiwan ${YEAR} STAR + RRV Simulator`,
                 langButton: '中文',
                 collapsePanel: name => `Collapse ${name}`,
                 expandPanel: name => `Expand ${name}`,
@@ -411,15 +433,15 @@
                 seats: 'Seats',
                 chartTitle: (name, thr) => `${name} (${thr}% Threshold)`,
                 pairMajor: 'Major vs major', pairMixed: 'Major vs minor', pairMinor: 'Minor vs minor',
-                modeStar: 'STAR winner', modeActual: '2024 winner', modePair: 'STAR finalists', modeChanged: 'Changed seats',
+                modeStar: 'STAR winner', modeActual: `${YEAR} winner`, modePair: 'STAR finalists', modeChanged: 'Changed seats',
                 mapTitle: 'District Map',
                 mapIntro: 'Each of the 73 districts colored by its winner. Hover for a summary; select a district to see its STAR scoring round and runoff.',
                 mapColoring: 'Map coloring',
                 mapAria: 'Map of Taiwan legislative districts',
-                districtAria: (d, w, a) => `${d}: STAR winner ${w}; 2024 winner ${a}`,
+                districtAria: (d, w, a) => `${d}: STAR winner ${w}; ${YEAR} winner ${a}`,
                 tipFinalists: f => `STAR finalists: ${f.join(' vs ')}`,
                 tipWinner: w => `STAR winner: ${w}`,
-                tipActual: (w, p) => `2024 winner (FPTP): ${w}, ${p}`,
+                tipActual: (w, p) => `${YEAR} winner (FPTP): ${w}, ${p}`,
                 insets: { '連江縣': 'Matsu', '金門縣': 'Kinmen', '澎湖縣': 'Penghu' },
                 district: 'District',
                 step1: 'Step 1: Scoring round',
@@ -434,16 +456,16 @@
                 runoffTie: w => `Runoff tied; ${w} wins on higher total score.`,
                 winsRunoff: (w, won, lost) => `${w} wins the runoff, ${won} ballots to ${lost}.`,
                 onlyOne: w => `Only one candidate: ${w} wins.`,
-                actualTitle: 'Actual 2024 result (FPTP)',
+                actualTitle: `Actual ${YEAR} result (FPTP)`,
                 sameWinner: 'STAR elects the same candidate.',
                 differentWinner: (w, a) => `STAR elects ${w} instead of ${a}.`,
-                legendSame: n => `Same winner as 2024 (${n})`,
+                legendSame: n => `Same winner as ${YEAR} (${n})`,
                 infoTitle: 'Coalition Leaning',
                 infoLine: (label, major, members) => `${label}: ${major} (major)${members.length ? ', ' + members.join(', ') : ''}`,
                 changedCount: (c, t) => `STAR changes the winner in ${c} of ${t} districts.`,
             },
             zh: {
-                pageTitle: '2024 台灣立委選舉 STAR + RRV 模擬器',
+                pageTitle: `${YEAR} 台灣立委選舉 STAR + RRV 模擬器`,
                 langButton: 'English',
                 collapsePanel: name => `收合「${name}」`,
                 expandPanel: name => `展開「${name}」`,
@@ -476,15 +498,15 @@
                 seats: '席次',
                 chartTitle: (name, thr) => `${name}（門檻 ${thr}%）`,
                 pairMajor: '大黨對大黨', pairMixed: '大黨對小黨', pairMinor: '小黨對小黨',
-                modeStar: 'STAR 當選者', modeActual: '2024 當選者', modePair: 'STAR 決選組合', modeChanged: '改變的席次',
+                modeStar: 'STAR 當選者', modeActual: `${YEAR} 當選者`, modePair: 'STAR 決選組合', modeChanged: '改變的席次',
                 mapTitle: '選區地圖',
                 mapIntro: '73 個選區依當選者上色。滑鼠移到選區上可查看摘要；點選選區可查看 STAR 評分回合與決選。',
                 mapColoring: '地圖著色',
                 mapAria: '台灣立法委員選舉區地圖',
-                districtAria: (d, w, a) => `${d}：STAR 當選者 ${w}；2024 當選者 ${a}`,
+                districtAria: (d, w, a) => `${d}：STAR 當選者 ${w}；${YEAR} 當選者 ${a}`,
                 tipFinalists: f => `STAR 決選：${f.join(' 對 ')}`,
                 tipWinner: w => `STAR 當選者：${w}`,
-                tipActual: (w, p) => `2024 當選者（FPTP）：${w}，${p}`,
+                tipActual: (w, p) => `${YEAR} 當選者（FPTP）：${w}，${p}`,
                 insets: { '連江縣': '馬祖', '金門縣': '金門', '澎湖縣': '澎湖' },
                 district: '選區',
                 step1: '步驟一：評分回合',
@@ -499,10 +521,10 @@
                 runoffTie: w => `決選平手；${w}以較高總分當選。`,
                 winsRunoff: (w, won, lost) => `${w}在決選中以 ${won} 票對 ${lost} 票勝出。`,
                 onlyOne: w => `只有一位候選人：${w}當選。`,
-                actualTitle: '2024 年實際結果（FPTP）',
+                actualTitle: `${YEAR} 年實際結果（FPTP）`,
                 sameWinner: 'STAR 選出相同的候選人。',
                 differentWinner: (w, a) => `STAR 選出${w}，而非${a}。`,
-                legendSame: n => `與 2024 相同的當選者（${n}）`,
+                legendSame: n => `與 ${YEAR} 相同的當選者（${n}）`,
                 infoTitle: '陣營傾向',
                 infoLine: (label, major, members) => `${label}：${major}（大黨）${members.length ? '、' + members.join('、') : ''}`,
                 changedCount: (c, t) => `STAR 在 ${t} 個選區中，改變了 ${c} 個選區的當選者。`,
@@ -513,13 +535,69 @@
             return typeof entry === 'function' ? entry(...args) : entry;
         }
 
+        // {year}, {term} and {date} in the static text, for the election shown
+        function fillElection(text) {
+            const [y, m, d] = D.date.split('-').map(Number);
+            const ordinal = n => n + ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
+            const date = zh() ? `${y} 年 ${m} 月 ${d} 日`
+                : new Date(y, m - 1, d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            return text.replaceAll('{year}', YEAR).replaceAll('{term}', zh() ? D.term : ordinal(D.term)).replaceAll('{date}', date);
+        }
+
+        // Switching elections reloads the page with that year's data; the parameters carry over
+        const PARAM_INPUTS = ['voters', 'national', 'star', 'threshold', 'indigenous'];
+        const SESSION_PARAMS = 'starrrv-taiwan-params';
+        function renderElectionPicker() {
+            const picker = document.getElementById('election-picker');
+            picker.textContent = '';
+            ELECTION_YEARS.forEach(year => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'mode-btn';
+                button.textContent = year;
+                button.setAttribute('aria-pressed', String(year === YEAR));
+                button.addEventListener('click', () => switchElection(year));
+                picker.appendChild(button);
+            });
+        }
+        function switchElection(year) {
+            if (year === YEAR) return;
+            const values = Object.fromEntries(PARAM_INPUTS.map(id => {
+                const input = document.getElementById(id);
+                return [id, input.type === 'checkbox' ? input.checked : input.value];
+            }));
+            try {
+                localStorage.setItem(STORAGE_YEAR, year);
+                sessionStorage.setItem(SESSION_PARAMS, JSON.stringify(values));
+            } catch (e) { /* storage unavailable */ }
+            const url = new URL(location.href);
+            url.searchParams.set('year', year);
+            location.href = url.href;
+        }
+        function restoreParams() {
+            let values = null;
+            try {
+                values = JSON.parse(sessionStorage.getItem(SESSION_PARAMS));
+                sessionStorage.removeItem(SESSION_PARAMS);
+            } catch (e) { /* storage unavailable */ }
+            if (!values) return;
+            PARAM_INPUTS.forEach(id => {
+                const input = document.getElementById(id);
+                if (!(id in values)) return;
+                if (input.type === 'checkbox') input.checked = !!values[id];
+                else input.value = values[id];
+                input.dispatchEvent(new Event('input'));
+            });
+        }
+
         function applyStaticText() {
             document.documentElement.lang = zh() ? 'zh-Hant-TW' : 'en';
             document.title = t('pageTitle');
             document.querySelectorAll('[data-i18n]').forEach(node => {
                 if (node.dataset.en === undefined) node.dataset.en = node.innerHTML;
-                node.innerHTML = zh() ? STATIC_ZH[node.dataset.i18n] : node.dataset.en;
+                node.innerHTML = fillElection(zh() ? STATIC_ZH[node.dataset.i18n] : node.dataset.en);
             });
+            renderElectionPicker();
             STATIC_ATTRS.forEach(([selector, attr, en, zhText]) => {
                 document.querySelectorAll(selector).forEach(node => node.setAttribute(attr, zh() ? zhText : en));
             });
@@ -577,12 +655,12 @@
         const PARTY_COLORS = {
             [DPP]: '#1B9431', [KMT]: '#000095', [TPP]: '#28C8C8', '時代力量': '#FBBE01', '台灣基進': '#A73F24',
             '台灣綠黨': '#73BE00', '親民黨': '#FF6310', '新黨': '#C9A800', '台灣團結聯盟': '#A0522D',
-            '社會民主黨': '#E5007F', [IND]: '#9CA3AF',
+            '社會民主黨': '#E5007F', '綠黨': '#73BE00', '綠黨社會民主黨聯盟': '#73BE00', [IND]: '#9CA3AF',
         };
         const OTHER_COLOR = '#D1D5DB';
 
-        // Default coalitions, from data/taiwan/2024/starrrv-taiwan-2024-default.json.
-        // Parties not listed are unaligned.
+        // Default coalitions (for 2024, as in data/taiwan/2024/starrrv-taiwan-2024-default.json).
+        // Party leanings are shared by every election; parties not listed are unaligned.
         const DEFAULT_PARTY_COALITION = {
             "中華統一促進黨": 'blue',
             "中國國民黨": 'blue',
@@ -614,11 +692,48 @@
             "社會民主黨": 'green',
             "台灣革命黨": 'green',
             "喜樂島聯盟": 'green',
+            // Parties from 2016 and 2020
+            "和平鴿聯盟黨": 'blue',
+            "軍公教聯盟黨": 'blue',
+            "民國黨": 'blue',
+            "信心希望聯盟": 'blue',
+            "無黨團結聯盟": 'blue',
+            "安定力量": 'blue',
+            "中國生產黨": 'blue',
+            "中國和平統一黨": 'blue',
+            "自由台灣黨": 'green',
+            "綠黨社會民主黨聯盟": 'green',
+            "綠黨": 'green',
+            "台灣獨立黨": 'green',
+            "樹黨": 'green',
+            "一邊一國行動黨": 'green',
+            "台澎黨": 'green',
+            "台灣第一民族黨": 'green',
         };
         // Parties that run a candidate in every district under STAR
         const DEFAULT_RUN_EVERYWHERE = ["時代力量", "台灣民眾黨"];
-        // Candidates whose coalition differs from their party's (key: CEC district name|candidate name)
+        // Candidates whose coalition differs from their party's (key: CEC district name|candidate name).
+        // 2016 and 2020 list only prominent independents; set the others in the editor.
         const DEFAULT_CANDIDATE_COALITION = {
+            '2016': {
+                "桃園市第6選舉區|趙正宇": 'green',
+                "臺北市第3選舉區|潘建志": 'green',
+                "臺北市第7選舉區|楊實秋": 'blue',
+                "臺北市第8選舉區|李慶元": 'blue',
+            },
+            '2020': {
+                "桃園市第6選舉區|趙正宇": 'green',
+                "臺北市第5選舉區|林昶佐": 'green',
+                "臺中市第3選舉區|洪慈庸": 'green',
+                "屏東縣第2選舉區|蘇震清": 'green',
+                "花蓮縣選舉區|傅崐萁": 'blue',
+                "新北市第3選舉區|李翁月娥": 'blue',
+                "嘉義縣第2選舉區|林國慶": 'blue',
+                "連江縣選舉區|曹爾忠": 'blue',
+                "金門縣選舉區|陳福海": 'blue',
+                "山地原住民|高金素梅": 'blue',
+            },
+            '2024': {
             "苗栗縣第1選舉區|陳超明": 'blue',
             "嘉義縣第2選舉區|林國慶": 'blue',
             "屏東縣第2選舉區|蘇孟淳": 'blue',
@@ -671,7 +786,8 @@
             "嘉義縣第2選舉區|廖昱婧": 'blue',
             "嘉義市選舉區|簡明廉": 'blue',
             "南投縣第2選舉區|陳癸佑": 'green',
-        };
+            },
+        }[YEAR] || {};
 
         const LIST_PARTIES = D.listParties;
         const LIST_INDEX = Object.fromEntries(LIST_PARTIES.map((p, k) => [p, k]));
@@ -699,15 +815,15 @@
         const pct = (n, total) => `${(100 * n / total).toFixed(1)}%`;
 
         // --- Configuration (coalitions), saved in this browser and as files ---
-        const STORAGE_CURRENT = 'starrrv-taiwan-2024-current';
-        const STORAGE_SAVED = 'starrrv-taiwan-2024-saved';
+        const STORAGE_CURRENT = `starrrv-taiwan-${YEAR}-current`;
+        const STORAGE_SAVED = `starrrv-taiwan-${YEAR}-saved`;
 
         function defaultConfig() {
             const parties = {};
             ALL_PARTIES.forEach(p => {
                 parties[p] = { coalition: DEFAULT_PARTY_COALITION[p] || 'none', runEverywhere: DEFAULT_RUN_EVERYWHERE.includes(p) };
             });
-            return { version: 1, election: 'taiwan-2024', parties, candidates: { ...DEFAULT_CANDIDATE_COALITION } };
+            return { version: 1, election: `taiwan-${YEAR}`, parties, candidates: { ...DEFAULT_CANDIDATE_COALITION } };
         }
 
         // Fills in anything missing so older or hand-edited files still load
@@ -909,7 +1025,7 @@
             const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
             const link = el('a');
             link.href = URL.createObjectURL(blob);
-            link.download = `starrrv-taiwan-2024-${name.replace(/[^\w一-鿿-]+/g, '_')}.json`;
+            link.download = `starrrv-taiwan-${YEAR}-${name.replace(/[^\w一-鿿-]+/g, '_')}.json`;
             document.body.appendChild(link);
             link.click();
             link.remove();
@@ -921,7 +1037,7 @@
             if (!file) return;
             file.text().then(text => {
                 applyConfig(JSON.parse(text), t('imported', file.name));
-                document.getElementById('config-name').value = file.name.replace(/\.json$/i, '').replace(/^starrrv-taiwan-2024-/, '');
+                document.getElementById('config-name').value = file.name.replace(/\.json$/i, '').replace(/^starrrv-taiwan-\d{4}-/, '');
             }).catch(() => setStatus(t('invalidFile', file.name)));
             e.target.value = '';
         });
@@ -1016,7 +1132,7 @@
             return result;
         }
 
-        // --- Ballots from the 2024 results ---
+        // --- Ballots from the actual results ---
         // Each voter cast a district vote and a party list vote. Only the totals of each are
         // published, so voters are paired up: first same party, then same coalition, then the rest
         // in proportion. The party list vote is taken as the voter's favorite party.
@@ -1069,7 +1185,7 @@
             return voters;
         }
 
-        // STAR candidates: the 2024 candidates, plus one for each "every district" party that skipped it
+        // STAR candidates: the actual candidates, plus one for each "every district" party that skipped it
         function starCandidates(d) {
             const candidates = d.candidates.map(c => ({ ...c, coalition: candidateCoalition(d.name, c), hypothetical: false }));
             const running = new Set(candidates.map(c => c.party));
@@ -1084,7 +1200,7 @@
         // Scores (0-5) for one voter whose district vote was `actual` and favorite party is `fav`.
         //   Favorite party and its candidates: 5.
         //   The district candidate they voted for, if from another party: 3-4, or 4-5 if their
-        //   party has no candidate. (Many 2024 district votes were tactical, so this candidate's
+        //   party has no candidate. (Many actual district votes were tactical, so this candidate's
         //   party gets no extra score on the party list ballot.)
         //   Other parties and candidates in the voter's coalition: 0-1. Everyone else: 0.
         // "Partner" voters (the crossover slider) are KMT or DPP voters who give their major party 1
@@ -1276,7 +1392,7 @@
         }
 
         function showCharts(systems, params, container) {
-            // Parties with seats in any system, in 2024 party list vote order; independents last
+            // Parties with seats in any system, in party list vote order; independents last
             const order = [...LIST_PARTIES].sort((a, b) => D.national.votes[LIST_INDEX[b]] - D.national.votes[LIST_INDEX[a]]);
             const hasSeats = p => systems.some(s => ['district', 'national', 'indigenous'].some(part => s.seats[part][p]));
             const parties = [...order, ...DISTRICT_ONLY_PARTIES, IND].filter(p => [KMT, DPP, TPP].includes(p) || hasSeats(p));
@@ -1590,6 +1706,7 @@
             dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
         });
         document.getElementById('run-simulation').addEventListener('click', runSimulation);
+        restoreParams();
         runSimulation();
     </script>
 </body>

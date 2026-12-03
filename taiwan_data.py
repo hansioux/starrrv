@@ -2,19 +2,21 @@
 # coding: utf-8
 
 # Builds the data files for starrrv_taiwan.html from the Central Election
-# Commission's 2024 Legislative Yuan results (db.cec.gov.tw, ods files in
-# data/taiwan/2024/) and the Ministry of the Interior's village boundaries
-# (taiwan-atlas villages-mercator-10t.json, downloaded on first run).
+# Commission's 2016, 2020 and 2024 Legislative Yuan results (db.cec.gov.tw,
+# xls/ods files in data/taiwan/<year>/) and the Ministry of the Interior's village
+# boundaries (taiwan-atlas villages-mercator-10t.json, downloaded on first run).
 #
-# Output: data/taiwan/2024/taiwan_2024.js, which sets window.TAIWAN_2024 so the
-# page also works when opened directly from disk.
+# Output: data/taiwan/<year>/taiwan_<year>.js, which adds the election to
+# window.TAIWAN_ELECTIONS so the page also works when opened directly from disk.
 #
-#   uv run --group taiwan taiwan_data.py
+#   uv run --group taiwan taiwan_data.py            # every year
+#   uv run --group taiwan taiwan_data.py 2020       # one year
 
 import glob
 import json
 import os
 import re
+import sys
 import urllib.request
 from collections import defaultdict
 
@@ -22,12 +24,37 @@ import pandas as pd
 import shapely
 from shapely.geometry import Polygon, MultiPolygon, mapping
 
-YEAR = '2024'
-DATA_DIR = os.path.join('data', 'taiwan', YEAR)
-ODS_DIR = os.path.join(DATA_DIR, '立委-各投票所得票明細及概況(ods檔)')
 CACHE_DIR = os.path.join('data', 'taiwan', '.cache')
 ATLAS_URL = 'https://cdn.jsdelivr.net/npm/taiwan-atlas@2021.9.20/villages-mercator-10t.json'
-OUT_FILE = os.path.join(DATA_DIR, f'taiwan_{YEAR}.js')
+
+# Each year's CEC download is laid out differently. Globs are relative to the year's
+# results folder; the county name is the last parenthesized part of each file name.
+ELECTIONS = {
+    '2016': {
+        'date': '2016-01-16',
+        'folder': '立委-各投票所得票明細及概況',
+        'districts': '立委-A05-2-(*).xls',
+        'list': '立委-A05-6-(*).xls',
+        'plains': '立委-A05-4-平地(*).xls',
+        'mountain': '立委-A05-4-山地(*).xls',
+    },
+    '2020': {
+        'date': '2020-01-11',
+        'folder': '立委-各投票所得票明細及概況(Excel檔)',
+        'districts': '區域立委-A05-2-得票數一覽表(*).xls',
+        'list': '不分區立委-A05-6-得票數一覽表(*).xls',
+        'plains': '平地立委-A05-4-得票數一覽表(*).xls',
+        'mountain': '山地立委-A05-4-得票數一覽表(*).xls',
+    },
+    '2024': {
+        'date': '2024-01-13',
+        'folder': '立委-各投票所得票明細及概況(ods檔)',
+        'districts': '區域立委/*.ods',
+        'list': '不分區立委/*.ods',
+        'plains': '平地立委/*.ods',
+        'mountain': '山地立委/*.ods',
+    },
+}
 
 INDEPENDENT = '無黨籍'
 # The CEC writes independents as 無 or 無黨籍
@@ -51,6 +78,21 @@ PARTY_ENGLISH = {
     '台灣維新': 'Taiwan Renewal',
     '人民最大黨': "People's Party",
     '人民民主黨': "People's Democratic Party",
+    # 2016 and 2020
+    '綠黨社會民主黨聯盟': 'Green Party–SDP Alliance',
+    '民國黨': 'Minkuotang',
+    '信心希望聯盟': 'Faith and Hope League',
+    '樹黨': 'Trees Party',
+    '一邊一國行動黨': 'One Country on Each Side Party',
+    '喜樂島聯盟': 'Formosa Alliance',
+    '安定力量': 'Taiwan Stable Force',
+    '國會政黨聯盟': 'Congress Party Alliance',
+    '勞動黨': 'Labor Party',
+    '無黨團結聯盟': 'Non-Partisan Solidarity Union',
+    '合一行動聯盟': 'Unionist Party',
+    '綠黨': 'Green Party',
+    '自由台灣黨': 'Free Taiwan Party',
+    '台灣獨立黨': 'Taiwan Independence Party',
     INDEPENDENT: 'Independent',
 }
 
@@ -61,13 +103,20 @@ def norm(name):
 
 
 def cell_int(value):
-    return int(value) if pd.notna(value) else 0
+    """ Vote counts are numbers, or text such as '4,004' in some 2020 files. """
+    if pd.isna(value):
+        return 0
+    if isinstance(value, str):
+        value = value.replace(',', '').strip()
+        return int(value) if value.isdigit() else 0
+    return int(value)
 
 
 def parse_header(cell):
-    """ '(1)\\n吳思瑤\\n民主進步黨' -> (1, '吳思瑤', '民主進步黨'); party list cells have no name. """
+    """ '(1)\\n吳思瑤\\n民主進步黨' -> (1, '吳思瑤', '民主進步黨'); party list cells have no name.
+    2016 files leave out the parentheses: '1\\n丁守中\\n中國國民黨'. """
     parts = [p.strip() for p in str(cell).split('\n')]
-    number = int(re.match(r'\((\d+)\)', parts[0]).group(1))
+    number = int(re.match(r'\(?(\d+)\)?', parts[0]).group(1))
     rest = [p for p in parts[1:] if p]
     if len(rest) == 1:
         return number, None, rest[0]
@@ -78,7 +127,8 @@ def parse_header(cell):
 def read_sheet(df):
     """ Splits a CEC A05 sheet into candidate headers, the county total and polling station rows. """
     header_row = df.iloc[2]
-    columns = [c for c in range(3, df.shape[1]) if pd.notna(header_row[c]) and str(header_row[c]).startswith('(')]
+    columns = [c for c in range(3, df.shape[1])
+               if pd.notna(header_row[c]) and re.match(r'\(?\d+\)?\n', str(header_row[c]))]
     headers = [parse_header(header_row[c]) for c in columns]
     summary_start = columns[-1] + 1  # A (valid), B (invalid), C, D, E, F, G (electors), H
     total = df.iloc[5]
@@ -109,24 +159,40 @@ def read_sheet(df):
 
 
 def county_of(path):
-    return re.search(r'\(([^()]+)\)\.ods$', os.path.basename(path)).group(1)
+    return re.search(r'\(([^()]+)\)\.(ods|xls)$', os.path.basename(path)).group(1)
 
 
-def load_districts():
+def files(election, kind):
+    paths = sorted(glob.glob(os.path.join(election['dir'], election[kind])))
+    assert paths, f"No {kind} files in {election['dir']}"
+    return paths
+
+
+def first_sheet(path):
+    return next(iter(pd.read_excel(path, sheet_name=None, header=None).values()))
+
+
+def load_districts(election):
     districts = []
     station_district = {}   # (county, station) -> district index
     village_district = {}   # (county, township, village) -> district index
-    for path in sorted(glob.glob(os.path.join(ODS_DIR, '區域立委', '*.ods'))):
+    for path in files(election, 'districts'):
         county = county_of(path)
-        for sheet, df in pd.read_excel(path, sheet_name=None, header=None).items():
-            match = re.search(r'第(\d+)選舉區', sheet)
+        sheets = pd.read_excel(path, sheet_name=None, header=None)
+        for sheet, df in sheets.items():
+            match = re.search(r'第0*(\d+)選(舉)?區', sheet)
             number = int(match.group(1)) if match else 1  # single-district counties
+            # 2016 sheets are named '第01選區'; use the later '臺北市第1選舉區' form
+            if sheet.startswith(county):
+                name = sheet
+            else:
+                name = f'{county}選舉區' if len(sheets) == 1 else f'{county}第{number}選舉區'
             headers, totals, stations = read_sheet(df)
             index = len(districts)
             districts.append({
                 'county': county,
                 'number': number,
-                'name': sheet,
+                'name': name,
                 'candidates': [{'no': n, 'name': name, 'party': party, 'votes': v}
                                for (n, name, party), v in zip(headers, totals['votes'])],
                 'valid': totals['valid'],
@@ -140,13 +206,13 @@ def load_districts():
     return districts, station_district, village_district
 
 
-def load_party_list(districts, station_district):
+def load_party_list(election, districts, station_district):
     parties = None
     national = None
     unmatched = 0
-    for path in sorted(glob.glob(os.path.join(ODS_DIR, '不分區立委', '*.ods'))):
+    for path in files(election, 'list'):
         county = county_of(path)
-        df = next(iter(pd.read_excel(path, sheet_name=None, header=None).values()))
+        df = first_sheet(path)
         headers, totals, stations = read_sheet(df)
         names = [party for _, _, party in headers]
         if parties is None:
@@ -170,11 +236,11 @@ def load_party_list(districts, station_district):
     return parties, national
 
 
-def load_indigenous(folder):
+def load_indigenous(election, kind):
     candidates = None
     totals_all = None
-    for path in sorted(glob.glob(os.path.join(ODS_DIR, folder, '*.ods'))):
-        df = next(iter(pd.read_excel(path, sheet_name=None, header=None).values()))
+    for path in files(election, kind):
+        df = first_sheet(path)
         headers, totals, _ = read_sheet(df)
         if candidates is None:
             candidates = [{'no': n, 'name': name, 'party': party, 'votes': 0} for n, name, party in headers]
@@ -305,12 +371,21 @@ def shapes_label_point(shape):
     return point.x, point.y
 
 
-def main():
-    districts, station_district, village_district = load_districts()
-    parties, national = load_party_list(districts, station_district)
+def term_of(election):
+    """ The Legislative Yuan term (屆) from a sheet title such as '第11屆區域立法委員選舉…'. """
+    title = str(first_sheet(files(election, 'list')[0]).iloc[0, 0])
+    return int(re.match(r'第(\d+)屆', title).group(1))
+
+
+def build(year):
+    election = {**ELECTIONS[year], 'dir': os.path.join('data', 'taiwan', year, ELECTIONS[year]['folder'])}
+    out_file = os.path.join('data', 'taiwan', year, f'taiwan_{year}.js')
+    print(f"== {year}")
+    districts, station_district, village_district = load_districts(election)
+    parties, national = load_party_list(election, districts, station_district)
     indigenous = {
-        'plains': load_indigenous('平地立委'),
-        'mountain': load_indigenous('山地立委'),
+        'plains': load_indigenous(election, 'plains'),
+        'mountain': load_indigenous(election, 'mountain'),
     }
     geo = build_map(districts, village_district)
 
@@ -318,7 +393,9 @@ def main():
     assert sum(d['list_valid'] for d in districts) == national['valid'], 'party list votes do not add up'
 
     data = {
-        'year': YEAR,
+        'year': year,
+        'term': term_of(election),
+        'date': election['date'],
         'source': 'Central Election Commission, db.cec.gov.tw; map: Ministry of the Interior via taiwan-atlas',
         'seats': {'districts': len(districts), 'list': 34, 'indigenous': 6, 'threshold': 0.05},
         'partyEnglish': PARTY_ENGLISH,
@@ -328,13 +405,21 @@ def main():
         'indigenous': indigenous,
         'map': geo,
     }
-    with open(OUT_FILE, 'w', encoding='utf-8') as f:
+    with open(out_file, 'w', encoding='utf-8') as f:
         f.write('// Generated by taiwan_data.py. Do not edit.\n')
-        f.write('window.TAIWAN_2024 = ')
+        f.write(f'(window.TAIWAN_ELECTIONS = window.TAIWAN_ELECTIONS || {{}})[{json.dumps(year)}] = ')
         json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
         f.write(';\n')
-    print(f"{len(districts)} districts, {len(parties)} party lists. Saved to '{OUT_FILE}' "
-          f"({os.path.getsize(OUT_FILE) / 1024:.0f} KB)")
+    print(f"{len(districts)} districts, {len(parties)} party lists. Saved to '{out_file}' "
+          f"({os.path.getsize(out_file) / 1024:.0f} KB)")
+
+
+def main():
+    years = sys.argv[1:] or sorted(ELECTIONS)
+    for year in years:
+        if year not in ELECTIONS:
+            sys.exit(f"Unknown year {year}; choose from {', '.join(sorted(ELECTIONS))}")
+        build(year)
 
 
 if __name__ == '__main__':
