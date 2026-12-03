@@ -111,7 +111,7 @@
                             <input type="number" id="national" value="34" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
                         </div>
                         <div class="pt-4 border-t">
-                            <label for="star" class="block font-medium text-gray-700" data-i18n="star_label">Ratio of FPTP Major Party Voters Scoring a Coalition Party Higher (STAR)</label>
+                            <label for="star" class="block font-medium text-gray-700" data-i18n="star_label">STAR voting: Ratio of FPTP Major Party Voters Scoring a Coalition Minor Party Higher</label>
                             <div class="flex items-center space-x-4 mt-1">
                                 <input type="range" id="star" min="0" max="1" step="0.01" value="0.25" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
                                 <span id="star-value" class="font-semibold text-indigo-600 w-12 text-right">25%</span>
@@ -335,7 +335,7 @@
             voters_label: '每選區模擬選民數',
             voters_help: '從每個選區的真實選民中抽樣。全國結果依各選區實際有效票數加權。',
             national_label: '不分區政黨名單席次',
-            star_label: 'FPTP 大黨選民中給同陣營政黨較高分的比例（STAR）',
+            star_label: 'STAR選制中原FPTP選制下投大黨選民願意給同陣營小黨較高分的比例',
             star_help: '0% 代表直接使用 {year} 年的選票：選民的政黨票即為其最支持的政黨。調高此值，會讓更多國民黨與民進黨選民轉而支持同陣營的其他政黨。',
             threshold_label: '不分區席次門檻',
             indigenous_label: '納入 6 席原住民立委',
