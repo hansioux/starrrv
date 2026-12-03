@@ -1136,12 +1136,19 @@
         // Each voter cast a district vote and a party list vote. Only the totals of each are
         // published, so voters are paired up: first same party, then same coalition, then the rest
         // in proportion. The party list vote is taken as the voter's favorite party.
+        // Pairing is done in vote counts, not shares: a district's party list can have many more
+        // valid ballots than its district race (indigenous voters cast a party list ballot but vote
+        // for indigenous seats instead of the district; some voters spoil their district ballot).
+        // Normalizing both to shares would pair those extra list ballots with district candidates,
+        // e.g. making a fifth of Taitung's DPP candidate voters KMT supporters in 2020. Paired in
+        // counts, list ballots left over after every district vote is paired are left out.
         function pairVotes(candidates, listVotes) {
             const J = candidates.length, K = LIST_PARTIES.length;
             const cTotal = candidates.reduce((s, c) => s + c.votes, 0);
             const lTotal = listVotes.reduce((s, v) => s + v, 0);
             const c = candidates.map(x => x.votes / cTotal);
-            const l = listVotes.map(v => v / lTotal);
+            const l = listVotes.map(v => v / cTotal);  // same unit as c, so totals can differ
+            if (lTotal <= 0) return candidates.map(() => new Float64Array(K));
             const M = Array.from({ length: J }, () => new Float64Array(K));
             const take = (j, k, m) => { M[j][k] += m; c[j] -= m; l[k] -= m; };
 
@@ -1202,10 +1209,14 @@
         //   The district candidate they voted for, if from another party: 3-4, or 4-5 if their
         //   party has no candidate. (Many actual district votes were tactical, so this candidate's
         //   party gets no extra score on the party list ballot.)
+        //   Sincere split votes are the exception: if the favorite party is the KMT or DPP, or its
+        //   candidate finished in the top two, voting for someone else was not tactical. The
+        //   candidate they voted for gets 5 and their party's candidate 3-4 (e.g. KMT list voters
+        //   who voted for Fu Kun-chi over the KMT candidate in Hualien in 2020).
         //   Other parties and candidates in the voter's coalition: 0-1. Everyone else: 0.
         // "Partner" voters (the crossover slider) are KMT or DPP voters who give their major party 1
         // and its coalition partners 3-5, like the minor-favoring voters in starrrv.html.
-        function scoreVoter(rng, actual, fav, candidates, favHasCandidate, partnerInDistrict, crossover, partyOut, candOut) {
+        function scoreVoter(rng, actual, fav, candidates, favHasCandidate, sincere, partnerInDistrict, crossover, partyOut, candOut) {
             const coalition = partyCoalition(fav);
             const aligned = coalition !== 'none';
             const partner = aligned && fav === MAJOR[coalition] && actual.party === fav && crossover > 0 && rng() < crossover;
@@ -1224,8 +1235,8 @@
                 const c = candidates[i];
                 let s = 0;
                 if (partnerCand) s = c.party === fav ? 1 : (c.coalition === coalition ? randInt(rng, 3, 5) : 0);
-                else if (c === actual) s = c.party === fav ? 5 : (favHasCandidate ? randInt(rng, 3, 4) : randInt(rng, 4, 5));
-                else if (c.party === fav && c.party !== IND) s = actual.party === fav ? 4 : 5;
+                else if (c === actual) s = c.party === fav || sincere ? 5 : (favHasCandidate ? randInt(rng, 3, 4) : randInt(rng, 4, 5));
+                else if (c.party === fav && c.party !== IND) s = actual.party === fav ? 4 : (sincere ? randInt(rng, 3, 4) : 5);
                 else if (aligned && c.coalition === coalition) s = randInt(rng, 0, 1);
                 candOut[i] = s;
             }
@@ -1269,10 +1280,16 @@
                     blue: candidates.some(c => c.coalition === 'blue' && c.party !== KMT),
                 };
 
+                // Parties whose real candidate was a major party's or finished in the top two:
+                // voters who favored them but voted for someone else did so sincerely
+                const topTwo = [...actualCands].sort((a, b) => b.votes - a.votes).slice(0, 2).map(c => c.party);
+                const contenders = new Set(actualCands.map(c => c.party)
+                    .filter(p => p !== IND && (p === KMT || p === DPP || topTwo.includes(p))));
+
                 voters.forEach(([j, k], v) => {
                     const fav = LIST_PARTIES[k];
                     const coalition = partyCoalition(fav);
-                    scoreVoter(rng, actualCands[j], fav, candidates, hasCand.has(fav),
+                    scoreVoter(rng, actualCands[j], fav, candidates, hasCand.has(fav), contenders.has(fav),
                         coalition !== 'none' && partnerIn[coalition], params.crossover, partyRow, candRow);
                     tacticalBoost(partyRow);
                     const b = di * n + v;
