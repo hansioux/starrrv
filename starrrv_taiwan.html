@@ -71,6 +71,10 @@
         .panel.collapsed .panel-toggle svg { transform: rotate(-90deg); }
         .panel.collapsed .panel-head { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
         .panel.collapsed .panel-body { display: none; }
+        .share-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; color: #374151; }
+        .share-btn svg { width: 16px; height: 16px; }
+        .share-btn:disabled { opacity: 0.5; cursor: default; background: #fff; }
+        .share-btn:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
     </style>
 </head>
 <body class="bg-gray-100 text-gray-800">
@@ -238,7 +242,14 @@
 
             <!-- Results -->
             <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg">
-                <h2 class="text-2xl font-bold mb-4 border-b pb-3" data-i18n="results_title">Results</h2>
+                <div class="panel-head mb-4">
+                    <h2 class="text-2xl font-bold" data-i18n="results_title">Results</h2>
+                    <button id="share-link" type="button" class="btn share-btn" disabled>
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8.5 11.5a3.5 3.5 0 005 0l2.5-2.5a3.5 3.5 0 00-5-5l-1 1M11.5 8.5a3.5 3.5 0 00-5 0L4 11a3.5 3.5 0 005 5l1-1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span id="share-label" data-i18n="share">Share</span>
+                    </button>
+                </div>
+                <p id="share-status" class="sr-only" role="status"></p>
                 <div id="loading" class="hidden text-center py-16">
                     <svg class="animate-spin h-10 w-10 text-indigo-600 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -371,6 +382,7 @@
             th_candidate: '候選人',
             th_votes: '得票率',
             results_title: '結果',
+            share: '分享',
             running: '模擬執行中⋯',
             footer: '選舉資料：中央選舉委員會（db.cec.gov.tw），第 {term} 屆立法委員選舉，{date}。選區界線：內政部村里界圖，經 <a class="underline" href="https://github.com/dkaoster/taiwan-atlas">taiwan-atlas</a> 取得，並以中選會投開票所資料組成選舉區。',
             star_title: 'STAR 投票（區域席次）',
@@ -395,6 +407,7 @@
             ['#candidate-search', 'placeholder', 'Search name, party or district', '搜尋姓名、政黨或選區'],
             ['[data-i18n="th_all"]', 'title', 'Runs a candidate in all districts', '在所有選區推出候選人'],
             ['.close-explain', 'aria-label', 'Close', '關閉'],
+            ['#share-link', 'title', 'Copy a link that reopens this simulation with the same election and settings', '複製連結，以相同的選舉與設定重現這次模擬'],
         ];
 
         // Text built by the script: a string or a function of its arguments
@@ -404,6 +417,11 @@
                 langButton: '中文',
                 collapsePanel: name => `Collapse ${name}`,
                 expandPanel: name => `Expand ${name}`,
+                shareButton: 'Share',
+                linkCopied: 'Link copied',
+                copyLinkPrompt: 'Copy this link:',
+                sharedLoaded: 'Loaded the settings from a shared link.',
+                sharedInvalid: 'The shared link could not be read, so the default settings are shown.',
                 green: 'Green', blue: 'Blue', none: 'Unaligned',
                 major: c => `${c} (major)`,
                 listSep: ', ',
@@ -469,6 +487,11 @@
                 langButton: 'English',
                 collapsePanel: name => `收合「${name}」`,
                 expandPanel: name => `展開「${name}」`,
+                shareButton: '分享',
+                linkCopied: '已複製連結',
+                copyLinkPrompt: '請複製此連結：',
+                sharedLoaded: '已載入分享連結中的設定。',
+                sharedInvalid: '無法讀取分享連結，因此顯示預設設定。',
                 green: '泛綠', blue: '泛藍', none: '中立',
                 major: c => `${c}（大黨）`,
                 listSep: '、',
@@ -560,12 +583,24 @@
                 picker.appendChild(button);
             });
         }
-        function switchElection(year) {
-            if (year === YEAR) return;
-            const values = Object.fromEntries(PARAM_INPUTS.map(id => {
+        function readParamInputs() {
+            return Object.fromEntries(PARAM_INPUTS.map(id => {
                 const input = document.getElementById(id);
                 return [id, input.type === 'checkbox' ? input.checked : input.value];
             }));
+        }
+        function setParamInputs(values) {
+            PARAM_INPUTS.forEach(id => {
+                const input = document.getElementById(id);
+                if (!(id in values)) return;
+                if (input.type === 'checkbox') input.checked = !!values[id];
+                else input.value = String(values[id]);
+                input.dispatchEvent(new Event('input'));
+            });
+        }
+        function switchElection(year) {
+            if (year === YEAR) return;
+            const values = readParamInputs();
             try {
                 localStorage.setItem(STORAGE_YEAR, year);
                 sessionStorage.setItem(SESSION_PARAMS, JSON.stringify(values));
@@ -580,14 +615,7 @@
                 values = JSON.parse(sessionStorage.getItem(SESSION_PARAMS));
                 sessionStorage.removeItem(SESSION_PARAMS);
             } catch (e) { /* storage unavailable */ }
-            if (!values) return;
-            PARAM_INPUTS.forEach(id => {
-                const input = document.getElementById(id);
-                if (!(id in values)) return;
-                if (input.type === 'checkbox') input.checked = !!values[id];
-                else input.value = values[id];
-                input.dispatchEvent(new Event('input'));
-            });
+            if (values) setParamInputs(values);
         }
 
         function applyStaticText() {
@@ -1046,6 +1074,88 @@
         });
         document.getElementById('candidate-search').addEventListener('input', renderCandidateConfig);
         document.getElementById('independents-only').addEventListener('change', renderCandidateConfig);
+
+        // --- Share links ---
+        // A link holds the year (?year=) and, in ?s=, the parameters and coalition settings of the
+        // last run, stored as changes from the defaults. The simulation is seeded, so the link
+        // reproduces the same result.
+        const SHARE_PARAM = 's';
+        let lastRun = null;  // { params, config } of the results on screen
+
+        const toBase64Url = text => btoa(Array.from(new TextEncoder().encode(text), b => String.fromCharCode(b)).join(''))
+            .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const fromBase64Url = code => new TextDecoder().decode(
+            Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), ch => ch.charCodeAt(0)));
+
+        function encodeShare(run) {
+            const base = defaultConfig();
+            const parties = {};
+            Object.entries(run.config.parties).forEach(([p, v]) => {
+                const b = base.parties[p];
+                if (b && (v.coalition !== b.coalition || v.runEverywhere !== b.runEverywhere)) parties[p] = [v.coalition, v.runEverywhere];
+            });
+            const candidates = {};
+            new Set([...Object.keys(base.candidates), ...Object.keys(run.config.candidates)]).forEach(k => {
+                if (run.config.candidates[k] !== base.candidates[k]) candidates[k] = run.config.candidates[k] || null;
+            });
+            return toBase64Url(JSON.stringify({ v: 1, params: run.params, parties, candidates }));
+        }
+
+        function decodeShare(code) {
+            const data = JSON.parse(fromBase64Url(code));
+            if (!data || data.v !== 1) throw new Error('unknown share version');
+            const base = defaultConfig();
+            const parties = {};
+            Object.entries(data.parties || {}).forEach(([p, [coalition, runEverywhere]]) => { parties[p] = { coalition, runEverywhere }; });
+            const candidates = { ...base.candidates };
+            Object.entries(data.candidates || {}).forEach(([k, v]) => { if (v) candidates[k] = v; else delete candidates[k]; });
+            return { params: data.params || {}, config: normalizeConfig({ parties, candidates }) };
+        }
+
+        function shareUrl() {
+            const url = new URL(location.href);
+            url.hash = '';
+            url.search = '';
+            url.searchParams.set('year', YEAR);
+            url.searchParams.set(SHARE_PARAM, encodeShare(lastRun));
+            return url.href;
+        }
+
+        let shareTimer = null;
+        function showShareDone(text) {
+            const label = document.getElementById('share-label');
+            label.textContent = text;
+            document.getElementById('share-status').textContent = text;
+            clearTimeout(shareTimer);
+            shareTimer = setTimeout(() => { label.textContent = t('shareButton'); }, 2000);
+        }
+        document.getElementById('share-link').addEventListener('click', () => {
+            if (!lastRun) return;
+            const link = shareUrl();
+            const fallback = () => window.prompt(t('copyLinkPrompt'), link);
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(link).then(() => showShareDone(t('linkCopied')), fallback);
+            } else {
+                fallback();
+            }
+        });
+
+        // Opening a shared link: load its settings (like importing a file), then drop ?s= from
+        // the address so a reload keeps any later edits
+        function applySharedLink() {
+            const url = new URL(location.href);
+            const code = url.searchParams.get(SHARE_PARAM);
+            if (code === null) return;
+            try {
+                const shared = decodeShare(code);
+                setParamInputs(shared.params);
+                applyConfig(shared.config, t('sharedLoaded'));
+            } catch (e) {
+                setStatus(t('sharedInvalid'));
+            }
+            url.searchParams.delete(SHARE_PARAM);
+            history.replaceState(null, '', url.href);
+        }
 
         // --- Parameter sliders ---
         [
@@ -1660,6 +1770,9 @@
             container.textContent = '';
             charts.forEach(c => c.destroy());
             charts = [];
+            // Snapshot what this run uses; edits made later only count after the next run
+            const run = { params: readParamInputs(), config: JSON.parse(JSON.stringify(config)) };
+            document.getElementById('share-link').disabled = true;
 
             setTimeout(() => {
                 const params = {
@@ -1689,6 +1802,8 @@
                 showCharts(systems, params, chartBox);
                 showSeatSummary(systems);
                 document.getElementById('loading').classList.add('hidden');
+                lastRun = run;
+                document.getElementById('share-link').disabled = false;
             }, 50);
         }
 
@@ -1724,6 +1839,7 @@
         });
         document.getElementById('run-simulation').addEventListener('click', runSimulation);
         restoreParams();
+        applySharedLink();
         runSimulation();
     </script>
 </body>
