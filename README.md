@@ -96,18 +96,38 @@ It accepts `-o`, `-v`, `-p`, `-d` and `-m` with the same meaning and defaults as
 | `-c`, `--compare-voters` | `1000` | Voters per district for the dashed comparison line. |
 
 ## Taiwan Simulator
-[`starrrv_taiwan.html`](https://hansioux.github.io/starrrv/starrrv_taiwan.html) re-runs Taiwan's 2016, 2020 or 2024 Legislative Yuan election (73 districts, 34 party list seats, 5% threshold, 6 indigenous seats) with STAR districts and an RRV party list. It compares the result with what actually happened under FPTP + party list, and with MMP. Pick the election with the buttons at the top of the page (or `?year=2016`, `?year=2020`, `?year=2024` in the URL); coalition setups are saved separately for each election.
+[`starrrv_taiwan.html`](https://hansioux.github.io/starrrv/starrrv_taiwan.html) re-runs Taiwan's elections with STAR voting and compares the result with what actually happened. The buttons at the top of the page pick the race and the year (or `?type=legislative` / `?type=presidential` and `?year=` in the URL); coalition setups are saved separately for each election.
+
+**Legislative Yuan** (2008, 2012, 2016, 2020, 2024: 73 districts, 34 party list seats, 5% threshold, 6 indigenous seats): STAR districts and an RRV party list, compared with the actual FPTP + party list result and with MMP.
 
 - **Ballots from real results:** each simulated voter has a district vote and a party list vote, sampled from that district's actual results. Only the totals of each are published, so votes are paired first within the same party, then within the same coalition, then in proportion. The party list vote is treated as the voter's favorite party.
 - **Coalitions:** the KMT leads the blue coalition (with the TPP) and the DPP leads the green one. Voters score their coalition's other parties and candidates above the rest. You can set the coalition of each party and candidate, then save setups in the browser or export/import them as JSON files.
 - **Map:** an interactive map of the 73 districts, colored by STAR winner, actual winner, STAR finalists or changed seats. Select a district to see its STAR scoring round and runoff next to the actual result.
 - **Indigenous seats:** kept at their actual results in every system.
+
+**President** (1996 to 2024): the national race under STAR, compared with the actual plurality result.
+
+- **Ballots from real results:** each of the 368 townships is simulated like a district, and the national result adds up every township's ballots, weighted by its real valid votes. From 2012 the party list election was held the same day, so each presidential vote is paired with a party list vote from the same township, which gives the voter's favorite party; before that the favorite is the candidate voted for. Voters are scored with the same rules and coalition settings as in the legislative races.
+- **National result:** the STAR scoring round and runoff, next to the actual result.
+- **Township map:** colored by local STAR winner, actual winner, which national finalist each township prefers in the runoff, or changed townships. Townships merged or renamed since an election are shown with their current borders.
+- **Head-to-Head:** every pair of candidates, and the Condorcet winner if there is one.
+- **Spoiler Test:** who would win under plurality and under STAR if each candidate had not run.
+- **Split Tickets** (2012 on): each candidate's presidential vote next to their party's list vote, and the estimated presidential vote of each party's list voters.
+
+Both races:
+
 - **Sharing:** the Share button at the top of the results copies a link that holds the election, the parameters and the coalition settings of the last run. The simulation is seeded, so whoever opens the link sees the same result.
 - **Language:** the page is shown in Traditional Chinese when the browser's language or locale is Traditional Chinese (zh-TW, zh-HK, zh-MO, zh-Hant) or its region is Taiwan, and in English otherwise. The 中文 / English button switches languages and remembers the choice; `?lang=zh` or `?lang=en` in the URL also sets it.
 
-The page reads `data/taiwan/<year>/taiwan_<year>.js`, which `taiwan_data.py` builds from the Central Election Commission's polling station results (xls and ods files from db.cec.gov.tw in `data/taiwan/<year>/`) and the Ministry of the Interior's village boundaries ([taiwan-atlas](https://github.com/dkaoster/taiwan-atlas), downloaded on first run). Villages are grouped into districts using the CEC's polling station data, so districts that split a township are drawn correctly:
+The Central Election Commission's polling station results (xls and ods files from db.cec.gov.tw) are in `data/taiwan/<year>/legislative/` and `data/taiwan/<year>/presidential/`. Legislative Yuan elections before 2008 (1995, 1998, 2001, 2004) used multi-member districts (SNTV), so their files are kept but not simulated. `taiwan_data.py` builds the page's data files from them and the Ministry of the Interior's village boundaries ([taiwan-atlas](https://github.com/dkaoster/taiwan-atlas), downloaded on first run):
+
+- `data/taiwan/<year>/legislative_<year>.js` and `presidential_<year>.js`, one per election.
+- `data/taiwan/townships.js`, the township map shared by the presidential races.
+
+Villages are grouped into districts using the CEC's polling station data, so districts that split a township are drawn correctly. Older county and township names (such as 臺北縣板橋市) are matched to today's (新北市板橋區).
 
 ```bash
-uv run --group taiwan taiwan_data.py         # every election
-uv run --group taiwan taiwan_data.py 2020    # one election
+uv run --group taiwan taiwan_data.py                     # every election
+uv run --group taiwan taiwan_data.py legislative 2020    # one election
+uv run --group taiwan taiwan_data.py presidential        # every presidential race and the township map
 ```
