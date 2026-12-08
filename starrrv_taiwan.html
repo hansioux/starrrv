@@ -95,11 +95,12 @@
     <div class="container mx-auto p-4 md:p-8">
         <header class="text-center mb-8">
             <h1 class="text-4xl font-bold text-gray-900" data-i18n="h1">Taiwan {year}: STAR + RRV Simulator</h1>
-            <p class="text-lg text-gray-600 mt-2" data-i18n="subtitle">The {year} Legislative Yuan election re-run with STAR districts and an RRV party list, compared with the actual FPTP + party list result and MMP.</p>
+            <p class="text-lg text-gray-600 mt-2" data-i18n="subtitle">The {year} Legislative Yuan election re-run with STAR districts and an RRV or Panachage party list, compared with the actual FPTP + party list result and MMP.</p>
             <p class="text-sm text-gray-500 mt-1 space-x-3">
                 <a class="underline" href="starrrv.html" data-i18n="link_generic">Generic simulator</a>
                 <a class="underline" href="#how-star" data-explain="explain-star" data-i18n="link_star">How STAR voting works</a>
                 <a class="underline leg-only" href="#how-rrv" data-explain="explain-rrv" data-i18n="link_rrv">How RRV works</a>
+                <a class="underline leg-only" href="#how-panachage" data-explain="explain-pan" data-i18n="link_pan">How Panachage works</a>
                 <button id="lang-toggle" type="button" class="btn ml-2" lang="zh-Hant-TW">中文</button>
             </p>
             <div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
@@ -353,6 +354,22 @@
             <p class="text-sm text-gray-500" data-i18n="rrv_p3">Parties below the national seat threshold (their share of all scores) are not eligible for seats.</p>
         </div>
     </dialog>
+    <dialog id="explain-pan" class="explain" aria-labelledby="explain-pan-title">
+        <div class="p-6 space-y-3 text-gray-700">
+            <div class="flex items-start justify-between gap-4">
+                <h2 id="explain-pan-title" class="text-xl font-bold text-gray-900" data-i18n="pan_title">Panachage (national party list seats)</h2>
+                <button type="button" class="close-explain btn" aria-label="Close">✕</button>
+            </div>
+            <p data-i18n="pan_p1">Panachage uses a <strong>free list</strong>: instead of picking one party, voters mark every party list candidate they approve of, from as many parties as they like. There are no scores or rankings; each mark counts the same.</p>
+            <ol>
+                <li data-i18n="pan_li1">Each ballot is one party vote, shared equally by the parties whose candidates it marks. A ballot marking candidates of two parties gives each of them half a vote.</li>
+                <li data-i18n="pan_li2">Parties at or over the national seat threshold share the seats in proportion to their votes, by the largest remainder method (Hare quota), as Taiwan's party list seats are today.</li>
+                <li data-i18n="pan_li3">Within each party, the candidates with the most marks take its seats.</li>
+            </ol>
+            <p data-i18n="pan_p2"><strong>Why it matters:</strong> voters can back a small party's candidates without giving up on their larger party, and a party's list order is decided by voters instead of party leaders. A ballot that marks more parties gives each of them less, so the result stays proportional.</p>
+            <p class="text-sm text-gray-500" data-i18n="pan_p3">In this simulator, voters mark the candidates of every party they would score 3 or more out of 5 on the RRV ballot. With 0% crossover that is only their favorite party, so the result is close to the actual party list result. District seats are elected with STAR, as in STAR + RRV.</p>
+        </div>
+    </dialog>
 
     <script>
         const D = (window.TAIWAN_ELECTIONS || {})[`${TYPE}-${YEAR}`];
@@ -399,7 +416,7 @@
             th_without: '未參選者',
             th_plurality: '相對多數決當選者',
             th_star_winner: 'STAR 當選者',
-            subtitle: '以 STAR 區域選舉與 RRV 政黨名單重跑 {year} 年立法委員選舉，並與實際的相對多數決＋政黨名單結果及聯立制（MMP）比較。',
+            subtitle: '以 STAR 區域選舉與 RRV 或跨黨圈選（Panachage）政黨名單重跑 {year} 年立法委員選舉，並與實際的相對多數決＋政黨名單結果及聯立制（MMP）比較。',
             link_generic: '通用模擬器',
             link_star: 'STAR 投票如何運作',
             link_rrv: 'RRV 如何運作',
@@ -461,6 +478,14 @@
             rrv_li5: '重複步驟 2–4，直到所有不分區席次分配完畢。',
             rrv_p2: '<strong>為什麼重要：</strong>最支持的政黨已經獲得席次的選民，對下一席的影響力較小；仍未獲得代表的選民影響力較大，因此席次會依支持度按比例分配。',
             rrv_p3: '未達不分區席次門檻（占所有評分的比例）的政黨，不得分配席次。',
+            link_pan: '跨黨圈選如何運作',
+            pan_title: '跨黨圈選 Panachage（不分區政黨名單席次）',
+            pan_p1: '跨黨圈選採用<strong>自由名單</strong>：選民不只選一個政黨，而是圈選所有認可的不分區候選人，可跨越任意多個政黨。不評分也不排序，每個圈選的效力都相同。',
+            pan_li1: '每張選票等於一張政黨票，由其圈選的候選人所屬政黨平分。圈選兩個政黨候選人的選票，給兩黨各半票。',
+            pan_li2: '達到不分區席次門檻的政黨，依得票比例以最大餘數法（黑爾基數）分配席次，與台灣現行的不分區席次分配方式相同。',
+            pan_li3: '在各政黨內，獲得最多圈選的候選人取得該黨的席次。',
+            pan_p2: '<strong>為什麼重要：</strong>選民可以支持小黨的候選人，又不必放棄較大的政黨；名單順序由選民而非黨中央決定。一張選票圈選的政黨越多，每個政黨分到的票就越少，因此結果仍維持比例代表性。',
+            pan_p3: '在此模擬器中，選民會圈選所有他們在 RRV 選票上會給 3 分以上（滿分 5 分）的政黨的候選人。跨陣營比例為 0% 時，選民只圈選最支持的政黨，因此結果接近實際的政黨票結果。區域席次與 STAR + RRV 相同，以 STAR 選出。',
         };
         // Presidential races replace some of the static text (English and Chinese)
         const HAS_LIST = D.listParties.length > 0;
@@ -573,8 +598,8 @@
                 resetDone: 'Reset to defaults. Run the simulation to see it.',
                 hypothetical: p => `${p} candidate`,
                 lowland: 'Lowland Indigenous', highland: 'Highland Indigenous',
-                sysStar: 'STAR + RRV', sysFptp: 'FPTP + Party List (actual)', sysMmp: 'MMP',
-                partDistrictStar: 'District (STAR)', partNationalRrv: 'National (RRV)',
+                sysStar: 'STAR + RRV', sysPan: 'STAR + Panachage', sysFptp: 'FPTP + Party List (actual)', sysMmp: 'MMP',
+                partDistrictStar: 'District (STAR)', partNationalRrv: 'National (RRV)', partNationalPan: 'National (Panachage)',
                 partDistrictFptp: 'District (FPTP)', partHare: 'National (Hare quota)', partTopup: 'Top-up',
                 partIndigenous: 'Indigenous (actual)',
                 majorityNote: (m, t) => `A majority is ${m} of ${t} seats. Independents count toward the coalition set for them.`,
@@ -675,8 +700,8 @@
                 resetDone: '已恢復預設值。執行模擬即可查看結果。',
                 hypothetical: p => `${p}候選人`,
                 lowland: '平地原住民', highland: '山地原住民',
-                sysStar: 'STAR + RRV', sysFptp: '相對多數決＋政黨名單（實際）', sysMmp: '聯立制（MMP）',
-                partDistrictStar: '區域（STAR）', partNationalRrv: '不分區（RRV）',
+                sysStar: 'STAR + RRV', sysPan: 'STAR＋跨黨圈選（Panachage）', sysFptp: '相對多數決＋政黨名單（實際）', sysMmp: '聯立制（MMP）',
+                partDistrictStar: '區域（STAR）', partNationalRrv: '不分區（RRV）', partNationalPan: '不分區（跨黨圈選）',
                 partDistrictFptp: '區域（FPTP）', partHare: '不分區（最大餘數法）', partTopup: '補償席次',
                 partIndigenous: '原住民（實際）',
                 majorityNote: (m, t) => `過半數為 ${t} 席中的 ${m} 席。無黨籍立委依其設定的陣營計算。`,
@@ -1572,6 +1597,7 @@
         }
 
         // --- Simulation ---
+        const APPROVAL_MIN = 3;  // lowest party score that a Panachage ballot marks
         function simulate(params) {
             const rng = mulberry32(42);
             const K = LIST_PARTIES.length;
@@ -1629,7 +1655,18 @@
             const eligible = LIST_PARTIES.map((p, k) => k).filter(k => scoreTotals[k] / scoreSum >= params.threshold);
             const rrvWon = reweightedRangeVoting(partyScores, sampleWeights, numBallots, K, eligible, params.listSeats);
 
-            return { districts, rrvWon, scoreShares: Array.from(scoreTotals, t => t / scoreSum) };
+            // Panachage (free list): a ballot marks the candidates of every party it scores
+            // APPROVAL_MIN or more, and its one party vote is shared equally by those parties
+            const panachageVotes = new Float64Array(K);
+            for (let b = 0; b < numBallots; b++) {
+                let marked = 0;
+                for (let k = 0; k < K; k++) if (partyScores[b * K + k] >= APPROVAL_MIN) marked++;
+                if (!marked) continue;
+                const share = sampleWeights[b] / marked;
+                for (let k = 0; k < K; k++) if (partyScores[b * K + k] >= APPROVAL_MIN) panachageVotes[k] += share;
+            }
+
+            return { districts, rrvWon, panachageVotes, scoreShares: Array.from(scoreTotals, t => t / scoreSum) };
         }
 
         // Seats for each system: { district, national, indigenous } by party, plus coalition totals
@@ -1640,15 +1677,22 @@
                 system[part][party] = (system[part][party] || 0) + n;
                 system.coalition[coalition] += n;
             };
-            const star = emptySeats(), fptp = emptySeats(), mmp = emptySeats();
+            const star = emptySeats(), pan = emptySeats(), fptp = emptySeats(), mmp = emptySeats();
 
             sim.districts.forEach(x => {
                 add(star, 'district', x.winner.party, x.winner.coalition);
+                add(pan, 'district', x.winner.party, x.winner.coalition);
                 const actualCoalition = candidateCoalition(x.d.name, x.actualWinner);
                 add(fptp, 'district', x.actualWinner.party, actualCoalition);
                 add(mmp, 'district', x.actualWinner.party, actualCoalition);
             });
             sim.rrvWon.forEach((won, k) => add(star, 'national', LIST_PARTIES[k], partyCoalition(LIST_PARTIES[k]), won));
+
+            // Panachage: Hare quota on the simulated free list votes, parties at or over the threshold
+            const panTotal = sim.panachageVotes.reduce((a, b) => a + b, 0);
+            const panEligible = Object.fromEntries(LIST_PARTIES.map((p, k) =>
+                [p, panTotal > 0 && sim.panachageVotes[k] / panTotal >= params.threshold ? sim.panachageVotes[k] : 0]));
+            Object.entries(largestRemainder(panEligible, params.listSeats)).forEach(([p, n]) => add(pan, 'national', p, partyCoalition(p), n));
 
             // Actual system: Hare quota on the real party list vote, parties at or over the threshold
             const listTotal = D.national.valid;
@@ -1664,12 +1708,13 @@
             if (params.indigenous) {
                 INDIGENOUS.forEach(x => x.candidates.filter(c => c.elected).forEach(c => {
                     const coalition = candidateCoalition(x.name, c);
-                    [star, fptp, mmp].forEach(s => add(s, 'indigenous', c.party, coalition));
+                    [star, pan, fptp, mmp].forEach(s => add(s, 'indigenous', c.party, coalition));
                 }));
             }
             const total = s => ['district', 'national', 'indigenous'].reduce((t, part) => t + Object.values(s[part]).reduce((a, b) => a + b, 0), 0);
             return [
                 { key: 'star', name: t('sysStar'), seats: star, total: total(star), parts: [t('partDistrictStar'), t('partNationalRrv')] },
+                { key: 'pan', name: t('sysPan'), seats: pan, total: total(pan), parts: [t('partDistrictStar'), t('partNationalPan')] },
                 { key: 'fptp', name: t('sysFptp'), seats: fptp, total: total(fptp), parts: [t('partDistrictFptp'), t('partHare')] },
                 { key: 'mmp', name: t('sysMmp'), seats: mmp, total: total(mmp), parts: [t('partDistrictFptp'), t('partTopup')] },
             ];
@@ -1732,7 +1777,7 @@
             const hasSeats = p => systems.some(s => ['district', 'national', 'indigenous'].some(part => s.seats[part][p]));
             const parties = [...order, ...DISTRICT_ONLY_PARTIES, IND].filter(p => [KMT, DPP, TPP].includes(p) || hasSeats(p));
             const labels = parties.map(partyName);
-            const colors = { star: ['#fde047', '#7dd3fc'], fptp: ['#fca5a5', '#fdba74'], mmp: ['#bbf7d0', '#86efac'] };
+            const colors = { star: ['#fde047', '#7dd3fc'], pan: ['#fde047', '#c4b5fd'], fptp: ['#fca5a5', '#fdba74'], mmp: ['#bbf7d0', '#86efac'] };
             systems.forEach(s => {
                 const datasets = [
                     { label: s.parts[0], data: parties.map(p => s.seats.district[p] || 0), backgroundColor: colors[s.key][0] },
