@@ -46,11 +46,22 @@
         .pair-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; flex: none; }
         .bar-track { background: #f3f4f6; border-radius: 4px; height: 14px; overflow: hidden; }
         .bar-fill { height: 100%; border-radius: 0 4px 4px 0; }
-        #map-svg path.district { stroke: #ffffff; stroke-width: 0.6; cursor: pointer; }
-        #map-svg path.district:hover { stroke: #191919; stroke-width: 1.2; }
-        #map-svg path.district.selected { stroke: #191919; stroke-width: 2; }
-        #map-svg path.district:focus { outline: none; stroke: #312e81; stroke-width: 2; }
-        #map-svg path.inset { fill: none; stroke: #9ca3af; stroke-width: 0.8; }
+        /* Strokes are in screen pixels, so borders stay thin when the map is zoomed in */
+        #map-svg path { vector-effect: non-scaling-stroke; }
+        #map-svg path.district { stroke: #ffffff; stroke-width: 0.7; cursor: pointer; }
+        #map-svg path.district:hover { stroke: #191919; stroke-width: 1.4; }
+        #map-svg path.district.selected { stroke: #191919; stroke-width: 2.4; }
+        #map-svg path.district:focus { outline: none; stroke: #312e81; stroke-width: 2.4; }
+        #map-svg path.inset { fill: none; stroke: #9ca3af; stroke-width: 1; }
+        #map-svg { touch-action: pan-y; }
+        #map-svg.zoomed, #map-svg.zoomed path.district { cursor: grab; touch-action: none; }
+        #map-svg.dragging, #map-svg.dragging path.district { cursor: grabbing; }
+        .map-zoom { position: absolute; bottom: 6px; right: 6px; display: flex; flex-direction: column; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.08); overflow: hidden; }
+        .map-zoom button { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; color: #374151; font-size: 18px; line-height: 1; }
+        .map-zoom button + button { border-top: 1px solid #e5e7eb; }
+        .map-zoom button:hover:not(:disabled) { background: #f3f4f6; }
+        .map-zoom button:disabled { color: #d1d5db; cursor: default; }
+        .map-zoom svg { width: 15px; height: 15px; }
         .mode-btn { padding: 4px 10px; font-size: 13px; border: 1px solid #d1d5db; background: #fff; color: #374151; }
         .mode-btn:first-child { border-radius: 6px 0 0 6px; }
         .mode-btn:last-child { border-radius: 0 6px 6px 0; }
@@ -610,6 +621,8 @@
                 mapTitle: 'District Map',
                 mapIntro: 'Each of the 73 districts colored by its winner. Hover for a summary; select a district to see its STAR scoring round and runoff.',
                 mapColoring: 'Map coloring',
+                mapZoomHint: 'Scroll or use the + and − buttons to zoom; drag to move a zoomed-in map.',
+                zoomIn: 'Zoom in', zoomReset: 'Default size', zoomOut: 'Zoom out',
                 mapAria: 'Map of Taiwan legislative districts',
                 districtAria: (d, w, a) => `${d}: STAR winner ${w}; ${YEAR} winner ${a}`,
                 tipFinalists: f => `STAR finalists: ${f.join(' vs ')}`,
@@ -712,6 +725,8 @@
                 mapTitle: '選區地圖',
                 mapIntro: '73 個選區依當選者上色。滑鼠移到選區上可查看摘要；點選選區可查看 STAR 評分回合與決選。',
                 mapColoring: '地圖著色',
+                mapZoomHint: '以滑鼠滾輪或 + 與 − 按鈕縮放地圖；放大後可拖曳移動地圖。',
+                zoomIn: '放大', zoomReset: '預設大小', zoomOut: '縮小',
                 mapAria: '台灣立法委員選舉區地圖',
                 districtAria: (d, w, a) => `${d}：STAR 當選者 ${w}；${YEAR} 當選者 ${a}`,
                 tipFinalists: f => `STAR 決選：${f.join(' 對 ')}`,
@@ -1910,7 +1925,7 @@
             const races = opts.races;
             const section = el('div', 'star-viz');
             section.appendChild(el('h3', 'text-xl font-bold mb-1', opts.title));
-            section.appendChild(el('p', 'text-sm text-gray-600 mb-3', opts.intro));
+            section.appendChild(el('p', 'text-sm text-gray-600 mb-3', `${opts.intro} ${t('mapZoomHint')}`));
 
             const toolbar = el('div', 'flex flex-wrap items-center gap-3 mb-3');
             const modes = el('div', 'inline-flex flex-wrap');
@@ -1927,7 +1942,7 @@
             const svg = document.createElementNS(svgNS, 'svg');
             svg.id = 'map-svg';
             svg.setAttribute('viewBox', '18 0 424 600');
-            svg.setAttribute('class', 'w-full max-w-lg mx-auto block');
+            svg.setAttribute('class', 'w-full block');
             svg.setAttribute('role', 'group');
             svg.setAttribute('aria-label', opts.aria);
             opts.insetBorders.forEach(b => {
@@ -1980,8 +1995,11 @@
                 label.textContent = INSET_NAMES[b.name];
                 svg.appendChild(label);
             });
-            mapBox.appendChild(svg);
+            const mapFrame = el('div', 'relative max-w-lg mx-auto');
+            mapFrame.appendChild(svg);
+            mapBox.appendChild(mapFrame);
             layout.appendChild(mapBox);
+            addMapZoom(svg, mapFrame, tooltip);
 
             const detail = el('div', 'bg-gray-50 border rounded-lg p-4');
             const header = el('div', 'flex flex-wrap items-center gap-3 mb-4');
@@ -2054,6 +2072,96 @@
             setMode('star');
             const firstChanged = races.findIndex(changedRace);
             select(firstChanged >= 0 ? firstChanged : 0);
+        }
+
+        // Zoom (scroll wheel or the +, default size and − buttons) and drag to pan, by changing
+        // the map's viewBox. A drag that moves more than a few pixels does not select a district.
+        const MAP_VIEW = { x: 18, y: 0, w: 424, h: 600 };
+        const MAX_ZOOM = 24;
+        function addMapZoom(svg, frame, tooltip) {
+            let view = { ...MAP_VIEW };
+            const zoomOf = () => MAP_VIEW.w / view.w;
+            const controls = el('div', 'map-zoom');
+            const button = (label, html, onClick) => {
+                const b = el('button');
+                b.type = 'button';
+                b.innerHTML = html;
+                b.title = label;
+                b.setAttribute('aria-label', label);
+                b.addEventListener('click', onClick);
+                controls.appendChild(b);
+                return b;
+            };
+            const center = () => ({ x: view.x + view.w / 2, y: view.y + view.h / 2 });
+            const zoomIn = button(t('zoomIn'), '+', () => zoomAt(center(), 1.5));
+            const reset = button(t('zoomReset'), '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" stroke-linecap="round" stroke-linejoin="round"/></svg>', () => apply({ ...MAP_VIEW }));
+            const zoomOut = button(t('zoomOut'), '−', () => zoomAt(center(), 1 / 1.5));
+            frame.appendChild(controls);
+
+            // Keep the view inside the map's bounds
+            function apply(next) {
+                next.w = Math.min(MAP_VIEW.w, Math.max(MAP_VIEW.w / MAX_ZOOM, next.w));
+                next.h = next.w * MAP_VIEW.h / MAP_VIEW.w;
+                next.x = Math.min(MAP_VIEW.x + MAP_VIEW.w - next.w, Math.max(MAP_VIEW.x, next.x));
+                next.y = Math.min(MAP_VIEW.y + MAP_VIEW.h - next.h, Math.max(MAP_VIEW.y, next.y));
+                view = next;
+                svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+                const zoom = zoomOf();
+                svg.classList.toggle('zoomed', zoom > 1.001);
+                zoomIn.disabled = zoom >= MAX_ZOOM - 1e-6;
+                zoomOut.disabled = reset.disabled = zoom <= 1.001;
+            }
+            // Zoom by `factor`, keeping map point `p` where it is on screen
+            function zoomAt(p, factor) {
+                const w = Math.min(MAP_VIEW.w, Math.max(MAP_VIEW.w / MAX_ZOOM, view.w / factor));
+                const k = w / view.w;
+                apply({ x: p.x - (p.x - view.x) * k, y: p.y - (p.y - view.y) * k, w });
+            }
+            const toMap = (clientX, clientY) => {
+                const pt = svg.createSVGPoint();
+                pt.x = clientX;
+                pt.y = clientY;
+                return pt.matrixTransform(svg.getScreenCTM().inverse());
+            };
+
+            svg.addEventListener('wheel', e => {
+                e.preventDefault();
+                const delta = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+                zoomAt(toMap(e.clientX, e.clientY), Math.pow(1.0025, -Math.max(-300, Math.min(300, delta))));
+            }, { passive: false });
+
+            let drag = null;
+            svg.addEventListener('pointerdown', e => {
+                if (e.button !== 0 || zoomOf() <= 1.001) return;
+                drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, view: { ...view }, unit: 1 / svg.getScreenCTM().a, moved: false };
+            });
+            svg.addEventListener('pointermove', e => {
+                if (!drag || e.pointerId !== drag.id) return;
+                const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+                if (!drag.moved) {
+                    if (Math.hypot(dx, dy) < 4) return;
+                    drag.moved = true;
+                    // Capture only once it is a drag, so a plain click still reaches the district
+                    try { svg.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+                    svg.classList.add('dragging');
+                    tooltip.className = 'hidden';
+                }
+                apply({ x: drag.view.x - dx * drag.unit, y: drag.view.y - dy * drag.unit, w: drag.view.w });
+            });
+            const endDrag = e => {
+                if (!drag || e.pointerId !== drag.id) return;
+                if (drag.moved) {
+                    svg.classList.remove('dragging');
+                    // Swallow the click that ends the drag
+                    const swallow = ev => { ev.stopPropagation(); ev.preventDefault(); };
+                    svg.addEventListener('click', swallow, { capture: true, once: true });
+                    setTimeout(() => svg.removeEventListener('click', swallow, { capture: true }), 0);
+                }
+                drag = null;
+            };
+            svg.addEventListener('pointerup', endDrag);
+            svg.addEventListener('pointercancel', endDrag);
+            apply(view);
         }
 
         // --- Presidential races ---
