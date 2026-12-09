@@ -54,6 +54,19 @@ This system will allocate seats to maximize total voter satisfaction scores.
 4. When a voter "gets her way" in the sense that a party she rated highly wins a seat, her ballot weight should be reduced so that she has less influence on later choices of winners. To accomplish that, each ballot is given a new weight = 1/(1+SUM/MAX), where SUM is the sum of the scores that ballot gives to the winners-so-far (a party's score is counted once for each seat it has won), while MAX is the maximum allowed score (e.g. MAX=99 if allowed scores are in the range 0 to 99).
 5. Repeat steps 2-4 until the desired number of winners has been chosen.
 
+
+### Panachage (free list) for National Party Lists seats
+This system is used by Germany, Austria, Belgium and many more countries in their MMP system.
+
+Panachage uses a free list: instead of picking one party, voters mark every party list candidate they approve of, from as many parties as they like. There are no scores or rankings; each mark counts the same.
+
+    Each ballot is one party vote, shared equally by the parties whose candidates it marks. A ballot marking candidates of two parties gives each of them half a vote.
+    Parties at or over the national seat threshold share the seats in proportion to their votes, by the largest remainder method (Hare quota), as Taiwan's party list seats are today.
+    Within each party, the candidates with the most marks take its seats.
+
+Why it matters: voters can back a small party's candidates without giving up on their larger party, and a party's list order is decided by voters instead of party leaders. A ballot that marks more parties gives each of them less, so the result stays proportional.
+
+
 ## Running the Python Simulator
 `starrrv.py` runs the same simulation as the web version from the command line and saves the comparison chart as `result.png`.
 

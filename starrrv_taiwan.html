@@ -87,6 +87,11 @@
         dialog.explain::backdrop { background: rgba(17, 24, 39, 0.5); }
         dialog.explain ol { list-style: decimal; padding-left: 1.25rem; }
         dialog.explain ol li + li { margin-top: 0.5rem; }
+        dialog.explain table.example { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
+        dialog.explain table.example th { font-weight: 500; color: #6b7280; text-align: right; padding: 4px 0 4px 12px; border-bottom: 1px solid #e5e7eb; }
+        dialog.explain table.example td { text-align: right; padding: 4px 0 4px 12px; border-bottom: 1px solid #f3f4f6; font-variant-numeric: tabular-nums; }
+        dialog.explain table.example th:first-child, dialog.explain table.example td:first-child { text-align: left; padding-left: 0; }
+        dialog.explain table.example tr.total td { font-weight: 600; border-bottom: none; }
         .config-table select { font-size: 13px; padding: 2px 24px 2px 6px; border-radius: 6px; border: 1px solid #d1d5db; }
         .config-table td, .config-table th { padding: 4px 6px; }
         #seat-summary th, .config-table th { white-space: nowrap; }
@@ -393,8 +398,14 @@
                 <li data-i18n="pan_li2">Parties at or over the national seat threshold share the seats in proportion to their votes, by the largest remainder method (Hare quota), as Taiwan's party list seats are today.</li>
                 <li data-i18n="pan_li3">Within each party, the candidates with the most marks take its seats.</li>
             </ol>
+            <h3 class="text-lg font-semibold text-gray-900 pt-2" data-i18n="pan_ex_h">How the seats are filled: an example</h3>
+            <p data-i18n="pan_ex_p1">Say 10 list seats are to be filled, and 1,020 ballots mark candidates of parties A, B and C, all over the threshold. Each ballot's one party vote is split equally between the parties it marks:</p>
+            <table class="example" data-i18n="pan_ex_table"><thead><tr><th>Ballots marking candidates of</th><th>Ballots</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>A only</td><td>450</td><td>450</td><td></td><td></td></tr><tr><td>B only</td><td>300</td><td></td><td>300</td><td></td></tr><tr><td>A and C</td><td>100</td><td>50</td><td></td><td>50</td></tr><tr><td>B and C</td><td>100</td><td></td><td>50</td><td>50</td></tr><tr><td>C only</td><td>70</td><td></td><td></td><td>70</td></tr><tr class="total"><td>Party votes</td><td>1,020</td><td>500</td><td>350</td><td>170</td></tr></tbody></table>
+            <p data-i18n="pan_ex_p2"><strong>Seats for each party.</strong> The Hare quota is the number of votes per seat: 1,020 ÷ 10 = 102. A has 500 ÷ 102 = 4 whole quotas with 92 votes left over, B has 3 with 44 left, and C has 1 with 68 left. That fills 8 seats; the last 2 go to the largest remainders, A (92) and C (68). Result: A 5 seats, B 3, C 2.</p>
+            <p data-i18n="pan_ex_p3"><strong>Seats for each candidate.</strong> Within a party, candidates are ranked by their marks: the number of ballots that marked them. A ballot may mark several candidates of the same party and each of them gets a mark, while the party still gets only that ballot's share of a vote. If C's candidates have C1 140 marks, C2 95 and C3 40, C's 2 seats go to C1 and C2. Ties are settled by the party's list order.</p>
+            <p data-i18n="pan_ex_p4">A party that wins more seats than it has candidates leaves the extra seats empty, as under Taiwan's current party list rules.</p>
             <p data-i18n="pan_p2"><strong>Why it matters:</strong> voters can back a small party's candidates without giving up on their larger party, and a party's list order is decided by voters instead of party leaders. A ballot that marks more parties gives each of them less, so the result stays proportional.</p>
-            <p class="text-sm text-gray-500" data-i18n="pan_p3">In this simulator, voters mark the candidates of every party they would score 3 or more out of 5 on the RRV ballot. With 0% crossover that is only their favorite party, so the result is close to the actual party list result. District seats are elected with STAR, as in STAR + RRV.</p>
+            <p class="text-sm text-gray-500" data-i18n="pan_p3">In this simulator, voters mark the candidates of every party they would score 3 or more out of 5 on the RRV ballot. With 0% crossover that is only their favorite party, so the result is close to the actual party list result. The simulator models parties, not individual list candidates, so it shows how many seats each party wins but not which candidates take them. District seats are elected with STAR, as in STAR + RRV.</p>
         </div>
     </dialog>
 
@@ -511,8 +522,14 @@
             pan_li1: '每張選票等於一張政黨票，由其圈選的候選人所屬政黨平分。圈選兩個政黨候選人的選票，給兩黨各半票。',
             pan_li2: '達到不分區席次門檻的政黨，依得票比例以最大餘數法（黑爾基數）分配席次，與台灣現行的不分區席次分配方式相同。',
             pan_li3: '在各政黨內，獲得最多圈選的候選人取得該黨的席次。',
+            pan_ex_h: '席次如何分配：範例',
+            pan_ex_p1: '假設不分區應選 10 席，共有 1,020 張選票圈選了 A、B、C 三黨的候選人，三黨都達到門檻。每張選票的一張政黨票，由其圈選的政黨平分：',
+            pan_ex_table: '<thead><tr><th>選票圈選的政黨</th><th>票數</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>只有 A</td><td>450</td><td>450</td><td></td><td></td></tr><tr><td>只有 B</td><td>300</td><td></td><td>300</td><td></td></tr><tr><td>A 和 C</td><td>100</td><td>50</td><td></td><td>50</td></tr><tr><td>B 和 C</td><td>100</td><td></td><td>50</td><td>50</td></tr><tr><td>只有 C</td><td>70</td><td></td><td></td><td>70</td></tr><tr class="total"><td>政黨得票</td><td>1,020</td><td>500</td><td>350</td><td>170</td></tr></tbody>',
+            pan_ex_p2: '<strong>各政黨的席次。</strong>黑爾基數是每一席所需的票數：1,020 ÷ 10 = 102。A 黨 500 ÷ 102 得 4 個完整基數，餘 92 票；B 黨得 3 個，餘 44 票；C 黨得 1 個，餘 68 票。這樣分配了 8 席，剩下 2 席給餘數最大的 A（92）和 C（68）。結果：A 黨 5 席、B 黨 3 席、C 黨 2 席。',
+            pan_ex_p3: '<strong>各候選人的席次。</strong>同一政黨內，候選人依圈選數（圈選他的選票數）排序。一張選票可以圈選同一政黨的多位候選人，每位都得到一個圈選，但該黨仍只得到這張選票分給它的票數。若 C 黨候選人 C1 得 140 個圈選、C2 得 95 個、C3 得 40 個，C 黨的 2 席由 C1 和 C2 取得。圈選數相同時，依政黨名單順序決定。',
+            pan_ex_p4: '政黨獲配的席次多於其候選人數時，多出的席次從缺，與台灣現行不分區名單的規定相同。',
             pan_p2: '<strong>為什麼重要：</strong>選民可以支持小黨的候選人，又不必放棄較大的政黨；名單順序由選民而非黨中央決定。一張選票圈選的政黨越多，每個政黨分到的票就越少，因此結果仍維持比例代表性。',
-            pan_p3: '在此模擬器中，選民會圈選所有他們在 RRV 選票上會給 3 分以上（滿分 5 分）的政黨的候選人。跨陣營比例為 0% 時，選民只圈選最支持的政黨，因此結果接近實際的政黨票結果。區域席次與 STAR + RRV 相同，以 STAR 選出。',
+            pan_p3: '在此模擬器中，選民會圈選所有他們在 RRV 選票上會給 3 分以上（滿分 5 分）的政黨的候選人。跨陣營比例為 0% 時，選民只圈選最支持的政黨，因此結果接近實際的政黨票結果。本模擬器以政黨而非個別不分區候選人為單位，因此只顯示各黨獲得的席次，不顯示由哪些候選人當選。區域席次與 STAR + RRV 相同，以 STAR 選出。',
         };
         // Presidential races replace some of the static text (English and Chinese)
         const HAS_LIST = D.listParties.length > 0;
