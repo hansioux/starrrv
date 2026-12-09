@@ -56,7 +56,7 @@ This system will allocate seats to maximize total voter satisfaction scores.
 
 
 ### Panachage (free list) for National Party Lists seats
-This system is used by Germany, Austria, Belgium and many more countries in their MMP system.
+This system is used by Switzerland, Luxembourg, Honduras, El Salvador, parts of Germany and etc. in their MMP system.
 
 Panachage uses a free list: instead of picking one party, voters mark every party list candidate they approve of, from as many parties as they like. There are no scores or rankings; each mark counts the same.
 
