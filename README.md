@@ -3,7 +3,7 @@
 Run web-based simulation:
 [https://hansioux.github.io/starrrv/starrrv.html](https://hansioux.github.io/starrrv/starrrv.html)
 
-Run the Taiwan 2016, 2020 and 2024 Legislative Yuan simulations:
+Run the Taiwan Legislative Yuan, presidential, mayor and council simulations:
 [https://hansioux.github.io/starrrv/starrrv_taiwan.html](https://hansioux.github.io/starrrv/starrrv_taiwan.html)
 
 ![Simulated STAR + RRV election result, 40% of major party voters scoring minor parties higher](/assets/images/result.png "Simulated STAR + RRV election result: 40% of major party voters score minor parties higher")
@@ -116,15 +116,27 @@ It accepts `-o`, `-v`, `-p`, `-d` and `-m` with the same meaning and defaults as
 - **Spoiler Test:** who would win under plurality and under STAR if each candidate had not run.
 - **Split Tickets** (2012 on): each candidate's presidential vote next to their party's list vote, and the estimated presidential vote of each party's list voters.
 
-Both races:
+**Mayors** (直轄市長 and 縣市長, 2005 to 2026): every special municipality mayor and county magistrate or city mayor race under STAR, compared with the actual plurality result. Before 2014 the special municipalities voted in a different year (2006, 2010) from the counties (2005, 2009), so those years show only their own races.
+
+- **Ballots from real results:** each race is simulated township by township, as in the presidential races. There is no party list vote on the same day, so a voter's favorite is the candidate they voted for.
+- **Map:** the menu on the map switches between all of Taiwan (each race colored by its result) and one city or county, shown township by township. Head-to-Head and the Spoiler Test show the selected race.
+- **Races Won:** races won by each coalition and party under STAR and under plurality.
+
+**Councils** (直轄市議員 and 縣市議員, 2005 to 2026): every council district re-run with STAR (one seat) or RRV over candidates (several seats), compared with the actual single non-transferable vote (SNTV) result.
+
+- **Ballots from real results:** a voter's favorite is the candidate they voted for; they score their party's other candidates 4, and coalition partners as in the other races. Indigenous districts overlap the regular ones, so they are simulated and counted but listed only in the district menu, not drawn on the map.
+- **Map:** the menu switches between all of Taiwan and one city or county's council districts, colored by the largest party under STAR / RRV or SNTV, or by changed seats. Select a district to see each candidate's votes, average score and the round RRV elected them in.
+- **Seat Summary:** seats by coalition under STAR / RRV and SNTV.
+
+All races:
 
 - **Sharing:** the Share button at the top of the results copies a link that holds the election, the parameters and the coalition settings of the last run. The simulation is seeded, so whoever opens the link sees the same result.
 - **Language:** the page is shown in Traditional Chinese when the browser's language or locale is Traditional Chinese (zh-TW, zh-HK, zh-MO, zh-Hant) or its region is Taiwan, and in English otherwise. The 中文 / English button switches languages and remembers the choice; `?lang=zh` or `?lang=en` in the URL also sets it.
 
-The Central Election Commission's polling station results (xls and ods files from db.cec.gov.tw) are in `data/taiwan/<year>/legislative/` and `data/taiwan/<year>/presidential/`. Legislative Yuan elections before 2008 (1995, 1998, 2001, 2004) used multi-member districts (SNTV), so their files are kept but not simulated. `taiwan_data.py` builds the page's data files from them and the Ministry of the Interior's village boundaries ([taiwan-atlas](https://github.com/dkaoster/taiwan-atlas), downloaded on first run):
+The Central Election Commission's polling station results (xls and ods files from db.cec.gov.tw) are in `data/taiwan/<year>/legislative/`, `presidential/`, `mayor/` and `council/`. The local election folders split into the special municipalities (`直轄市長/`, `直轄市議員/`) and the counties (`縣市長/`, `縣市議員/`); each also has the CEC's candidate list (`候選人得票*.json`), which gives every candidate's party, district and whether they were elected, since some years' station files give names only. The CEC lists no files for the local elections before 2005. Legislative Yuan elections before 2008 (1995, 1998, 2001, 2004) used multi-member districts (SNTV), so their files are kept but not simulated. `taiwan_data.py` builds the page's data files from them and the Ministry of the Interior's village boundaries ([taiwan-atlas](https://github.com/dkaoster/taiwan-atlas), downloaded on first run):
 
-- `data/taiwan/<year>/legislative_<year>.js` and `presidential_<year>.js`, one per election.
-- `data/taiwan/townships.js`, the township map shared by the presidential races.
+- `data/taiwan/<year>/legislative_<year>.js`, `presidential_<year>.js`, `mayor_<year>.js` and `council_<year>.js`, one per election.
+- `data/taiwan/townships.js`, the township map shared by the presidential and local races.
 
 Villages are grouped into districts using the CEC's polling station data, so districts that split a township are drawn correctly. Older county and township names (such as 臺北縣板橋市) are matched to today's (新北市板橋區).
 
@@ -132,4 +144,5 @@ Villages are grouped into districts using the CEC's polling station data, so dis
 uv run --group taiwan taiwan_data.py                     # every election
 uv run --group taiwan taiwan_data.py legislative 2020    # one election
 uv run --group taiwan taiwan_data.py presidential        # every presidential race and the township map
+uv run --group taiwan taiwan_data.py mayor council       # every mayor and council election
 ```

@@ -11,7 +11,9 @@
 # opened directly from disk:
 #   data/taiwan/<year>/legislative_<year>.js    Legislative Yuan, 2008 on
 #   data/taiwan/<year>/presidential_<year>.js   President, 1996 on
-#   data/taiwan/townships.js                     township map for the presidential races
+#   data/taiwan/<year>/mayor_<year>.js          mayors and county magistrates, 2005 on
+#   data/taiwan/<year>/council_<year>.js        city and county councils, 2005 on
+#   data/taiwan/townships.js                     township map for the presidential and local races
 #
 # Legislative Yuan elections before 2008 (1995-2004) used multi-member districts
 # (SNTV); their files are kept in data/taiwan/<year>/legislative/ but not built.
@@ -19,6 +21,7 @@
 #   uv run --group taiwan taiwan_data.py                      # everything
 #   uv run --group taiwan taiwan_data.py legislative 2020     # one election
 #   uv run --group taiwan taiwan_data.py presidential         # every presidential race
+#   uv run --group taiwan taiwan_data.py council 2022         # one year's councils
 
 import glob
 import json
@@ -172,6 +175,13 @@ PARTY_ENGLISH = {
     '台灣農民黨': 'Taiwan Farmers Party',
     '紅黨': 'Red Party',
     '健保免費連線': 'Free Health Care Alliance',
+    # Local elections
+    '社會民主黨': 'Social Democratic Party',
+    '台聯黨': 'TSU',
+    '人民民主陣線': "People's Democratic Front",
+    '客家黨': 'Hakka Party',
+    '台灣動物保護黨': 'Animal Protection Party',
+    '台澎黨': 'Taiwan Peng Party',
     INDEPENDENT: 'Independent',
 }
 
@@ -713,11 +723,351 @@ def build_presidential(year):
     print(f"{len(units)} townships; {shares}. Saved to '{out_file}' ({os.path.getsize(out_file) / 1024:.0f} KB)")
 
 
+# --- Local elections: mayors and councils ---
+# data/taiwan/<year>/mayor/直轄市長/ and mayor/縣市長/ hold the special municipality and the
+# county (city) mayor races; council/直轄市議員/ and council/縣市議員/ the councils. Before 2014
+# the special municipalities voted in a different year (2006, 2010) from the counties (2005,
+# 2009). Each folder has the CEC's polling station files and its candidate list
+# (候選人得票*.json, from db.cec.gov.tw), which gives each candidate's party, district and
+# whether they were elected: the station files of some years give names only.
+LOCAL_YEARS = ['2005', '2006', '2009', '2010', '2014', '2018', '2022', '2026']
+LOCAL_DATES = {'2005': '2005-12-03', '2006': '2006-12-09', '2009': '2009-12-05', '2010': '2010-11-27',
+               '2014': '2014-11-29', '2018': '2018-11-24', '2022': '2022-11-26', '2026': '2026-11-28'}
+LOCAL_KINDS = {'mayor': ('直轄市長', '縣市長'), 'council': ('直轄市議員', '縣市議員')}
+INDIGENOUS_KINDS = {'平地原住民': 'plains', '山地原住民': 'mountain', '原住民': 'indigenous'}
+
+
+def cec_name(name):
+    """ The CEC lists write some rare characters as @2F97F@. """
+    return re.sub(r'@([0-9A-Fa-f]{4,6})@', lambda m: chr(int(m.group(1), 16)), name)
+
+
+def name_key(name):
+    return re.sub('[．·‧・•]', '.', norm(cec_name(name)))
+
+
+def same_name(a, b, loose=False):
+    """ Rare characters are private-use code points in some station files, and match anything.
+    Loosely, one other character may differ (variants such as 穎/頴 in 2005). """
+    private = lambda ch: '\ue000' <= ch <= '\uf8ff' or ch == '\ufffd'
+    if len(a) != len(b):
+        # 2006 adds the romanized name to some indigenous candidates' names
+        return loose and min(len(a), len(b)) >= 3 and (a.startswith(b) or b.startswith(a))
+    differ = sum(1 for x, y in zip(a, b) if x != y and not private(x) and not private(y))
+    return differ <= (1 if loose and len(a) > 1 else 0)
+
+
+def local_candidates(folder):
+    """ Candidate groups from the CEC lists in `folder` (and its subfolders):
+    {(kind, county, district code): [candidate rows]}; kind is '' for mayors and regular
+    council districts, else the indigenous district type. """
+    groups = defaultdict(list)
+    for path in sorted(glob.glob(os.path.join(folder, '**', '候選人得票*.json'), recursive=True)):
+        match = re.search(r'候選人得票_?(.*)\.json$', os.path.basename(path))
+        kind = '' if match.group(1) in ('', '區域') else match.group(1)
+        with open(path, encoding='utf-8') as f:
+            rows = json.load(f)['00_000_00_000_0000']
+        date = None
+        if '重行選舉' in path:
+            date = '2022-12-18'
+        seen = {}
+        for r in rows:
+            key = (kind, norm(r['area_name']), r.get('ori_area_code') or '', date)
+            # The 2005 lists repeat some candidates, with the elected mark on only some copies
+            if (key, r['cand_no']) in seen:
+                if (r['is_victor'] or '').strip() == '*':
+                    seen[(key, r['cand_no'])]['is_victor'] = '*'
+                continue
+            r = dict(r)
+            seen[(key, r['cand_no'])] = r
+            groups[key].append(r)
+    for rows in groups.values():
+        rows.sort(key=lambda r: r['cand_no'])
+    return groups
+
+
+def text_rows(path):
+    """ 2006 files: Big5 tab-separated text saved with an .xls name. """
+    with open(path, 'rb') as f:
+        text = f.read().decode('big5hkscs', errors='replace')
+    return [line.split('\t') for line in text.splitlines()]
+
+
+def read_station_file(path):
+    """ One station sheet as (candidate names, stations); a station is
+    (township, village, station number, votes). Handles the A05 layout (2009 on), the flat 2005
+    layout and the 2006 text files. Returns [] for summary sheets without stations. """
+    with open(path, 'rb') as f:
+        head = f.read(8)
+    text = not head.startswith(b'\xd0\xcf\x11\xe0')
+    if text:
+        rows = text_rows(path)
+        width = max(len(r) for r in rows)
+        sheets = [(None, pd.DataFrame([r + [''] * (width - len(r)) for r in rows]))]
+    else:
+        sheets = read_all(path).items()
+    result = []
+    for sheet, df in sheets:
+        df = df.astype(object).fillna('')
+        cell = lambda r, c: str(df.iloc[r, c]).strip() if c < df.shape[1] else ''
+        if cell(1, 0) == '縣市別':
+            # 2005: county, township, village, station, then '得票數 name' / '得票率 name' pairs
+            header = [cell(1, c) for c in range(df.shape[1])]
+            columns = [c for c, h in enumerate(header) if h.startswith('得票數')]
+            names = [header[c].split(' ', 1)[1] for c in columns]
+            stations = [(norm(df.iloc[r, 1]), norm(df.iloc[r, 2]), int(float(df.iloc[r, 3])),
+                         [cell_int(df.iloc[r, c]) for c in columns])
+                        for r in range(2, df.shape[0]) if not blank(df.iloc[r, 3]) and str(df.iloc[r, 3]).strip().replace('.0', '').isdigit()]
+            county = norm(df.iloc[2, 0]) if df.shape[0] > 2 else None
+        elif text:
+            # 2006 text: names in row 1 up to 有效票數
+            header = [cell(1, c) for c in range(df.shape[1])]
+            if header[0] != '行政區別' or '有效票數' not in header:
+                continue  # a summary table
+            end = header.index('有效票數')
+            columns = list(range(3, end))
+            names = [header[c] for c in columns]
+            stations, township = [], None
+            for r in range(2, df.shape[0]):
+                if cell(r, 0) and '總' not in cell(r, 0):
+                    township = norm(cell(r, 0))
+                if cell(r, 2).isdigit():
+                    stations.append((township, norm(cell(r, 1)), int(cell(r, 2)), [cell_int(cell(r, c)) for c in columns]))
+            county = None
+        elif cell(3, 3).isdigit() and cell(4, 3) and not cell(4, 3).isdigit():
+            # 2022 Chiayi City re-run: number, name and party on rows 3-5
+            columns = [c for c in range(3, df.shape[1]) if cell(3, c).isdigit()]
+            names = [cell(4, c) for c in columns]
+            stations, township = [], None
+            for r in range(6, df.shape[0]):
+                if cell(r, 0) and '總' not in cell(r, 0):
+                    township = norm(cell(r, 0))
+                if cell(r, 2).isdigit() and cell(r, 1):
+                    stations.append((township, norm(cell(r, 1)), int(cell(r, 2)), [cell_int(df.iloc[r, c]) for c in columns]))
+            county = None
+        else:
+            # A05: row 2 holds '1\n吳思瑤\n民主進步黨' per candidate; township rows, then stations
+            # A candidate who withdrew has a numbered column with no name
+            columns = [c for c in range(3, df.shape[1]) if re.match(r'\(?\d+\)?\n\s*\S', cell(2, c))]
+            names = [[p.strip() for p in cell(2, c).split('\n')][1] for c in columns]
+            stations, township = [], None
+            for r in range(3, df.shape[0]):
+                if not blank(df.iloc[r, 0]):
+                    township = norm(df.iloc[r, 0])
+                station = str(df.iloc[r, 2]).strip()
+                if station.replace('.0', '').isdigit() and not blank(df.iloc[r, 1]):
+                    stations.append((township, norm(df.iloc[r, 1]), int(float(station)),
+                                     [cell_int(df.iloc[r, c]) for c in columns]))
+            county = None
+        if stations:
+            result.append({'path': path, 'sheet': sheet, 'names': names, 'stations': stations, 'county': county,
+                           'title': cell(0, 0)})
+    return result
+
+
+def match_local(sheets, groups, label):
+    """ Pairs station sheets with CEC candidate groups by candidate names. Sheets with the
+    same candidates (one file per township in 2006) are merged. """
+    by_names = defaultdict(list)
+    for key, rows in groups.items():
+        by_names[frozenset(name_key(r['cand_name']) for r in rows)].append(key)
+    merged = {}
+    for s in sheets:
+        names = [name_key(n) for n in s['names']]
+        for loose in (False, True):
+            candidates = [g for g in by_names if len(g) == len(names) and
+                          all(any(same_name(n, m, loose) for m in g) for n in names)]
+            if candidates:
+                break
+        if not candidates:
+            print(f"Warning: no candidates match {s['path']} {s['sheet'] or ''}: {names}")
+            continue
+        keys = [k for g in candidates for k in by_names[g]]
+        if len(keys) > 1:
+            keys = [k for k in keys if s['county'] is None or k[1] == s['county']] or keys
+        key = keys[0]
+        if key not in merged:
+            merged[key] = {'key': key, 'stations': [], 'order': [name_key(r['cand_name']) for r in groups[key]]}
+        order = merged[key]['order']
+        index = [next((i for i, m in enumerate(order) if same_name(n, m)), None) for n in names]
+        if None in index:
+            index = [next(i for i, m in enumerate(order) if same_name(n, m, True)) for n in names]
+        for township, village, station, votes in s['stations']:
+            row = [0] * len(order)
+            for i, v in zip(index, votes):
+                row[i] = v
+            merged[key]['stations'].append((township, village, station, row))
+    missing = [k for k in groups if k not in merged]
+    if missing:
+        print(f"Warning ({label}): no station files for {missing}")
+    return merged
+
+
+def local_race(key, rows, stations, label):
+    kind, county, code, date = key
+    candidates = [{'no': r['cand_no'], 'name': cec_name(r['cand_name']).strip(), 'party': party_of(r['party_name'].strip()),
+                   'votes': r['ticket_num'], 'elected': (r['is_victor'] or '').strip() == '*'} for r in rows]
+    station_totals = [sum(s[3][i] for s in stations) for i in range(len(candidates))]
+    if station_totals != [c['votes'] for c in candidates]:
+        off = sum(abs(a - c['votes']) for a, c in zip(station_totals, candidates))
+        print(f"Note ({label} {county}{code}): station votes differ from the CEC totals by {off}; using station votes")
+        for c, v in zip(candidates, station_totals):
+            c['votes'] = v
+    if not any(c['elected'] for c in candidates):
+        # Some 2005 lists mark no winner, even in uncontested districts
+        winner = max(candidates, key=lambda c: c['votes'])
+        winner['elected'] = True
+        print(f"Note ({label} {county}{code}): no winner marked; taking {winner['name']}, the top vote-getter")
+    return candidates
+
+
+def load_local(year, kind):
+    folder = os.path.join(DATA_DIR, year, kind)
+    groups = local_candidates(folder)
+    sheets = []
+    for path in sorted(glob.glob(os.path.join(folder, '**', '*.xls'), recursive=True)):
+        sheets += read_station_file(path)
+    return groups, match_local(sheets, groups, f'{kind} {year}')
+
+
+def township_units(county, stations, n):
+    units = {}
+    unplaced = defaultdict(int)
+    for township, village, station, votes in stations:
+        key = place_now(county, township)
+        if key[1] is None:
+            unplaced[township] += sum(votes)
+            continue
+        u = units.setdefault(key, {'county': key[0], 'township': key[1], 'votes': [0] * n, 'valid': 0})
+        u['votes'] = [a + b for a, b in zip(u['votes'], votes)]
+        u['valid'] += sum(votes)
+    assert not unplaced, f"Townships not on the map in {county}: {dict(unplaced)}"
+    return sorted(units.values(), key=lambda u: u['township'])
+
+
+def build_mayor(year):
+    out_file = os.path.join(DATA_DIR, year, f'mayor_{year}.js')
+    print(f"== Mayors {year}")
+    groups, merged = load_local(year, 'mayor')
+    races = []
+    for key, m in sorted(merged.items(), key=lambda kv: (kv[0][3] or '', kv[0][1])):
+        _, county, _, date = key
+        candidates = local_race(key, groups[key], m['stations'], f'mayor {year}')
+        units = township_units(county, m['stations'], len(candidates))
+        races.append({
+            'name': f'{county}長',
+            'county': county,
+            'countyNow': OLD_COUNTIES.get(county, county),
+            'municipal': county in ('臺北市', '新北市', '桃園市', '臺中市', '臺南市', '高雄市') and
+                         (county != '桃園市' or int(year) >= 2014) and (county in ('臺北市', '高雄市') or int(year) >= 2010),
+            'date': date or LOCAL_DATES[year],
+            'candidates': candidates,
+            'valid': sum(u['valid'] for u in units),
+            'units': units,
+        })
+    # Race outlines: the townships each race covers
+    shapes = township_shapes()
+    geometries = [shapely.union_all([shapes[(u['county'], u['township'])] for u in r['units']]) for r in races]
+    features = [{'district': i, 'label': label, 'geometry': geometry}
+                for i, (label, geometry) in enumerate(features_of(geometries))]
+    data = {
+        'type': 'mayor', 'year': year, 'date': LOCAL_DATES[year], 'source': SOURCE,
+        'partyEnglish': PARTY_ENGLISH, 'listParties': [],
+        'races': races,
+        'map': {'features': features, 'insetBorders': inset_borders()},
+    }
+    write_js(out_file, election_prefix('mayor', year), data)
+    print(f"{len(races)} races. Saved to '{out_file}' ({os.path.getsize(out_file) / 1024:.0f} KB)")
+
+
+@lru_cache(maxsize=1)
+def township_shapes():
+    parts = defaultdict(list)
+    for county, township, _, shape in village_shapes():
+        parts[(county, township)].append(shape)
+    return {k: shapely.union_all(v) for k, v in parts.items()}
+
+
+def build_council(year):
+    out_file = os.path.join(DATA_DIR, year, f'council_{year}.js')
+    print(f"== Councils {year}")
+    groups, merged = load_local(year, 'council')
+    districts = []
+    village_district = {}
+    for key, m in sorted(merged.items(), key=lambda kv: (kv[0][1], kv[0][0] != '', kv[0][0], kv[0][2])):
+        kind, county, code, _ = key
+        candidates = local_race(key, groups[key], m['stations'], f'council {year}')
+        number = int(code) if code.isdigit() else 1
+        indigenous = INDIGENOUS_KINDS.get(kind)
+        index = len(districts)
+        townships = sorted({place_now(county, s[0]) for s in m['stations']})
+        assert all(t[1] for t in townships), f"Townships not on the map in {county}: {townships}"
+        districts.append({
+            'name': f'{county}第{number}選舉區' if code else f'{county}{kind}',
+            'county': county,
+            'countyNow': OLD_COUNTIES.get(county, county),
+            'number': number,
+            'indigenous': indigenous,
+            'seats': sum(c['elected'] for c in candidates),
+            'candidates': candidates,
+            'valid': sum(sum(s[3]) for s in m['stations']),
+            'townships': [list(t) for t in townships],
+        })
+        if not indigenous:
+            for township, village, station, votes in m['stations']:
+                map_county, map_township = place_now(county, township)
+                village_district[(map_county, map_township, village)] = index
+    geo = build_local_map(districts, village_district)
+    data = {
+        'type': 'council', 'year': year, 'date': LOCAL_DATES[year], 'source': SOURCE,
+        'partyEnglish': PARTY_ENGLISH, 'listParties': [],
+        'districts': districts,
+        'map': geo,
+    }
+    write_js(out_file, election_prefix('council', year), data)
+    seats = sum(d['seats'] for d in districts)
+    print(f"{len(districts)} districts ({sum(1 for d in districts if d['indigenous'])} indigenous), {seats} seats. "
+          f"Saved to '{out_file}' ({os.path.getsize(out_file) / 1024:.0f} KB)")
+
+
+def build_local_map(districts, village_district):
+    """ Like build_map, for councils: villages are grouped into regular districts by their
+    polling stations; areas without a council election that year are left out. """
+    township_districts = defaultdict(set)
+    for (county, township, _), index in village_district.items():
+        township_districts[(county, township)].add(index)
+    parts = defaultdict(list)
+    unmatched = []
+    for county, township, village, shape in village_shapes():
+        index = village_district.get((county, township, village))
+        if index is None and len(township_districts.get((county, township), ())) == 1:
+            index = next(iter(township_districts[(county, township)]))
+        if index is None:
+            if township_districts.get((county, township)):
+                unmatched.append((county, township, shape))
+            continue
+        parts[index].append(shape)
+    merged = {i: shapely.union_all(s) for i, s in parts.items()}
+    for county, township, shape in unmatched:
+        best = max(township_districts[(county, township)],
+                   key=lambda i: shape.buffer(0.5).intersection(merged[i]).area if i in merged else -1)
+        parts[best].append(shape)
+    indexes = sorted(parts)
+    geometries = [shapely.union_all(parts[i]) for i in indexes]
+    features = [{'district': i, 'label': label, 'geometry': geometry}
+                for i, (label, geometry) in zip(indexes, features_of(geometries))]
+    print(f"Map: {len(features)} districts, {len(unmatched)} villages placed by neighbor")
+    return {'features': features, 'insetBorders': inset_borders()}
+
+
 def main():
     args = sys.argv[1:]
-    kinds = [a for a in args if a in ('legislative', 'presidential')] or ['legislative', 'presidential']
+    all_kinds = ('legislative', 'presidential', 'mayor', 'council')
+    kinds = [a for a in args if a in all_kinds] or list(all_kinds)
     years = [a for a in args if a not in kinds]
-    builders = {'legislative': (LEGISLATIVE, build_legislative), 'presidential': (PRESIDENTIAL, build_presidential)}
+    local_years = {y: True for y in LOCAL_YEARS}
+    builders = {'legislative': (LEGISLATIVE, build_legislative), 'presidential': (PRESIDENTIAL, build_presidential),
+                'mayor': (local_years, build_mayor), 'council': (local_years, build_council)}
     for kind in kinds:
         elections, build = builders[kind]
         for year in years or sorted(elections):

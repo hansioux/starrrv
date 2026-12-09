@@ -9,27 +9,37 @@
     <script>
         // Election shown: ?type= and ?year=, else the ones chosen last, else the defaults.
         // Each election's data file is built by taiwan_data.py. Legislative Yuan elections
-        // before 2008 used multi-member districts, so they are not simulated.
-        const ELECTION_TYPES = ['legislative', 'presidential'];
+        // before 2008 used multi-member districts, so they are not simulated. Mayors and
+        // councils: before 2014 the special municipalities voted in different years (2006,
+        // 2010) from the counties (2005, 2009).
+        const ELECTION_TYPES = ['legislative', 'presidential', 'mayor', 'council'];
+        const LOCAL_YEARS = ['2005', '2006', '2009', '2010', '2014', '2018', '2022', '2026'];
         const ELECTION_YEARS_BY_TYPE = {
             legislative: ['2008', '2012', '2016', '2020', '2024'],
             presidential: ['1996', '2000', '2004', '2008', '2012', '2016', '2020', '2024'],
+            mayor: LOCAL_YEARS,
+            council: LOCAL_YEARS,
         };
         const DEFAULT_TYPE = 'legislative';
-        const DEFAULT_YEARS = { legislative: '2016', presidential: '2024' };
+        const DEFAULT_YEARS = { legislative: '2016', presidential: '2024', mayor: '2022', council: '2022' };
         const STORAGE_TYPE = 'starrrv-taiwan-type';
-        const STORAGE_YEARS = { legislative: 'starrrv-taiwan-year', presidential: 'starrrv-taiwan-presidential-year' };
+        const STORAGE_YEARS = {
+            legislative: 'starrrv-taiwan-year', presidential: 'starrrv-taiwan-presidential-year',
+            mayor: 'starrrv-taiwan-mayor-year', council: 'starrrv-taiwan-council-year',
+        };
         const storedValue = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
         const URL_PARAMS = new URLSearchParams(location.search);
         const TYPE = [URL_PARAMS.get('type'), storedValue(STORAGE_TYPE)].find(v => ELECTION_TYPES.includes(v)) || DEFAULT_TYPE;
         const PRES = TYPE === 'presidential';
+        const MAYOR = TYPE === 'mayor', COUNCIL = TYPE === 'council', LOCAL = MAYOR || COUNCIL;
         const ELECTION_YEARS = ELECTION_YEARS_BY_TYPE[TYPE];
         const YEAR = [URL_PARAMS.get('year'), storedValue(STORAGE_YEARS[TYPE])].find(v => ELECTION_YEARS.includes(v)) || DEFAULT_YEARS[TYPE];
         const DATA_FILE = `data/taiwan/${YEAR}/${TYPE}_${YEAR}.js`;
         document.documentElement.classList.toggle('pres', PRES);
+        document.documentElement.classList.add(`t-${TYPE}`);
         // A parser-inserted script loads before the page script runs, also from file://
         document.write(`<script src="${DATA_FILE}"><\/script>`);
-        if (PRES) document.write('<script src="data/taiwan/townships.js"><\/script>');
+        if (PRES || LOCAL) document.write('<script src="data/taiwan/townships.js"><\/script>');
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -53,6 +63,7 @@
         #map-svg path.district.selected { stroke: #191919; stroke-width: 2.4; }
         #map-svg path.district:focus { outline: none; stroke: #312e81; stroke-width: 2.4; }
         #map-svg path.inset { fill: none; stroke: #9ca3af; stroke-width: 1; }
+        #map-svg path.background { pointer-events: none; stroke-width: 0.7; }
         #map-svg { touch-action: pan-y; }
         #map-svg.zoomed, #map-svg.zoomed path.district { cursor: grab; touch-action: none; }
         #map-svg.dragging, #map-svg.dragging path.district { cursor: grabbing; }
@@ -94,7 +105,12 @@
         .share-btn:disabled { opacity: 0.5; cursor: default; background: #fff; }
         .share-btn:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
         /* Parts of the page for one election type only */
-        html.pres .leg-only, html:not(.pres) .pres-only { display: none !important; }
+        /* leg-only: Legislative Yuan; pres-only: single-winner races (president, mayors);
+           multi-only: multi-member districts (councils) as well as the Legislative Yuan;
+           no-pres: everything but the presidential race */
+        html:not(.t-legislative) .leg-only, html:not(.t-presidential):not(.t-mayor) .pres-only,
+        html:not(.t-legislative):not(.t-council) .multi-only, html.t-presidential .no-pres { display: none !important; }
+        .map-area { font-size: 13px; border-color: #d1d5db; border-radius: 6px; padding: 3px 28px 3px 8px; }
         .h2h th, .h2h td { padding: 6px 6px; text-align: center; white-space: nowrap; }
         .h2h th:first-child, .h2h td:first-child { text-align: left; }
         .h2h td.win { font-weight: 600; color: #111827; background: #eef2ff; }
@@ -110,7 +126,7 @@
             <p class="text-sm text-gray-500 mt-1 space-x-3">
                 <a class="underline" href="starrrv.html" data-i18n="link_generic">Generic simulator</a>
                 <a class="underline" href="#how-star" data-explain="explain-star" data-i18n="link_star">How STAR voting works</a>
-                <a class="underline leg-only" href="#how-rrv" data-explain="explain-rrv" data-i18n="link_rrv">How RRV works</a>
+                <a class="underline multi-only" href="#how-rrv" data-explain="explain-rrv" data-i18n="link_rrv">How RRV works</a>
                 <a class="underline leg-only" href="#how-panachage" data-explain="explain-pan" data-i18n="link_pan">How Panachage works</a>
                 <button id="lang-toggle" type="button" class="btn ml-2" lang="zh-Hant-TW">中文</button>
             </p>
@@ -205,7 +221,7 @@
                 </div>
 
                 <!-- Seat Summary (shown after a simulation) -->
-                <div id="seat-summary" class="leg-only panel hidden bg-white p-6 rounded-xl shadow-lg" data-panel="summary">
+                <div id="seat-summary" class="no-pres panel hidden bg-white p-6 rounded-xl shadow-lg" data-panel="summary">
                     <div class="panel-head mb-4">
                         <h2 class="text-2xl font-bold" data-i18n="summary_title">Seat Summary</h2>
                         <button type="button" class="panel-toggle" aria-expanded="true" aria-controls="summary-body"></button>
@@ -288,7 +304,7 @@
                     <p class="text-xs text-gray-500 mb-2" data-i18n="candidates_help">A candidate follows their party's coalition unless set here. Independents without a setting are unaligned.</p>
                     <div class="flex flex-wrap gap-3 items-center mb-2">
                         <input id="candidate-search" type="search" placeholder="Search name, party or district" class="flex-1 min-w-0 text-sm rounded-md border-gray-300">
-                        <label class="leg-only text-sm flex items-center gap-1"><input id="independents-only" type="checkbox" checked class="rounded border-gray-300"> <span data-i18n="independents_only">Independents only</span></label>
+                        <label class="multi-only text-sm flex items-center gap-1"><input id="independents-only" type="checkbox" checked class="rounded border-gray-300"> <span data-i18n="independents_only">Independents only</span></label>
                     </div>
                     <div class="max-h-96 overflow-y-auto border rounded-md">
                         <table class="config-table w-full text-sm">
@@ -385,9 +401,9 @@
     <script>
         const D = (window.TAIWAN_ELECTIONS || {})[`${TYPE}-${YEAR}`];
         const TOWNSHIPS = window.TAIWAN_TOWNSHIPS;
-        if (!D || (PRES && !TOWNSHIPS)) {
+        if (!D || ((PRES || LOCAL) && !TOWNSHIPS)) {
             document.getElementById('results-container').textContent =
-                `Could not load ${DATA_FILE}${PRES ? ' or data/taiwan/townships.js' : ''}. Run "uv run --group taiwan taiwan_data.py" to build it.`;
+                `Could not load ${DATA_FILE}${PRES || LOCAL ? ' or data/taiwan/townships.js' : ''}. Run "uv run --group taiwan taiwan_data.py" to build it.`;
             throw new Error('Taiwan data not loaded');
         }
 
@@ -535,6 +551,85 @@
             },
         };
 
+        // Mayors and councils
+        const LOCAL_FOOTER = {
+            en: 'Election data: Central Election Commission (db.cec.gov.tw), {year} local elections, {date}: polling station results and candidate lists. Boundaries: Ministry of the Interior village boundaries via <a class="underline" href="https://github.com/dkaoster/taiwan-atlas">taiwan-atlas</a>; council districts are grouped from villages with the CEC\'s polling station data. Places merged or renamed since {year} are shown with their current borders.',
+            zh: '選舉資料：中央選舉委員會（db.cec.gov.tw），{year} 年地方選舉，{date}：各投開票所得票數與候選人名單。界線：內政部村里界圖，經 <a class="underline" href="https://github.com/dkaoster/taiwan-atlas">taiwan-atlas</a> 取得；議員選舉區依中選會投開票所資料由村里組成。{year} 年後合併或改名的地方以現行界線顯示。',
+        };
+        const STATIC_LOCAL = {
+            mayor: {
+                en: {
+                    h1: 'Taiwan {year} Mayors and County Magistrates: STAR Simulator',
+                    subtitle: 'Every {year} race for special municipality mayor and county magistrate or city mayor re-run with STAR voting, compared with the actual plurality result.',
+                    voters_label: 'Simulated Voters per Township',
+                    voters_help: "A sample of each township's real voters. Each race adds up its townships, weighted by their real valid votes.",
+                    star_help: "0% uses the {year} votes as they are: the candidate a voter chose is their favorite. Raise it to move more KMT and DPP voters to a coalition partner's candidate.",
+                    parties_help: "Parties of the {year} candidates, with each party's share of all votes cast for mayor or magistrate. Voters score the candidates of their own coalition above the others.",
+                    th_listvote: 'Votes',
+                    summary_title: 'Races Won',
+                    footer: LOCAL_FOOTER.en,
+                    star_title: 'STAR voting',
+                    star_p3: 'In this simulator, select a city or county on the map to see its scoring round and runoff step by step, or pick it from the map menu to see its townships.',
+                },
+                zh: {
+                    h1: '{year} 台灣直轄市長與縣市長選舉：STAR 模擬器',
+                    subtitle: '以 STAR 投票重跑 {year} 年每一場直轄市長與縣（市）長選舉，並與實際的相對多數決結果比較。',
+                    voters_label: '每鄉鎮市區模擬選民數',
+                    voters_help: '從每個鄉鎮市區的真實選民中抽樣。各場選舉依其鄉鎮市區的實際有效票數加權合計。',
+                    star_help: '0% 代表直接使用 {year} 年的選票：選民所投的候選人即為其最支持者。調高此值，會讓更多國民黨與民進黨選民轉而支持同陣營其他政黨的候選人。',
+                    parties_help: '{year} 年候選人所屬的政黨，以及各黨在所有直轄市長、縣市長選票中的得票率。選民給同陣營候選人的分數高於其他候選人。',
+                    th_listvote: '得票率',
+                    summary_title: '當選席次',
+                    footer: LOCAL_FOOTER.zh,
+                    star_title: 'STAR 投票',
+                    star_p3: '在本模擬器中，點選地圖上的縣市即可逐步查看該場選舉的評分回合與決選；從地圖選單選擇縣市，可查看其各鄉鎮市區。',
+                },
+            },
+            council: {
+                en: {
+                    h1: 'Taiwan {year} City and County Councils: STAR + RRV Simulator',
+                    subtitle: 'Every {year} city and county council district re-run with STAR (one seat) or RRV (several seats), compared with the actual single non-transferable vote (SNTV) result.',
+                    voters_label: 'Simulated Voters per District',
+                    voters_help: "A sample of each council district's real voters.",
+                    star_help: "0% uses the {year} votes as they are: the candidate a voter chose is their favorite, and they score their party's other candidates next. Raise it to move more KMT and DPP voters to coalition partners' candidates.",
+                    parties_help: "Parties of the {year} candidates, with each party's share of all council votes. Voters score the candidates of their own party and coalition above the others.",
+                    th_listvote: 'Votes',
+                    footer: LOCAL_FOOTER.en,
+                    star_title: 'STAR voting (one-seat districts)',
+                    star_p3: 'Council districts with one seat use STAR. Select a district on the map to see its result.',
+                    rrv_title: 'Reweighted Range Voting (districts with several seats)',
+                    rrv_p1: 'Most council districts elect several members. Voters score every candidate from 0 to 5, and RRV fills the seats one at a time, to maximize total voter satisfaction while keeping the result proportional.',
+                    rrv_li2: "Each candidate's total is the sum of their scores, multiplied by each ballot's weight.",
+                    rrv_li3: 'The candidate with the highest total wins a seat and leaves the count.',
+                    rrv_li4: 'Ballots that helped elect winners count for less from then on. Each ballot\'s new weight is 1 / (1 + SUM / 5), where SUM is the total score it gave to the candidates elected so far.',
+                    rrv_li5: 'Repeat steps 2–4 until all of the district\'s seats are filled.',
+                    rrv_p2: '<strong>Why it matters:</strong> under SNTV, each voter picks one candidate, so a party has to guess how many candidates to run and how to split its vote among them. With RRV, voters can score all of a party\'s candidates, and seats still follow each group\'s support.',
+                    rrv_p3: 'The actual results are by SNTV: the candidates with the most votes win, with seats reserved for women where the law requires them.',
+                },
+                zh: {
+                    h1: '{year} 台灣直轄市及縣市議員選舉：STAR + RRV 模擬器',
+                    subtitle: '以 STAR（一席）或 RRV（多席）重跑 {year} 年每一個直轄市、縣市議員選舉區，並與實際的單記非讓渡投票（SNTV）結果比較。',
+                    voters_label: '每選區模擬選民數',
+                    voters_help: '從每個議員選舉區的真實選民中抽樣。',
+                    star_help: '0% 代表直接使用 {year} 年的選票：選民所投的候選人即為其最支持者，其次是同黨其他候選人。調高此值，會讓更多國民黨與民進黨選民轉而支持同陣營其他政黨的候選人。',
+                    parties_help: '{year} 年候選人所屬的政黨，以及各黨在所有議員選票中的得票率。選民給同黨、同陣營候選人的分數高於其他候選人。',
+                    th_listvote: '得票率',
+                    footer: LOCAL_FOOTER.zh,
+                    star_title: 'STAR 投票（一席選區）',
+                    star_p3: '應選一席的議員選舉區使用 STAR。點選地圖上的選區即可查看結果。',
+                    rrv_title: '重新加權評分投票 RRV（多席選區）',
+                    rrv_p1: '大多數議員選舉區應選多席。選民為每位候選人評 0 到 5 分，RRV 一次分配一席，在維持比例代表性的同時，讓選民整體的滿意度最大化。',
+                    rrv_li2: '每位候選人的總分，是各選票給他的分數乘以該選票權重後的總和。',
+                    rrv_li3: '總分最高的候選人當選，並退出之後的計票。',
+                    rrv_li4: '幫助選出當選者的選票，之後的影響力會降低。每張選票的新權重為 1 / (1 + SUM / 5)，SUM 是該選票給目前已當選者的分數總和。',
+                    rrv_li5: '重複步驟 2–4，直到該選區的席次分配完畢。',
+                    rrv_p2: '<strong>為什麼重要：</strong>在 SNTV 下，每位選民只能投一位候選人，政黨必須猜測該提名幾人、如何配票。使用 RRV，選民可以為同黨所有候選人評分，席次仍依各群體的支持度分配。',
+                    rrv_p3: '實際結果採 SNTV：得票最多的候選人當選，並依法保障婦女席次。',
+                },
+            },
+        };
+        const STATIC_TYPE = { presidential: STATIC_PRES, ...STATIC_LOCAL };
+
         // Attributes: [selector, attribute, English, Chinese]
         const STATIC_ATTRS = [
             ['#config-name', 'placeholder', 'Name this setup', '為此設定命名'],
@@ -547,7 +642,40 @@
         // Text built by the script: a string or a function of its arguments
         const TEXT = {
             en: {
-                pageTitle: PRES ? `Taiwan ${YEAR} Presidential STAR Simulator` : `Taiwan ${YEAR} STAR + RRV Simulator`,
+                pageTitle: PRES ? `Taiwan ${YEAR} Presidential STAR Simulator` : MAYOR ? `Taiwan ${YEAR} Mayors: STAR Simulator`
+                    : COUNCIL ? `Taiwan ${YEAR} Councils: STAR + RRV Simulator` : `Taiwan ${YEAR} STAR + RRV Simulator`,
+                typeMayor: 'Mayors', typeCouncil: 'Councils',
+                mapArea: 'Map area', mapAllTaiwan: 'All of Taiwan',
+                mapTitleMayor: 'Map', mapIntroMayor: n => `Each of the ${n} races colored by its result; areas without a race in ${YEAR} are gray. Hover for a summary; select a race to see its STAR scoring round and runoff, or pick a city or county from the menu to see its townships.`,
+                mapIntroRaceTownships: name => `The townships of ${name}, colored by their local result. Select a township to see its scoring round and runoff.`,
+                mapAriaMayor: 'Map of Taiwan mayor and magistrate races',
+                race: 'Race',
+                mayorChanged: (c, t) => `STAR changes the winner in ${c} of ${t} races.`,
+                sysStarMayor: 'STAR', sysPlurality: 'Plurality (actual)',
+                localNote: 'Independents count toward the coalition set for them.',
+                noElection: `No election in ${YEAR}`,
+                raceTitle: name => `${name}: STAR result`,
+                mapTitleCouncil: 'District Map',
+                mapIntroCouncil: n => `Each of the ${n} council districts colored by its largest party; indigenous districts overlap the others and are listed in the menu only. Areas without a council election in ${YEAR} are gray. Select a district to see its result, or pick a city or county from the map menu.`,
+                mapIntroCountyCouncil: name => `The council districts of ${name}. Select a district to see its result.`,
+                mapAriaCouncil: 'Map of Taiwan council districts',
+                councilDistrict: 'District',
+                modeStarCouncil: 'STAR / RRV: largest party', modeActualCouncil: `${YEAR} (SNTV): largest party`, modeChangedCouncil: 'Changed seats',
+                legendChangedSeats: n => `Some winners differ (${n})`, legendSameSeats: n => `Same winners (${n})`,
+                sysStarRrv: 'STAR / RRV', sysSntv: 'SNTV (actual)',
+                partDistrictLocal: 'Seats', partMayors: 'Races won',
+                councilChanged: (c, t) => `STAR / RRV changes ${c} of ${t} seats.`,
+                seatsLabel: n => `${n} seat${n === 1 ? '' : 's'}`,
+                indigenousKind: { plains: 'Plains Indigenous', mountain: 'Mountain Indigenous', indigenous: 'Indigenous' },
+                thCandidate: 'Candidate', thVotes: `${YEAR} votes`, thAvgScore: 'Avg score',
+                electedActual: 'SNTV', electedSim: 'RRV',
+                councilMethodStar: 'One seat: elected by STAR.',
+                councilMethodRrv: n => `${n} seats: elected by RRV, one seat per round.`,
+                councilTableNote: `✓: elected. (n): the RRV round that filled the seat. Sorted by average score.`,
+                councilSame: 'STAR / RRV elects the same candidates.',
+                councilDiff: (inn, out) => `STAR / RRV elects ${inn.join(', ')} instead of ${out.join(', ')}.`,
+                tipSeats: (sim, act) => `STAR / RRV: ${sim}`, tipActualSeats: a => `${YEAR} (SNTV): ${a}`,
+                chartTitleLocal: name => name,
                 langButton: '中文',
                 typeLegislative: 'Legislative Yuan', typePresidential: 'President',
                 nationalTitle: 'National Result',
@@ -564,6 +692,8 @@
                 legendPrefers: n => `Prefers ${n}`,
                 legendRunoffNote: 'Darker: wider margin',
                 tipRunoff: (a, pa, b, pb) => `National finalists: ${a} ${pa}, ${b} ${pb}`,
+                tipRunoffRace: (a, pa, b, pb) => `Race finalists: ${a} ${pa}, ${b} ${pb}`,
+                modeChangedRaces: 'Changed races',
                 h2hCorner: 'Prefer ↓ over →',
                 h2hCondorcet: w => `${w} is the Condorcet winner.`,
                 h2hNone: 'No Condorcet winner: every candidate loses at least one head-to-head contest.',
@@ -651,7 +781,40 @@
                 changedCount: (c, t) => `STAR changes the winner in ${c} of ${t} districts.`,
             },
             zh: {
-                pageTitle: PRES ? `${YEAR} 台灣總統選舉 STAR 模擬器` : `${YEAR} 台灣立委選舉 STAR + RRV 模擬器`,
+                pageTitle: PRES ? `${YEAR} 台灣總統選舉 STAR 模擬器` : MAYOR ? `${YEAR} 台灣直轄市長與縣市長選舉 STAR 模擬器`
+                    : COUNCIL ? `${YEAR} 台灣議員選舉 STAR + RRV 模擬器` : `${YEAR} 台灣立委選舉 STAR + RRV 模擬器`,
+                typeMayor: '縣市長', typeCouncil: '議員',
+                mapArea: '地圖範圍', mapAllTaiwan: '全台灣',
+                mapTitleMayor: '地圖', mapIntroMayor: n => `${n} 場選舉依結果上色；${YEAR} 年沒有選舉的地區為灰色。滑鼠移到縣市上可查看摘要；點選可查看 STAR 評分回合與決選，或從選單選擇縣市以查看其各鄉鎮市區。`,
+                mapIntroRaceTownships: name => `${name}各鄉鎮市區依當地結果上色。點選鄉鎮市區可查看其評分回合與決選。`,
+                mapAriaMayor: '台灣直轄市長與縣市長選舉地圖',
+                race: '選舉',
+                mayorChanged: (c, t) => `STAR 在 ${t} 場選舉中改變了 ${c} 場的當選者。`,
+                sysStarMayor: 'STAR', sysPlurality: '相對多數決（實際）',
+                localNote: '無黨籍當選者依其設定的陣營計算。',
+                noElection: `${YEAR} 年無選舉`,
+                raceTitle: name => `${name}：STAR 結果`,
+                mapTitleCouncil: '選區地圖',
+                mapIntroCouncil: n => `${n} 個議員選舉區依最大黨上色；原住民選區與其他選區重疊，只列在選單中。${YEAR} 年沒有議員選舉的地區為灰色。點選選區可查看結果，或從地圖選單選擇縣市。`,
+                mapIntroCountyCouncil: name => `${name}的議員選舉區。點選選區可查看結果。`,
+                mapAriaCouncil: '台灣議員選舉區地圖',
+                councilDistrict: '選區',
+                modeStarCouncil: 'STAR / RRV：最大黨', modeActualCouncil: `${YEAR}（SNTV）：最大黨`, modeChangedCouncil: '改變的席次',
+                legendChangedSeats: n => `當選者不同（${n}）`, legendSameSeats: n => `當選者相同（${n}）`,
+                sysStarRrv: 'STAR / RRV', sysSntv: 'SNTV（實際）',
+                partDistrictLocal: '席次', partMayors: '當選',
+                councilChanged: (c, t) => `STAR / RRV 改變了 ${t} 席中的 ${c} 席。`,
+                seatsLabel: n => `應選 ${n} 席`,
+                indigenousKind: { plains: '平地原住民', mountain: '山地原住民', indigenous: '原住民' },
+                thCandidate: '候選人', thVotes: `${YEAR} 得票`, thAvgScore: '平均分數',
+                electedActual: 'SNTV', electedSim: 'RRV',
+                councilMethodStar: '應選一席：以 STAR 選出。',
+                councilMethodRrv: n => `應選 ${n} 席：以 RRV 每輪選出一席。`,
+                councilTableNote: '✓：當選。（n）：RRV 選出該席的輪次。依平均分數排序。',
+                councilSame: 'STAR / RRV 選出相同的候選人。',
+                councilDiff: (inn, out) => `STAR / RRV 選出 ${inn.join('、')}，而非 ${out.join('、')}。`,
+                tipSeats: (sim, act) => `STAR / RRV：${sim}`, tipActualSeats: a => `${YEAR}（SNTV）：${a}`,
+                chartTitleLocal: name => name,
                 langButton: 'English',
                 typeLegislative: '立法委員', typePresidential: '總統',
                 nationalTitle: '全國結果',
@@ -668,6 +831,8 @@
                 legendPrefers: n => `偏好${n}`,
                 legendRunoffNote: '顏色越深，差距越大',
                 tipRunoff: (a, pa, b, pb) => `全國決選者：${a} ${pa}，${b} ${pb}`,
+                tipRunoffRace: (a, pa, b, pb) => `本場決選者：${a} ${pa}，${b} ${pb}`,
+                modeChangedRaces: '改變的選舉',
                 h2hCorner: '偏好 ↓ 勝過 →',
                 h2hCondorcet: w => `${w}是孔多塞贏家。`,
                 h2hNone: '沒有孔多塞贏家：每位候選人都至少輸掉一場兩兩對決。',
@@ -771,7 +936,7 @@
 
         // Switching elections reloads the page with that election's data. The parameters carry
         // over between years; between election types only the crossover slider does.
-        const PARAM_INPUTS = PRES ? ['voters', 'star'] : ['voters', 'national', 'star', 'threshold', 'indigenous'];
+        const PARAM_INPUTS = PRES || LOCAL ? ['voters', 'star'] : ['voters', 'national', 'star', 'threshold', 'indigenous'];
         const SESSION_PARAMS = 'starrrv-taiwan-params';
         function pickerButton(label, pressed, onClick) {
             const button = document.createElement('button');
@@ -785,8 +950,8 @@
         function renderElectionPicker() {
             const types = document.getElementById('type-picker');
             types.textContent = '';
-            ELECTION_TYPES.forEach(type => types.appendChild(pickerButton(
-                t(type === 'presidential' ? 'typePresidential' : 'typeLegislative'), type === TYPE, () => switchType(type))));
+            const typeLabels = { legislative: 'typeLegislative', presidential: 'typePresidential', mayor: 'typeMayor', council: 'typeCouncil' };
+            ELECTION_TYPES.forEach(type => types.appendChild(pickerButton(t(typeLabels[type]), type === TYPE, () => switchType(type))));
             const picker = document.getElementById('election-picker');
             picker.textContent = '';
             ELECTION_YEARS.forEach(year => picker.appendChild(pickerButton(year, year === YEAR, () => switchElection(year))));
@@ -843,7 +1008,7 @@
             document.querySelectorAll('[data-i18n]').forEach(node => {
                 if (node.dataset.en === undefined) node.dataset.en = node.innerHTML;
                 const key = node.dataset.i18n;
-                const pres = PRES ? STATIC_PRES[LANG][key] : undefined;
+                const pres = STATIC_TYPE[TYPE]?.[LANG][key];
                 node.innerHTML = fillElection(pres ?? (zh() ? STATIC_ZH[key] : node.dataset.en));
             });
             renderElectionPicker();
@@ -906,7 +1071,7 @@
         // Conventional party colors; other parties are gray
         const PARTY_COLORS = {
             [DPP]: '#1B9431', [KMT]: '#000095', [TPP]: '#28C8C8', '時代力量': '#FBBE01', '台灣基進': '#A73F24',
-            '台灣綠黨': '#73BE00', '親民黨': '#FF6310', '新黨': '#C9A800', '台灣團結聯盟': '#A0522D',
+            '台灣綠黨': '#73BE00', '親民黨': '#FF6310', '新黨': '#C9A800', '台灣團結聯盟': '#A0522D', '台聯黨': '#A0522D',
             '社會民主黨': '#E5007F', '綠黨': '#73BE00', '綠黨社會民主黨聯盟': '#73BE00', [IND]: '#9CA3AF',
         };
         const OTHER_COLOR = '#D1D5DB';
@@ -939,6 +1104,7 @@
             "台灣維新": 'green',
             "人民最大黨": 'green',
             "台灣團結聯盟": 'green',
+            "台聯黨": 'green',
             "台灣國民黨": 'green',
             "台灣麻將最大黨": 'green',
             "社會民主黨": 'green',
@@ -1047,18 +1213,28 @@
             "南投縣第2選舉區|陳癸佑": 'green',
             },
         };
-        const DEFAULT_CANDIDATE_COALITION = (PRES ? DEFAULT_PRESIDENTIAL_COALITION : DEFAULT_LEGISLATIVE_COALITION)[YEAR] || {};
+        // Independent mayor candidates with a clear leaning (key: race name|candidate name)
+        const DEFAULT_MAYOR_COALITION = {
+            '2026': {
+                "新竹市長|高虹安": 'blue',
+                "新竹市長|何志勇": 'blue',
+            },
+        };
+        const DEFAULT_CANDIDATE_COALITION = (PRES ? DEFAULT_PRESIDENTIAL_COALITION : MAYOR ? DEFAULT_MAYOR_COALITION
+            : COUNCIL ? {} : DEFAULT_LEGISLATIVE_COALITION)[YEAR] || {};
 
         const LIST_PARTIES = D.listParties;
         const LIST_INDEX = Object.fromEntries(LIST_PARTIES.map((p, k) => [p, k]));
-        const INDIGENOUS = PRES ? [] : [
+        const INDIGENOUS = PRES || LOCAL ? [] : [
             { key: 'plains', name: '平地原住民', labelKey: 'lowland' },
             { key: 'mountain', name: '山地原住民', labelKey: 'highland' },
         ].map(x => ({ ...x, ...D.indigenous[x.key] }));
-        const DISTRICTS = PRES ? [] : D.districts;
+        const DISTRICTS = PRES || MAYOR ? [] : D.districts;
+        const RACES = MAYOR ? D.races : [];
         const ALL_PARTIES = [...new Set([
             ...LIST_PARTIES,
             ...(PRES ? D.candidates.map(c => c.party) : []),
+            ...RACES.flatMap(r => r.candidates.map(c => c.party)),
             ...DISTRICTS.flatMap(d => d.candidates.map(c => c.party)),
             ...INDIGENOUS.flatMap(x => x.candidates.map(c => c.party)),
         ])];
@@ -1071,14 +1247,24 @@
         const partyColor = p => PARTY_COLORS[p] || OTHER_COLOR;
         const countyDistricts = {};
         DISTRICTS.forEach(d => { countyDistricts[d.county] = (countyDistricts[d.county] || 0) + 1; });
-        const districtLabel = d => zh() ? d.name : (countyDistricts[d.county] > 1 ? `${COUNTY_EN[d.county]} ${d.number}` : COUNTY_EN[d.county]);
+        const districtLabel = d => {
+            if (COUNCIL) {
+                const kind = d.indigenous ? t('indigenousKind')[d.indigenous] : '';
+                if (zh()) return d.indigenous ? `${d.name}（${kind}）` : d.name;
+                return `${COUNTY_EN[d.county]} ${d.number}${kind ? ` (${kind})` : ''}`;
+            }
+            return zh() ? d.name : (countyDistricts[d.county] > 1 ? `${COUNTY_EN[d.county]} ${d.number}` : COUNTY_EN[d.county]);
+        };
+        // Mayor races: '臺北市長' / 'Taipei City'
+        const raceLabel = r => zh() ? r.name : COUNTY_EN[r.county];
+        const countyLabel = c => zh() ? c : COUNTY_EN[c];
         const candKey = (districtName, c) => `${districtName}|${c.name}`;
         const fmt = n => n.toLocaleString('en-US');
         const pct = (n, total) => `${(100 * n / total).toFixed(1)}%`;
 
         // --- Configuration (coalitions), saved in this browser and as files ---
         // Legislative keys keep their original names so earlier setups still load
-        const STORAGE_PREFIX = PRES ? `starrrv-taiwan-president-${YEAR}` : `starrrv-taiwan-${YEAR}`;
+        const STORAGE_PREFIX = PRES ? `starrrv-taiwan-president-${YEAR}` : LOCAL ? `starrrv-taiwan-${TYPE}-${YEAR}` : `starrrv-taiwan-${YEAR}`;
         const STORAGE_CURRENT = `${STORAGE_PREFIX}-current`;
         const STORAGE_SAVED = `${STORAGE_PREFIX}-saved`;
 
@@ -1087,7 +1273,7 @@
             ALL_PARTIES.forEach(p => {
                 parties[p] = { coalition: DEFAULT_PARTY_COALITION[p] || 'none', runEverywhere: DEFAULT_RUN_EVERYWHERE.includes(p) };
             });
-            return { version: 1, election: PRES ? `taiwan-president-${YEAR}` : `taiwan-${YEAR}`, parties, candidates: { ...DEFAULT_CANDIDATE_COALITION } };
+            return { version: 1, election: PRES ? `taiwan-president-${YEAR}` : LOCAL ? `taiwan-${TYPE}-${YEAR}` : `taiwan-${YEAR}`, parties, candidates: { ...DEFAULT_CANDIDATE_COALITION } };
         }
 
         // Fills in anything missing so older or hand-edited files still load
@@ -1149,6 +1335,14 @@
         // Rows of the party table as [party, vote share]: the party lists, or for presidential
         // races without a party list that day, the parties of the candidates
         function partyTableRows() {
+            if (LOCAL) {
+                // Each party's share of all votes in these races
+                const races = MAYOR ? RACES : DISTRICTS;
+                const total = races.reduce((s, r) => s + r.valid, 0);
+                const shares = {};
+                races.forEach(r => r.candidates.forEach(c => { if (c.party !== IND) shares[c.party] = (shares[c.party] || 0) + c.votes / total; }));
+                return Object.entries(shares);
+            }
             const listResult = PRES ? D.listNational : D.national;
             if (LIST_PARTIES.length) return LIST_PARTIES.map((p, k) => [p, listResult.votes[k] / listResult.valid]);
             const shares = {};
@@ -1214,6 +1408,7 @@
         // Rebuilt when the language changes, since district labels are translated
         const buildCandidateList = () => PRES
             ? D.candidates.map(c => ({ district: PRES_RACE, label: t('typePresidential'), share: c.votes / D.national.valid, ...c }))
+            : MAYOR ? RACES.flatMap(r => r.candidates.map(c => ({ district: r.name, label: raceLabel(r), share: c.votes / r.valid, ...c })))
             : [
             ...D.districts.flatMap(d => d.candidates.map(c => ({ district: d.name, label: districtLabel(d), share: c.votes / d.valid, ...c }))),
             ...INDIGENOUS.flatMap(x => x.candidates.map(c => ({ district: x.name, label: t(x.labelKey), share: c.votes / x.valid, ...c }))),
@@ -1226,7 +1421,7 @@
             const tbody = document.getElementById('candidate-config');
             tbody.textContent = '';
             ALL_CANDIDATES.forEach(c => {
-                if (independentsOnly && !PRES && c.party !== IND) return;
+                if (independentsOnly && !PRES && !MAYOR && c.party !== IND) return;
                 const haystack = `${c.name} ${c.party} ${enName(c.party)} ${c.label} ${c.district}`.toLowerCase();
                 if (query && !haystack.includes(query)) return;
                 const key = candKey(c.district, c);
@@ -1755,7 +1950,7 @@
             });
             const majority = Math.floor(systems[0].total / 2) + 1;
             document.getElementById('seat-summary-note').textContent =
-                t('majorityNote', majority, systems[0].total);
+                LOCAL ? t('localNote') : t('majorityNote', majority, systems[0].total);
             document.getElementById('seat-summary').classList.remove('hidden');
         }
 
@@ -1921,13 +2116,32 @@
         // A map of races with a detail view. Each feature's `district` is the index of its race
         // in opts.races (-1: no race, drawn gray). opts.fill(mode, x) and opts.legend(mode, item)
         // handle the modes beyond star, actual and changed.
+        // Optional: opts.area { options: [{ value, label }], value, onChange } adds a menu that
+        // switches the map's area; opts.background: features drawn gray behind the races;
+        // opts.fit: start zoomed to the features; opts.detail(body, x), opts.changed(x),
+        // opts.optionLabel(x), opts.raceAria(x), opts.tipDefault (false: only opts.tipLines),
+        // opts.onSelect(x). Returns the map's section; with no container, it is not attached.
         function showMap(container, opts) {
             const races = opts.races;
+            const changed = opts.changed || changedRace;
             const section = el('div', 'star-viz');
             section.appendChild(el('h3', 'text-xl font-bold mb-1', opts.title));
             section.appendChild(el('p', 'text-sm text-gray-600 mb-3', `${opts.intro} ${t('mapZoomHint')}`));
 
             const toolbar = el('div', 'flex flex-wrap items-center gap-3 mb-3');
+            if (opts.area) {
+                const areaId = 'map-area';
+                const label = Object.assign(el('label', 'text-sm font-medium text-gray-700', t('mapArea')), { htmlFor: areaId });
+                const select = el('select', 'map-area');
+                select.id = areaId;
+                opts.area.options.forEach(o => select.appendChild(Object.assign(el('option', '', o.label), { value: o.value })));
+                select.value = opts.area.value;
+                select.addEventListener('change', () => opts.area.onChange(select.value));
+                const wrap = el('div', 'flex items-center gap-2');
+                wrap.appendChild(label);
+                wrap.appendChild(select);
+                toolbar.appendChild(wrap);
+            }
             const modes = el('div', 'inline-flex flex-wrap');
             modes.setAttribute('role', 'group');
             modes.setAttribute('aria-label', t('mapColoring'));
@@ -1952,6 +2166,14 @@
                 svg.appendChild(path);
             });
             const tooltip = document.getElementById('map-tooltip');
+            (opts.background || []).forEach(f => {
+                const path = document.createElementNS(svgNS, 'path');
+                path.setAttribute('class', 'background');
+                path.setAttribute('d', geometryPath(f.geometry));
+                path.setAttribute('fill', '#f3f4f6');
+                path.setAttribute('stroke', '#f3f4f6');
+                svg.appendChild(path);
+            });
             const paths = opts.features.map(f => {
                 const x = races[f.district];
                 const path = document.createElementNS(svgNS, 'path');
@@ -1964,14 +2186,16 @@
                 }
                 path.setAttribute('tabindex', '0');
                 path.setAttribute('role', 'button');
-                path.setAttribute('aria-label', t('districtAria', opts.label(x), candLabel(x.winner), candLabel(x.actualWinner)));
+                path.setAttribute('aria-label', opts.raceAria ? opts.raceAria(x) : t('districtAria', opts.label(x), candLabel(x.winner), candLabel(x.actualWinner)));
                 path.addEventListener('mouseenter', () => {
                     tooltip.className = '';
                     tooltip.textContent = '';
                     tooltip.appendChild(el('div', 'font-semibold', opts.tipTitle(x)));
-                    tooltip.appendChild(el('div', '', t('tipFinalists', x.star.finalists.map(i => candLabel(x.candidates[i])))));
-                    tooltip.appendChild(el('div', '', t('tipWinner', candLabel(x.winner))));
-                    tooltip.appendChild(el('div', '', t('tipActual', candLabel(x.actualWinner), pct(x.actualWinner.votes, x.d.valid))));
+                    if (opts.tipDefault !== false) {
+                        tooltip.appendChild(el('div', '', t('tipFinalists', x.star.finalists.map(i => candLabel(x.candidates[i])))));
+                        tooltip.appendChild(el('div', '', t('tipWinner', candLabel(x.winner))));
+                        tooltip.appendChild(el('div', '', t('tipActual', candLabel(x.actualWinner), pct(x.actualWinner.votes, x.d.valid))));
+                    }
                     opts.tipLines(x).forEach(line => tooltip.appendChild(el('div', '', line)));
                 });
                 path.addEventListener('mousemove', e => {
@@ -1985,7 +2209,7 @@
             });
             // Inset labels, inside the top-left corner of each inset frame
             const INSET_NAMES = t('insets');
-            opts.insetBorders.filter(b => INSET_NAMES[b.name]).forEach(b => {
+            opts.insetBorders.filter(b => INSET_NAMES[b.name] && !opts.fit).forEach(b => {
                 const xs = b.geometry.coordinates.map(p => p[0]), ys = b.geometry.coordinates.map(p => p[1]);
                 const label = document.createElementNS(svgNS, 'text');
                 label.setAttribute('x', Math.min(...xs) + 4);
@@ -1999,7 +2223,7 @@
             mapFrame.appendChild(svg);
             mapBox.appendChild(mapFrame);
             layout.appendChild(mapBox);
-            addMapZoom(svg, mapFrame, tooltip);
+            addMapZoom(svg, mapFrame, tooltip, opts.fit ? fitView(opts.features) : MAP_VIEW);
 
             const detail = el('div', 'bg-gray-50 border rounded-lg p-4');
             const header = el('div', 'flex flex-wrap items-center gap-3 mb-4');
@@ -2007,7 +2231,8 @@
             header.appendChild(Object.assign(el('label', 'font-semibold', opts.pickerLabel), { htmlFor: pickerId }));
             const picker = el('select', 'rounded-md border-gray-300 shadow-sm text-sm min-w-0 max-w-full');
             picker.id = pickerId;
-            races.forEach((x, i) => picker.appendChild(Object.assign(el('option', '', `${opts.label(x)}${zh() ? '：' : ': '}${x.winner.name}`), { value: i })));
+            races.forEach((x, i) => picker.appendChild(Object.assign(el('option', '',
+                opts.optionLabel ? opts.optionLabel(x) : `${opts.label(x)}${zh() ? '：' : ': '}${x.winner.name}`), { value: i })));
             picker.addEventListener('change', () => select(Number(picker.value)));
             header.appendChild(picker);
             detail.appendChild(header);
@@ -2022,7 +2247,7 @@
                 if (custom) return custom;
                 if (mode === 'star') return [partyColor(x.winner.party), 1];
                 if (mode === 'actual') return [partyColor(x.actualWinner.party), 1];
-                return changedRace(x) ? [partyColor(x.winner.party), 1] : ['#e5e7eb', 1];
+                return changed(x) ? [partyColor(x.winner.party), 1] : ['#e5e7eb', 1];
             }
             function renderLegend(mode) {
                 legend.textContent = '';
@@ -2038,7 +2263,7 @@
                 const counts = {};
                 races.forEach(x => {
                     const w = mode === 'actual' ? x.actualWinner : x.winner;
-                    if (mode === 'changed' && !changedRace(x)) return;
+                    if (mode === 'changed' && !changed(x)) return;
                     counts[w.party] = (counts[w.party] || 0) + 1;
                 });
                 if (mode === 'changed') item('#e5e7eb', opts.legendSame);
@@ -2065,22 +2290,41 @@
             function select(index) {
                 paths.forEach(({ path, index: i }) => path.classList.toggle('selected', i === index));
                 picker.value = index;
-                raceDetail(body, races[index]);
+                (opts.detail || raceDetail)(body, races[index]);
+                if (opts.onSelect) opts.onSelect(races[index]);
             }
 
-            container.appendChild(section);
+            if (container) container.appendChild(section);
             setMode('star');
-            const firstChanged = races.findIndex(changedRace);
-            select(firstChanged >= 0 ? firstChanged : 0);
+            const firstChanged = races.findIndex(changed);
+            select(opts.initial ?? (firstChanged >= 0 ? firstChanged : 0));
+            return section;
+        }
+
+        // A view of the given features: their bounding box with a margin, in the map's shape
+        function fitView(features) {
+            let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+            const visit = c => {
+                if (typeof c[0] === 'number') {
+                    x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]);
+                    y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]);
+                } else c.forEach(visit);
+            };
+            features.forEach(f => visit(f.geometry.coordinates));
+            const margin = 0.06;
+            let w = (x1 - x0) * (1 + 2 * margin), h = (y1 - y0) * (1 + 2 * margin);
+            const aspect = MAP_VIEW.w / MAP_VIEW.h;
+            if (w / h > aspect) h = w / aspect; else w = h * aspect;
+            return { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h };
         }
 
         // Zoom (scroll wheel or the +, default size and − buttons) and drag to pan, by changing
         // the map's viewBox. A drag that moves more than a few pixels does not select a district.
         const MAP_VIEW = { x: 18, y: 0, w: 424, h: 600 };
         const MAX_ZOOM = 24;
-        function addMapZoom(svg, frame, tooltip) {
-            let view = { ...MAP_VIEW };
-            const zoomOf = () => MAP_VIEW.w / view.w;
+        function addMapZoom(svg, frame, tooltip, base = MAP_VIEW) {
+            let view = { ...base };
+            const zoomOf = () => base.w / view.w;
             const controls = el('div', 'map-zoom');
             const button = (label, html, onClick) => {
                 const b = el('button');
@@ -2094,16 +2338,16 @@
             };
             const center = () => ({ x: view.x + view.w / 2, y: view.y + view.h / 2 });
             const zoomIn = button(t('zoomIn'), '+', () => zoomAt(center(), 1.5));
-            const reset = button(t('zoomReset'), '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" stroke-linecap="round" stroke-linejoin="round"/></svg>', () => apply({ ...MAP_VIEW }));
+            const reset = button(t('zoomReset'), '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" stroke-linecap="round" stroke-linejoin="round"/></svg>', () => apply({ ...base }));
             const zoomOut = button(t('zoomOut'), '−', () => zoomAt(center(), 1 / 1.5));
             frame.appendChild(controls);
 
             // Keep the view inside the map's bounds
             function apply(next) {
-                next.w = Math.min(MAP_VIEW.w, Math.max(MAP_VIEW.w / MAX_ZOOM, next.w));
-                next.h = next.w * MAP_VIEW.h / MAP_VIEW.w;
-                next.x = Math.min(MAP_VIEW.x + MAP_VIEW.w - next.w, Math.max(MAP_VIEW.x, next.x));
-                next.y = Math.min(MAP_VIEW.y + MAP_VIEW.h - next.h, Math.max(MAP_VIEW.y, next.y));
+                next.w = Math.min(base.w, Math.max(base.w / MAX_ZOOM, next.w));
+                next.h = next.w * base.h / base.w;
+                next.x = Math.min(base.x + base.w - next.w, Math.max(base.x, next.x));
+                next.y = Math.min(base.y + base.h - next.h, Math.max(base.y, next.y));
                 view = next;
                 svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
                 const zoom = zoomOf();
@@ -2113,7 +2357,7 @@
             }
             // Zoom by `factor`, keeping map point `p` where it is on screen
             function zoomAt(p, factor) {
-                const w = Math.min(MAP_VIEW.w, Math.max(MAP_VIEW.w / MAX_ZOOM, view.w / factor));
+                const w = Math.min(base.w, Math.max(base.w / MAX_ZOOM, view.w / factor));
                 const k = w / view.w;
                 apply({ x: p.x - (p.x - view.x) * k, y: p.y - (p.y - view.y) * k, w });
             }
@@ -2187,8 +2431,13 @@
         const pluralityWinner = votes => votes.reduce((best, v, i) => v > votes[best] ? i : best, 0);
 
         function simulatePresidential(params) {
-            const rng = mulberry32(42);
-            const candidates = presidentialCandidates();
+            return simulateRace(params, mulberry32(42), presidentialCandidates(), D.units, D.national.valid, HAS_LIST);
+        }
+
+        // One single-winner race (the presidency, or a mayor) simulated township by township.
+        // `hasList`: each township also has the party list votes cast the same day.
+        function simulateRace(params, rng, candidates, raceUnits, raceValid, hasList) {
+            const HAS_LIST = hasList;
             const J = candidates.length, K = LIST_PARTIES.length, n = params.voters;
             // As in the legislative races: a favorite party whose candidate is a major party's or
             // finished in the top two was not abandoned tactically
@@ -2210,7 +2459,7 @@
             const units = [];
             let weightTotal = 0;
 
-            D.units.forEach(u => {
+            raceUnits.forEach(u => {
                 if (u.valid <= 0) return;
                 const local = candidates.map((c, j) => ({ ...c, votes: u.votes[j] }));
                 const M = HAS_LIST ? pairVotes(local, u.list_votes) : local.map(c => Float64Array.of(c.votes / u.valid));
@@ -2250,7 +2499,7 @@
 
             const star = starFromSummary(totals, pair, J, weightTotal);
             const national = {
-                d: { candidates, valid: D.national.valid }, candidates, star, voters: weightTotal,
+                d: { candidates, valid: raceValid }, candidates, star, voters: weightTotal,
                 winner: candidates[star.winner], actualWinner: candidates[pluralityWinner(candidates.map(c => c.votes))],
             };
             const condorcet = candidates.findIndex((c, a) => candidates.every((x, b) => a === b || pair[a * J + b] > pair[b * J + a]));
@@ -2288,6 +2537,11 @@
         }
 
         function showTownships(sim, container) {
+            showMap(container, townshipMapOpts(sim));
+        }
+
+        // The township map of a single-winner race: the presidency, or (race: true) one mayor race
+        function townshipMapOpts(sim, race = false) {
             const featureOf = {};
             TOWNSHIPS.features.forEach(f => { featureOf[`${f.county}|${f.township}`] = f; });
             const index = new Map(sim.units.map((x, i) => [`${x.u.county}|${x.u.township}`, i]));
@@ -2303,14 +2557,14 @@
                 return { pa, pb, leader: pa >= pb ? a : b };
             };
             const hasRunoff = sim.national.star.finalists.length > 1;
-            showMap(container, {
+            return {
                 title: t('mapTitlePres'), intro: t('mapIntroPres', sim.units.length), aria: t('mapAriaPres'), pickerLabel: t('township'),
                 races: sim.units, features, insetBorders: TOWNSHIPS.insetBorders,
                 label, tipTitle: label,
                 tipLines: x => {
                     if (!hasRunoff) return [];
                     const { pa, pb } = lean(x);
-                    return [t('tipRunoff', sim.candidates[a].name, pct(pa, 1), sim.candidates[b].name, pct(pb, 1))];
+                    return [t(race ? 'tipRunoffRace' : 'tipRunoff', sim.candidates[a].name, pct(pa, 1), sim.candidates[b].name, pct(pb, 1))];
                 },
                 modes: [
                     { key: 'star', label: t('modeStar') },
@@ -2332,7 +2586,7 @@
                     return true;
                 },
                 legendSame: t('legendSame', sim.units.filter(x => !changedRace(x)).length),
-            });
+            };
         }
 
         // Presidential vote next to the party list vote cast the same day
@@ -2445,6 +2699,302 @@
             document.getElementById('spoiler-panel').classList.remove('hidden');
         }
 
+
+        // --- Mayors and councils ---
+        const COUNTY_ORDER = Object.keys(COUNTY_EN);
+        const byCounty = (a, b) => COUNTY_ORDER.indexOf(a) - COUNTY_ORDER.indexOf(b);
+        const emptySeats = () => ({ district: {}, national: {}, indigenous: {}, coalition: { green: 0, blue: 0, none: 0 } });
+        function addSeat(system, party, coalition) {
+            system.district[party] = (system.district[party] || 0) + 1;
+            system.coalition[coalition] += 1;
+        }
+        const seatTotal = s => Object.values(s.district).reduce((a, b) => a + b, 0);
+        // Townships with no race in the shown election, drawn gray
+        const uncovered = keys => TOWNSHIPS.features.filter(f => !keys.has(`${f.county}|${f.township}`));
+
+        function localInfo(container, changedText) {
+            const info = el('div', 'bg-indigo-50 border border-indigo-100 rounded-lg p-4 text-gray-700 text-sm space-y-1');
+            info.appendChild(el('p', 'font-semibold', t('infoTitle')));
+            const shares = Object.fromEntries(partyTableRows());
+            ['green', 'blue'].forEach(c => {
+                const members = ALL_PARTIES.filter(p => p !== MAJOR[c] && p !== IND && partyCoalition(p) === c && (shares[p] || 0) >= 0.002)
+                    .sort((a, b) => shares[b] - shares[a]).map(partyName);
+                info.appendChild(el('p', '', t('infoLine', COALITIONS[c].label, partyName(MAJOR[c]), members)));
+            });
+            info.appendChild(el('p', 'font-semibold pt-1', changedText));
+            container.appendChild(info);
+        }
+
+        // One chart per system: seats (or races won) by party
+        function showLocalCharts(systems, container, partLabel) {
+            const shares = Object.fromEntries(partyTableRows());
+            const parties = [...new Set(systems.flatMap(s => Object.keys(s.seats.district)))]
+                .sort((a, b) => (a === IND) - (b === IND) || (shares[b] || 0) - (shares[a] || 0));
+            const colors = { star: '#fde047', fptp: '#fca5a5' };
+            systems.forEach(s => charts.push(createChart(container, s.name, parties.map(partyName),
+                [{ label: partLabel, data: parties.map(p => s.seats.district[p] || 0), backgroundColor: colors[s.key] }])));
+        }
+
+        // Mayors: each race simulated township by township, like the presidency
+        function simulateMayors(params) {
+            const rng = mulberry32(42);
+            return RACES.map((r, i) => {
+                const candidates = r.candidates.map(c => ({ ...c, coalition: candidateCoalition(r.name, c), hypothetical: false }));
+                const sim = simulateRace(params, rng, candidates, r.units, r.valid, false);
+                return Object.assign(sim.national, { index: i, r, sim });
+            });
+        }
+
+        function showRacePanels(x) {
+            showHeadToHead(x.sim);
+            showSpoilers(x.sim);
+            const label = raceLabel(x.r);
+            ['h2h-note', 'spoiler-note'].forEach(id => {
+                const note = document.getElementById(id);
+                note.textContent = `${label}${zh() ? '：' : ': '}${note.textContent}`;
+            });
+        }
+
+        function mayorMapOpts(races, area, rerender) {
+            const options = [{ value: 'all', label: t('mapAllTaiwan') },
+                ...[...races].sort((a, b) => byCounty(a.r.county, b.r.county) || a.r.date.localeCompare(b.r.date))
+                    .map(x => ({ value: String(x.index), label: raceLabel(x.r) }))];
+            const areaMenu = { options, value: area, onChange: rerender };
+            if (area !== 'all') {
+                const x = races[Number(area)];
+                const opts = townshipMapOpts(x.sim, true);
+                return {
+                    ...opts,
+                    title: t('raceTitle', raceLabel(x.r)), intro: t('mapIntroRaceTownships', raceLabel(x.r)),
+                    features: opts.features.filter(f => f.district >= 0), insetBorders: [], fit: true,
+                    area: areaMenu, onSelect: () => showRacePanels(x),
+                };
+            }
+            const covered = new Set(races.flatMap(x => x.r.units.map(u => `${u.county}|${u.township}`)));
+            return {
+                title: t('mapTitleMayor'), intro: t('mapIntroMayor', races.length), aria: t('mapAriaMayor'), pickerLabel: t('race'),
+                races, features: D.map.features, insetBorders: D.map.insetBorders, background: uncovered(covered),
+                label: x => raceLabel(x.r), tipTitle: x => raceLabel(x.r), tipLines: () => [],
+                modes: [
+                    { key: 'star', label: t('modeStar') },
+                    { key: 'actual', label: t('modeActual') },
+                    { key: 'changed', label: t('modeChangedRaces') },
+                ],
+                fill: () => null, legend: () => false,
+                legendSame: t('legendSame', races.filter(x => !changedRace(x)).length),
+                area: areaMenu, onSelect: showRacePanels,
+            };
+        }
+
+        function runMayors(params, container) {
+            const races = simulateMayors(params);
+            localInfo(container, t('mayorChanged', races.filter(changedRace).length, races.length));
+            let section = null;
+            const render = area => {
+                const next = showMap(null, mayorMapOpts(races, area, render));
+                if (section) section.replaceWith(next); else container.appendChild(next);
+                section = next;
+            };
+            render('all');
+
+            const star = emptySeats(), actual = emptySeats();
+            races.forEach(x => {
+                addSeat(star, x.winner.party, x.winner.coalition);
+                addSeat(actual, x.actualWinner.party, x.actualWinner.coalition);
+            });
+            const systems = [
+                { key: 'star', name: t('sysStarMayor'), seats: star, total: seatTotal(star) },
+                { key: 'fptp', name: t('sysPlurality'), seats: actual, total: seatTotal(actual) },
+            ];
+            const chartBox = el('div', 'space-y-8 border-t pt-8');
+            container.appendChild(chartBox);
+            return { systems, chartBox };
+        }
+
+        // Councils: STAR in one-seat districts, RRV over candidates where there are several seats
+        function rrvCandidates(scores, n, J, seats) {
+            const elected = new Array(J).fill(false), sumWon = new Float64Array(n), winners = [];
+            for (let s = 0; s < seats; s++) {
+                const totals = new Float64Array(J);
+                for (let v = 0; v < n; v++) {
+                    const w = 1 / (1 + sumWon[v] / MAX_SCORE), base = v * J;
+                    for (let i = 0; i < J; i++) if (!elected[i]) totals[i] += scores[base + i] * w;
+                }
+                let best = -1;
+                for (let i = 0; i < J; i++) if (!elected[i] && (best < 0 || totals[i] > totals[best])) best = i;
+                elected[best] = true;
+                winners.push(best);
+                for (let v = 0; v < n; v++) sumWon[v] += scores[v * J + best];
+            }
+            return winners;
+        }
+
+        function simulateCouncil(params) {
+            const rng = mulberry32(42);
+            const n = params.voters;
+            const partyRow = new Uint8Array(LIST_PARTIES.length);
+            return DISTRICTS.map((d, index) => {
+                const candidates = d.candidates.map(c => ({ ...c, coalition: candidateCoalition(d.name, c), hypothetical: false }));
+                const J = candidates.length;
+                const partnerIn = {
+                    green: candidates.some(c => c.coalition === 'green' && c.party !== DPP),
+                    blue: candidates.some(c => c.coalition === 'blue' && c.party !== KMT),
+                };
+                const voters = sampleVoters(candidates.map(c => Float64Array.of(c.votes / d.valid)), n, rng);
+                const scores = new Uint8Array(n * J), row = new Uint8Array(J), totals = new Array(J).fill(0);
+                // A voter's favorite is the candidate they voted for, then that candidate's party
+                voters.forEach(([j], v) => {
+                    const actual = candidates[j];
+                    scoreVoter(rng, actual, actual.party, candidates, true, true,
+                        actual.coalition !== 'none' && partnerIn[actual.coalition], params.crossover, partyRow, row, actual.coalition);
+                    scores.set(row, v * J);
+                    for (let i = 0; i < J; i++) totals[i] += row[i];
+                });
+                const seats = Math.min(d.seats, J);
+                let star = null, winners;
+                if (seats === 1 && J > 1) {
+                    star = starResult(totals, scores, J, n);
+                    winners = [star.winner];
+                } else {
+                    winners = rrvCandidates(scores, n, J, seats);
+                }
+                const actualWinners = candidates.map((c, i) => i).filter(i => candidates[i].elected)
+                    .sort((a, b) => candidates[b].votes - candidates[a].votes);
+                const x = { index, d, candidates, voters: n, totals, star, winners, actualWinners };
+                x.changedSeats = winners.filter(i => !actualWinners.includes(i)).length;
+                if (star) Object.assign(x, { winner: candidates[star.winner], actualWinner: candidates[actualWinners[0]] });
+                return x;
+            });
+        }
+
+        // The party with most of the given winners (ties: the party of the earliest winner)
+        function largestParty(x, winners) {
+            const counts = {};
+            winners.forEach(i => { const p = x.candidates[i].party; counts[p] = (counts[p] || 0) + 1; });
+            return winners.map(i => x.candidates[i].party).reduce((best, p) => counts[p] > counts[best] ? p : best);
+        }
+        function partySummary(x, winners) {
+            const counts = {};
+            winners.forEach(i => { const p = x.candidates[i].party; counts[p] = (counts[p] || 0) + 1; });
+            return Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${partyName(p)} ${n}`).join(t('listSep'));
+        }
+
+        function councilDetail(body, x) {
+            body.textContent = '';
+            if (x.star) {
+                raceDetail(body, { ...x, d: { candidates: x.candidates, valid: x.d.valid } });
+                body.insertBefore(el('p', 'text-sm text-gray-600', t('councilMethodStar')), body.firstChild);
+                return;
+            }
+            body.appendChild(el('p', 'text-sm text-gray-600', t('councilMethodRrv', x.winners.length)));
+            const table = el('table', 'w-full text-sm');
+            const head = el('tr', 'text-gray-500 border-b text-left');
+            [[t('thCandidate'), ''], [t('thVotes'), 'text-right'], [t('thAvgScore'), 'text-right'],
+             [t('electedActual'), 'text-center'], [t('electedSim'), 'text-center']]
+                .forEach(([label, cls]) => head.appendChild(el('th', `py-2 pl-2 first:pl-0 font-medium ${cls}`, label)));
+            table.appendChild(el('thead')).appendChild(head);
+            const tbody = el('tbody');
+            x.candidates.map((c, i) => i).sort((a, b) => x.totals[b] - x.totals[a]).forEach(i => {
+                const c = x.candidates[i];
+                const round = x.winners.indexOf(i);
+                const actual = x.actualWinners.includes(i);
+                const row = el('tr', `border-b last:border-b-0${round >= 0 || actual ? '' : ' text-gray-500'}`);
+                const who = el('td', 'py-1.5');
+                const label = el('span', 'flex items-center gap-2');
+                label.appendChild(swatch(partyColor(c.party)));
+                label.appendChild(el('span', round >= 0 ? 'font-semibold' : '', candLabel(c)));
+                who.appendChild(label);
+                row.appendChild(who);
+                row.appendChild(el('td', 'py-1.5 pl-2 text-right tabular-nums', pct(c.votes, x.d.valid)));
+                row.appendChild(el('td', 'py-1.5 pl-2 text-right tabular-nums', (x.totals[i] / x.voters).toFixed(2)));
+                row.appendChild(el('td', 'py-1.5 pl-2 text-center', actual ? '✓' : ''));
+                row.appendChild(el('td', 'py-1.5 pl-2 text-center whitespace-nowrap', round >= 0 ? `✓ (${round + 1})` : ''));
+                tbody.appendChild(row);
+            });
+            table.appendChild(tbody);
+            const wrap = el('div', 'overflow-x-auto');
+            wrap.appendChild(table);
+            body.appendChild(wrap);
+            body.appendChild(el('p', 'text-xs text-gray-500', t('councilTableNote')));
+            const inn = x.winners.filter(i => !x.actualWinners.includes(i)).map(i => x.candidates[i].name);
+            const out = x.actualWinners.filter(i => !x.winners.includes(i)).map(i => x.candidates[i].name);
+            body.appendChild(el('p', 'text-sm text-gray-700 font-medium', inn.length ? t('councilDiff', inn, out) : t('councilSame')));
+        }
+
+        function councilMapOpts(sims, area, rerender) {
+            const counties = [...new Set(sims.map(x => x.d.county))].sort(byCounty);
+            const areaMenu = { options: [{ value: 'all', label: t('mapAllTaiwan') }, ...counties.map(c => ({ value: c, label: countyLabel(c) }))],
+                value: area, onChange: rerender };
+            const races = area === 'all' ? sims : sims.filter(x => x.d.county === area);
+            const position = new Map(races.map((x, i) => [x.index, i]));
+            const features = D.map.features.filter(f => position.has(f.district)).map(f => ({ ...f, district: position.get(f.district) }));
+            const covered = new Set(sims.filter(x => !x.d.indigenous).flatMap(x => x.d.townships.map(([c, tw]) => `${c}|${tw}`)));
+            const shown = mode => races.map(x => largestParty(x, mode === 'actual' ? x.actualWinners : x.winners));
+            return {
+                title: area === 'all' ? t('mapTitleCouncil') : `${t('mapTitleCouncil')}: ${countyLabel(area)}`,
+                intro: area === 'all' ? t('mapIntroCouncil', features.length) : t('mapIntroCountyCouncil', countyLabel(area)),
+                aria: t('mapAriaCouncil'), pickerLabel: t('councilDistrict'),
+                races, features, insetBorders: area === 'all' ? D.map.insetBorders : [], fit: area !== 'all',
+                background: area === 'all' ? uncovered(covered) : [],
+                label: x => districtLabel(x.d), tipTitle: x => `${districtLabel(x.d)} · ${t('seatsLabel', x.d.seats)}`,
+                tipDefault: false,
+                tipLines: x => [t('tipSeats', partySummary(x, x.winners)), t('tipActualSeats', partySummary(x, x.actualWinners))],
+                raceAria: x => `${districtLabel(x.d)}: ${t('tipSeats', partySummary(x, x.winners))}; ${t('tipActualSeats', partySummary(x, x.actualWinners))}`,
+                optionLabel: x => `${districtLabel(x.d)} · ${t('seatsLabel', x.d.seats)}`,
+                modes: [
+                    { key: 'star', label: t('modeStarCouncil') },
+                    { key: 'actual', label: t('modeActualCouncil') },
+                    { key: 'changed', label: t('modeChangedCouncil') },
+                ],
+                changed: x => x.changedSeats > 0,
+                fill: (mode, x) => {
+                    if (mode === 'changed') return x.changedSeats ? ['#f47230', 0.35 + 0.65 * x.changedSeats / x.winners.length] : ['#e5e7eb', 1];
+                    return [partyColor(largestParty(x, mode === 'actual' ? x.actualWinners : x.winners)), 1];
+                },
+                legend: (mode, item) => {
+                    const mapped = races.filter((x, i) => features.some(f => f.district === i));
+                    if (mode === 'changed') {
+                        item('#e5e7eb', t('legendSameSeats', mapped.filter(x => !x.changedSeats).length));
+                        item('#f47230', t('legendChangedSeats', mapped.filter(x => x.changedSeats).length));
+                        return true;
+                    }
+                    const counts = {};
+                    mapped.forEach(x => { const p = largestParty(x, mode === 'actual' ? x.actualWinners : x.winners); counts[p] = (counts[p] || 0) + 1; });
+                    Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([p, n]) => item(partyColor(p), `${partyName(p)} (${n})`));
+                    return true;
+                },
+                detail: councilDetail,
+                legendSame: '',
+                area: areaMenu,
+            };
+        }
+
+        function runCouncil(params, container) {
+            const sims = simulateCouncil(params);
+            const totalSeats = sims.reduce((s, x) => s + x.winners.length, 0);
+            localInfo(container, t('councilChanged', sims.reduce((s, x) => s + x.changedSeats, 0), totalSeats));
+            let section = null;
+            const render = area => {
+                const next = showMap(null, councilMapOpts(sims, area, render));
+                if (section) section.replaceWith(next); else container.appendChild(next);
+                section = next;
+            };
+            render('all');
+
+            const star = emptySeats(), actual = emptySeats();
+            sims.forEach(x => {
+                x.winners.forEach(i => addSeat(star, x.candidates[i].party, x.candidates[i].coalition));
+                x.actualWinners.forEach(i => addSeat(actual, x.candidates[i].party, x.candidates[i].coalition));
+            });
+            const systems = [
+                { key: 'star', name: t('sysStarRrv'), seats: star, total: seatTotal(star) },
+                { key: 'fptp', name: t('sysSntv'), seats: actual, total: seatTotal(actual) },
+            ];
+            const chartBox = el('div', 'space-y-8 border-t pt-8');
+            container.appendChild(chartBox);
+            return { systems, chartBox };
+        }
+
         // --- Main ---
         function runSimulation() {
             const container = document.getElementById('results-container');
@@ -2466,6 +3016,16 @@
                     threshold: parseFloat(document.getElementById('threshold').value),
                     indigenous: document.getElementById('indigenous').checked,
                 };
+                if (LOCAL) {
+                    const { systems, chartBox } = (MAYOR ? runMayors : runCouncil)(params, container);
+                    container.classList.remove('hidden');
+                    showLocalCharts(systems, chartBox, t(MAYOR ? 'partMayors' : 'partDistrictLocal'));
+                    showSeatSummary(systems);
+                    document.getElementById('loading').classList.add('hidden');
+                    lastRun = run;
+                    document.getElementById('share-link').disabled = false;
+                    return;
+                }
                 if (PRES) {
                     const sim = simulatePresidential(params);
                     presidentialInfo(sim, container);
@@ -2519,7 +3079,7 @@
         document.getElementById('lang-toggle').addEventListener('click', () => setLanguage(zh() ? 'en' : 'zh'));
 
         // Fewer voters per township than per district: there are 368 townships
-        const DEFAULT_VOTERS = PRES ? 2000 : 10000;
+        const DEFAULT_VOTERS = PRES || LOCAL ? 2000 : 10000;
         document.getElementById('voters').value = DEFAULT_VOTERS;
         applyStaticText();
         initPanels();
