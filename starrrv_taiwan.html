@@ -132,7 +132,7 @@
                 <a class="underline" href="starrrv.html" data-i18n="link_generic">Generic simulator</a>
                 <a class="underline" href="#how-star" data-explain="explain-star" data-i18n="link_star">How STAR voting works</a>
                 <a class="underline multi-only" href="#how-rrv" data-explain="explain-rrv" data-i18n="link_rrv">How RRV works</a>
-                <a class="underline leg-only" href="#how-panachage" data-explain="explain-pan" data-i18n="link_pan">How Panachage works</a>
+                <a class="underline multi-only" href="#how-panachage" data-explain="explain-pan" data-i18n="link_pan">How Panachage works</a>
                 <button id="lang-toggle" type="button" class="btn ml-2" lang="zh-Hant-TW">中文</button>
             </p>
             <div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
@@ -604,8 +604,9 @@
             },
             council: {
                 en: {
-                    h1: 'Taiwan {year} City and County Councils: STAR + RRV Simulator',
-                    subtitle: 'Every {year} city and county council district re-run with STAR (one seat) or RRV (several seats), compared with the actual single non-transferable vote (SNTV) result.',
+                    h1: 'Taiwan {year} City and County Councils: STAR, RRV and Panachage Simulator',
+                    subtitle: 'Every {year} city and county council district re-run with STAR in one-seat districts and RRV or Panachage in districts with several seats, compared with the actual single non-transferable vote (SNTV) result.',
+                    star_label: "Ratio of KMT and DPP Voters Scoring a Coalition Partner's Candidates Higher",
                     voters_label: 'Simulated Voters per District',
                     voters_help: "A sample of each council district's real voters.",
                     star_help: "0% uses the {year} votes as they are: the candidate a voter chose is their favorite, and they score their party's other candidates next. Raise it to move more KMT and DPP voters to coalition partners' candidates.",
@@ -613,7 +614,7 @@
                     th_listvote: 'Votes',
                     footer: LOCAL_FOOTER.en,
                     star_title: 'STAR voting (one-seat districts)',
-                    star_p3: 'Council districts with one seat use STAR. Select a district on the map to see its result.',
+                    star_p3: 'Council districts with one seat use STAR, in both STAR / RRV and STAR / Panachage. Select a district on the map to see its result.',
                     rrv_title: 'Reweighted Range Voting (districts with several seats)',
                     rrv_p1: 'Most council districts elect several members. Voters score every candidate from 0 to 5, and RRV fills the seats one at a time, to maximize total voter satisfaction while keeping the result proportional.',
                     rrv_li2: "Each candidate's total is the sum of their scores, multiplied by each ballot's weight.",
@@ -622,10 +623,21 @@
                     rrv_li5: 'Repeat steps 2–4 until all of the district\'s seats are filled.',
                     rrv_p2: '<strong>Why it matters:</strong> under SNTV, each voter picks one candidate, so a party has to guess how many candidates to run and how to split its vote among them. With RRV, voters can score all of a party\'s candidates, and seats still follow each group\'s support.',
                     rrv_p3: 'The actual results are by SNTV: the candidates with the most votes win, with seats reserved for women where the law requires them.',
+                    pan_title: 'Panachage (districts with several seats)',
+                    pan_p1: 'Panachage uses a <strong>free list</strong>: instead of voting for one candidate, voters mark every candidate in their district they approve of, from as many parties as they like. There are no scores or rankings; each mark counts the same.',
+                    pan_li1: 'Each ballot is one party vote, shared equally by the parties whose candidates it marks. A ballot marking candidates of two parties gives each of them half a vote. An independent candidate counts as a party of their own.',
+                    pan_li2: "The parties share the district's seats in proportion to their votes, by the largest remainder method (Hare quota). There is no threshold.",
+                    pan_ex_p1: "Say a district elects 5 councilors, and 1,020 ballots mark candidates of parties A, B and C. Each ballot's one party vote is split equally between the parties it marks:",
+                    pan_ex_p2: '<strong>Seats for each party.</strong> The Hare quota is the number of votes per seat: 1,020 ÷ 5 = 204. A has 500 ÷ 204 = 2 whole quotas with 92 votes left over, B has 1 with 146 left, and C has none, with all 170 left. That fills 3 seats; the last 2 go to the largest remainders, C (170) and B (146). Result: A 2 seats, B 2, C 1.',
+                    pan_ex_p3: "<strong>Seats for each candidate.</strong> Within a party, candidates are ranked by their marks: the number of ballots that marked them. A ballot may mark several candidates of the same party and each of them gets a mark, while the party still gets only that ballot's share of a vote. If C's candidates have C1 140 marks and C2 95, C's seat goes to C1.",
+                    pan_ex_p4: 'A party that wins more seats than it has candidates gets one seat per candidate, and its extra seats go to the parties with the next largest remainders.',
+                    pan_p2: "<strong>Why it matters:</strong> under SNTV, each voter picks one candidate, so a party that runs too many candidates splits its vote and can lose seats, and parties have to tell their voters how to spread their votes. With Panachage, a party's votes are pooled, so its seats follow its support however many candidates it runs, and voters decide which of them win.",
+                    pan_p3: 'In this simulator, voters mark every candidate they would score 3 or more out of 5 on the RRV ballot. A voter who chose one of a party\'s candidates marks all of them, so a party\'s candidates get the same marks and its seats go to those with the most {year} votes. Districts with one seat elect by STAR in both STAR / RRV and STAR / Panachage. Select a district on the map to see each party\'s votes and seats.',
                 },
                 zh: {
-                    h1: '{year} 台灣直轄市及縣市議員選舉：STAR + RRV 模擬器',
-                    subtitle: '以 STAR（一席）或 RRV（多席）重跑 {year} 年每一個直轄市、縣市議員選舉區，並與實際的單記非讓渡投票（SNTV）結果比較。',
+                    h1: '{year} 台灣直轄市及縣市議員選舉：STAR、RRV 與跨黨圈選模擬器',
+                    subtitle: '以 STAR（一席選區）及 RRV 或跨黨圈選（多席選區）重跑 {year} 年每一個直轄市、縣市議員選舉區，並與實際的單記非讓渡投票（SNTV）結果比較。',
+                    star_label: '國民黨與民進黨選民給同陣營其他政黨候選人較高分的比例',
                     voters_label: '每選區模擬選民數',
                     voters_help: '從每個議員選舉區的真實選民中抽樣。',
                     star_help: '0% 代表直接使用 {year} 年的選票：選民所投的候選人即為其最支持者，其次是同黨其他候選人。調高此值，會讓更多國民黨與民進黨選民轉而支持同陣營其他政黨的候選人。',
@@ -633,7 +645,7 @@
                     th_listvote: '得票率',
                     footer: LOCAL_FOOTER.zh,
                     star_title: 'STAR 投票（一席選區）',
-                    star_p3: '應選一席的議員選舉區使用 STAR。點選地圖上的選區即可查看結果。',
+                    star_p3: '應選一席的議員選舉區，STAR / RRV 與 STAR / 跨黨圈選都使用 STAR。點選地圖上的選區即可查看結果。',
                     rrv_title: '重新加權評分投票 RRV（多席選區）',
                     rrv_p1: '大多數議員選舉區應選多席。選民為每位候選人評 0 到 5 分，RRV 一次分配一席，在維持比例代表性的同時，讓選民整體的滿意度最大化。',
                     rrv_li2: '每位候選人的總分，是各選票給他的分數乘以該選票權重後的總和。',
@@ -642,6 +654,16 @@
                     rrv_li5: '重複步驟 2–4，直到該選區的席次分配完畢。',
                     rrv_p2: '<strong>為什麼重要：</strong>在 SNTV 下，每位選民只能投一位候選人，政黨必須猜測該提名幾人、如何配票。使用 RRV，選民可以為同黨所有候選人評分，席次仍依各群體的支持度分配。',
                     rrv_p3: '實際結果採 SNTV：得票最多的候選人當選，並依法保障婦女席次。',
+                    pan_title: '跨黨圈選 Panachage（多席選區）',
+                    pan_p1: '跨黨圈選採用<strong>自由名單</strong>：選民不只投一位候選人，而是圈選選區內所有認可的候選人，可跨越任意多個政黨。不評分也不排序，每個圈選的效力都相同。',
+                    pan_li1: '每張選票等於一張政黨票，由其圈選的候選人所屬政黨平分。圈選兩個政黨候選人的選票，給兩黨各半票。無黨籍候選人自成一個政黨計算。',
+                    pan_li2: '各政黨依得票比例，以最大餘數法（黑爾基數）分配該選區的席次，不設門檻。',
+                    pan_ex_p1: '假設某選區應選 5 名議員，共有 1,020 張選票圈選了 A、B、C 三黨的候選人。每張選票的一張政黨票，由其圈選的政黨平分：',
+                    pan_ex_p2: '<strong>各政黨的席次。</strong>黑爾基數是每一席所需的票數：1,020 ÷ 5 = 204。A 黨 500 ÷ 204 得 2 個完整基數，餘 92 票；B 黨得 1 個，餘 146 票；C 黨沒有完整基數，170 票全為餘數。這樣分配了 3 席，剩下 2 席給餘數最大的 C（170）和 B（146）。結果：A 黨 2 席、B 黨 2 席、C 黨 1 席。',
+                    pan_ex_p3: '<strong>各候選人的席次。</strong>同一政黨內，候選人依圈選數（圈選他的選票數）排序。一張選票可以圈選同一政黨的多位候選人，每位都得到一個圈選，但該黨仍只得到這張選票分給它的票數。若 C 黨候選人 C1 得 140 個圈選、C2 得 95 個，C 黨的 1 席由 C1 取得。',
+                    pan_ex_p4: '政黨獲配的席次多於其候選人數時，每位候選人各得一席，多出的席次依序分給餘數次大的政黨。',
+                    pan_p2: '<strong>為什麼重要：</strong>在 SNTV 下，每位選民只能投一位候選人，政黨提名過多會分散選票而失去席次，還得要求支持者配票。使用跨黨圈選，同一政黨的選票合併計算，無論提名幾人，席次都依支持度分配，並由選民決定哪些候選人當選。',
+                    pan_p3: '在此模擬器中，選民會圈選所有他們在 RRV 選票上會給 3 分以上（滿分 5 分）的候選人。選民若投給某黨的一位候選人，會圈選該黨所有候選人，因此同黨候選人的圈選數相同，該黨的席次由 {year} 年得票最多者取得。應選一席的選區，STAR / RRV 與 STAR / 跨黨圈選都以 STAR 選出。點選地圖上的選區，可查看各黨的得票與席次。',
                 },
             },
         };
@@ -660,7 +682,7 @@
         const TEXT = {
             en: {
                 pageTitle: PRES ? `Taiwan ${YEAR} Presidential STAR Simulator` : MAYOR ? `Taiwan ${YEAR} Mayors: STAR Simulator`
-                    : COUNCIL ? `Taiwan ${YEAR} Councils: STAR + RRV Simulator` : `Taiwan ${YEAR} STAR + RRV Simulator`,
+                    : COUNCIL ? `Taiwan ${YEAR} Councils: STAR, RRV and Panachage Simulator` : `Taiwan ${YEAR} STAR + RRV Simulator`,
                 typeMayor: 'Mayors', typeCouncil: 'Councils',
                 mapArea: 'Map area', mapAllTaiwan: 'All of Taiwan',
                 mapTitleMayor: 'Map', mapIntroMayor: n => `Each of the ${n} races colored by its result; areas without a race in ${YEAR} are gray. Hover for a summary; select a race to see its STAR scoring round and runoff, or pick a city or county from the menu to see its townships.`,
@@ -677,21 +699,27 @@
                 mapIntroCountyCouncil: name => `The council districts of ${name}. Select a district to see its result.`,
                 mapAriaCouncil: 'Map of Taiwan council districts',
                 councilDistrict: 'District',
-                modeStarCouncil: 'STAR / RRV: largest party', modeActualCouncil: `${YEAR} (SNTV): largest party`, modeChangedCouncil: 'Changed seats',
+                modeStarCouncil: 'STAR / RRV', modePanCouncil: 'STAR / Panachage', modeActualCouncil: `${YEAR} (SNTV)`,
+                modeChangedCouncil: 'Changed: RRV', modeChangedPanCouncil: 'Changed: Panachage',
                 legendChangedSeats: n => `Some winners differ (${n})`, legendSameSeats: n => `Same winners (${n})`,
-                sysStarRrv: 'STAR / RRV', sysSntv: 'SNTV (actual)',
+                sysStarRrv: 'STAR / RRV', sysStarPan: 'STAR / Panachage', sysSntv: 'SNTV (actual)',
                 partDistrictLocal: 'Seats', partMayors: 'Races won',
-                councilChanged: (c, t) => `STAR / RRV changes ${c} of ${t} seats.`,
+                councilChanged: (c, p, t) => `Of ${t} seats, STAR / RRV changes ${c} and STAR / Panachage changes ${p}.`,
                 seatsLabel: n => `${n} seat${n === 1 ? '' : 's'}`,
                 indigenousKind: { plains: 'Plains Indigenous', mountain: 'Mountain Indigenous', indigenous: 'Indigenous' },
                 thCandidate: 'Candidate', thVotes: `${YEAR} votes`, thAvgScore: 'Avg score',
-                electedActual: 'SNTV', electedSim: 'RRV',
-                councilMethodStar: 'One seat: elected by STAR.',
+                electedActual: 'SNTV', electedSim: 'RRV', electedPan: 'Pan.',
+                councilMethodStar: 'One seat: elected by STAR in both STAR / RRV and STAR / Panachage.',
                 councilMethodRrv: n => `${n} seats: elected by RRV, one seat per round.`,
-                councilTableNote: `✓: elected. (n): the RRV round that filled the seat. Sorted by average score.`,
-                councilSame: 'STAR / RRV elects the same candidates.',
+                councilTableNote: `✓: elected. (n): the RRV round that filled the seat. Pan.: Panachage. Sorted by average score.`,
+                councilSame: 'STAR / RRV elects the same candidates as SNTV.',
                 councilDiff: (inn, out) => `STAR / RRV elects ${inn.join(', ')} instead of ${out.join(', ')}.`,
-                tipSeats: (sim, act) => `STAR / RRV: ${sim}`, tipActualSeats: a => `${YEAR} (SNTV): ${a}`,
+                councilSamePan: 'STAR / Panachage elects the same candidates as SNTV.',
+                councilDiffPan: (inn, out) => `STAR / Panachage elects ${inn.join(', ')} instead of ${out.join(', ')}.`,
+                panTitle: 'Panachage',
+                panIntro: n => `The ${n} seats are shared among the parties by their party votes (largest remainder), then go to each party's most-marked candidates. Marks: the share of ballots marking the candidate.`,
+                thParty: 'Party', thPartyVote: 'Party vote', thPanSeats: 'Seats', thPanElected: 'Elected (marks)',
+                tipSeats: (sim, act) => `STAR / RRV: ${sim}`, tipPanSeats: s => `STAR / Panachage: ${s}`, tipActualSeats: a => `${YEAR} (SNTV): ${a}`,
                 chartTitleLocal: name => name,
                 langButton: '中文',
                 typeLegislative: 'Legislative Yuan', typePresidential: 'President',
@@ -799,7 +827,7 @@
             },
             zh: {
                 pageTitle: PRES ? `${YEAR} 台灣總統選舉 STAR 模擬器` : MAYOR ? `${YEAR} 台灣直轄市長與縣市長選舉 STAR 模擬器`
-                    : COUNCIL ? `${YEAR} 台灣議員選舉 STAR + RRV 模擬器` : `${YEAR} 台灣立委選舉 STAR + RRV 模擬器`,
+                    : COUNCIL ? `${YEAR} 台灣議員選舉 STAR、RRV 與跨黨圈選模擬器` : `${YEAR} 台灣立委選舉 STAR + RRV 模擬器`,
                 typeMayor: '縣市長', typeCouncil: '議員',
                 mapArea: '地圖範圍', mapAllTaiwan: '全台灣',
                 mapTitleMayor: '地圖', mapIntroMayor: n => `${n} 場選舉依結果上色；${YEAR} 年沒有選舉的地區為灰色。滑鼠移到縣市上可查看摘要；點選可查看 STAR 評分回合與決選，或從選單選擇縣市以查看其各鄉鎮市區。`,
@@ -816,21 +844,27 @@
                 mapIntroCountyCouncil: name => `${name}的議員選舉區。點選選區可查看結果。`,
                 mapAriaCouncil: '台灣議員選舉區地圖',
                 councilDistrict: '選區',
-                modeStarCouncil: 'STAR / RRV：最大黨', modeActualCouncil: `${YEAR}（SNTV）：最大黨`, modeChangedCouncil: '改變的席次',
+                modeStarCouncil: 'STAR / RRV', modePanCouncil: 'STAR / 跨黨圈選', modeActualCouncil: `${YEAR}（SNTV）`,
+                modeChangedCouncil: '改變的席次：RRV', modeChangedPanCouncil: '改變的席次：跨黨圈選',
                 legendChangedSeats: n => `當選者不同（${n}）`, legendSameSeats: n => `當選者相同（${n}）`,
-                sysStarRrv: 'STAR / RRV', sysSntv: 'SNTV（實際）',
+                sysStarRrv: 'STAR / RRV', sysStarPan: 'STAR / 跨黨圈選', sysSntv: 'SNTV（實際）',
                 partDistrictLocal: '席次', partMayors: '當選',
-                councilChanged: (c, t) => `STAR / RRV 改變了 ${t} 席中的 ${c} 席。`,
+                councilChanged: (c, p, t) => `${t} 席中，STAR / RRV 改變了 ${c} 席，STAR / 跨黨圈選改變了 ${p} 席。`,
                 seatsLabel: n => `應選 ${n} 席`,
                 indigenousKind: { plains: '平地原住民', mountain: '山地原住民', indigenous: '原住民' },
                 thCandidate: '候選人', thVotes: `${YEAR} 得票`, thAvgScore: '平均分數',
-                electedActual: 'SNTV', electedSim: 'RRV',
-                councilMethodStar: '應選一席：以 STAR 選出。',
+                electedActual: 'SNTV', electedSim: 'RRV', electedPan: '圈選',
+                councilMethodStar: '應選一席：STAR / RRV 與 STAR / 跨黨圈選都以 STAR 選出。',
                 councilMethodRrv: n => `應選 ${n} 席：以 RRV 每輪選出一席。`,
-                councilTableNote: '✓：當選。（n）：RRV 選出該席的輪次。依平均分數排序。',
-                councilSame: 'STAR / RRV 選出相同的候選人。',
+                councilTableNote: '✓：當選。（n）：RRV 選出該席的輪次。圈選：跨黨圈選。依平均分數排序。',
+                councilSame: 'STAR / RRV 選出與 SNTV 相同的候選人。',
                 councilDiff: (inn, out) => `STAR / RRV 選出 ${inn.join('、')}，而非 ${out.join('、')}。`,
-                tipSeats: (sim, act) => `STAR / RRV：${sim}`, tipActualSeats: a => `${YEAR}（SNTV）：${a}`,
+                councilSamePan: 'STAR / 跨黨圈選選出與 SNTV 相同的候選人。',
+                councilDiffPan: (inn, out) => `STAR / 跨黨圈選選出 ${inn.join('、')}，而非 ${out.join('、')}。`,
+                panTitle: '跨黨圈選',
+                panIntro: n => `${n} 席先依各黨的政黨得票以最大餘數法分配，再由各黨圈選數最多的候選人取得。圈選率：圈選該候選人的選票比例。`,
+                thParty: '政黨', thPartyVote: '政黨得票', thPanSeats: '席次', thPanElected: '當選者（圈選率）',
+                tipSeats: (sim, act) => `STAR / RRV：${sim}`, tipPanSeats: s => `STAR / 跨黨圈選：${s}`, tipActualSeats: a => `${YEAR}（SNTV）：${a}`,
                 chartTitleLocal: name => name,
                 langButton: 'English',
                 typeLegislative: '立法委員', typePresidential: '總統',
@@ -2747,7 +2781,7 @@
             const shares = Object.fromEntries(partyTableRows());
             const parties = [...new Set(systems.flatMap(s => Object.keys(s.seats.district)))]
                 .sort((a, b) => (a === IND) - (b === IND) || (shares[b] || 0) - (shares[a] || 0));
-            const colors = { star: '#fde047', fptp: '#fca5a5' };
+            const colors = { star: '#fde047', pan: '#c4b5fd', fptp: '#fca5a5' };
             systems.forEach(s => charts.push(createChart(container, s.name, parties.map(partyName),
                 [{ label: partLabel, data: parties.map(p => s.seats.district[p] || 0), backgroundColor: colors[s.key] }])));
         }
@@ -2846,6 +2880,56 @@
             return winners;
         }
 
+        // Largest remainder with no party given more seats than it has candidates: a party
+        // over its size keeps one seat per candidate and the rest are shared again
+        function cappedLargestRemainder(votes, sizes, seats) {
+            const result = votes.map(() => 0);
+            let open = votes.map((v, i) => i), left = seats;
+            while (left > 0 && open.length) {
+                const alloc = largestRemainder(Object.fromEntries(open.map(i => [i, votes[i]])), left);
+                const over = open.filter(i => alloc[i] > sizes[i]);
+                if (!over.length) { open.forEach(i => { result[i] = alloc[i]; }); break; }
+                over.forEach(i => { result[i] = sizes[i]; left -= sizes[i]; });
+                open = open.filter(i => !over.includes(i));
+            }
+            return result;
+        }
+
+        // Panachage in one district: each ballot marks the candidates it scores APPROVAL_MIN or
+        // more; its one party vote is shared equally by the parties of those candidates (an
+        // independent is a party of their own). Seats by capped largest remainder, then to each
+        // party's most-marked candidates (ties: actual votes).
+        function panachageDistrict(candidates, scores, n, seats) {
+            const J = candidates.length;
+            const listKeys = [...new Set(candidates.map((c, i) => c.party === IND ? `${IND}#${i}` : c.party))];
+            const listOf = candidates.map((c, i) => listKeys.indexOf(c.party === IND ? `${IND}#${i}` : c.party));
+            const L = listKeys.length;
+            const marks = new Array(J).fill(0), listVotes = new Array(L).fill(0), sizes = new Array(L).fill(0);
+            listOf.forEach(l => sizes[l]++);
+            const hit = new Uint8Array(L);
+            for (let v = 0; v < n; v++) {
+                hit.fill(0);
+                let marked = 0;
+                for (let i = 0; i < J; i++) {
+                    if (scores[v * J + i] < APPROVAL_MIN) continue;
+                    marks[i]++;
+                    if (!hit[listOf[i]]) { hit[listOf[i]] = 1; marked++; }
+                }
+                for (let l = 0; l < L; l++) if (hit[l]) listVotes[l] += 1 / marked;
+            }
+            const listSeats = cappedLargestRemainder(listVotes, sizes, seats);
+            const winners = [];
+            listSeats.forEach((k, l) => {
+                candidates.map((c, i) => i).filter(i => listOf[i] === l)
+                    .sort((a, b) => marks[b] - marks[a] || candidates[b].votes - candidates[a].votes)
+                    .slice(0, k).forEach(i => winners.push(i));
+            });
+            winners.sort((a, b) => marks[b] - marks[a]);
+            const lists = listKeys.map((key, l) => ({ party: candidates[listOf.indexOf(l)].party, votes: listVotes[l], seats: listSeats[l],
+                members: candidates.map((c, i) => i).filter(i => listOf[i] === l), elected: winners.filter(i => listOf[i] === l) }));
+            return { winners, marks, lists };
+        }
+
         function simulateCouncil(params) {
             const rng = mulberry32(42);
             const n = params.voters;
@@ -2868,17 +2952,20 @@
                     for (let i = 0; i < J; i++) totals[i] += row[i];
                 });
                 const seats = Math.min(d.seats, J);
-                let star = null, winners;
+                let star = null, winners, pan = null, panWinners;
                 if (seats === 1 && J > 1) {
                     star = starResult(totals, scores, J, n);
-                    winners = [star.winner];
+                    winners = panWinners = [star.winner];
                 } else {
                     winners = rrvCandidates(scores, n, J, seats);
+                    pan = panachageDistrict(candidates, scores, n, seats);
+                    panWinners = pan.winners;
                 }
                 const actualWinners = candidates.map((c, i) => i).filter(i => candidates[i].elected)
                     .sort((a, b) => candidates[b].votes - candidates[a].votes);
-                const x = { index, d, candidates, voters: n, totals, star, winners, actualWinners };
+                const x = { index, d, candidates, voters: n, totals, star, winners, pan, panWinners, actualWinners };
                 x.changedSeats = winners.filter(i => !actualWinners.includes(i)).length;
+                x.panChangedSeats = panWinners.filter(i => !actualWinners.includes(i)).length;
                 if (star) Object.assign(x, { winner: candidates[star.winner], actualWinner: candidates[actualWinners[0]] });
                 return x;
             });
@@ -2907,7 +2994,7 @@
             const table = el('table', 'w-full text-sm');
             const head = el('tr', 'text-gray-500 border-b text-left');
             [[t('thCandidate'), ''], [t('thVotes'), 'text-right'], [t('thAvgScore'), 'text-right'],
-             [t('electedActual'), 'text-center'], [t('electedSim'), 'text-center']]
+             [t('electedActual'), 'text-center'], [t('electedSim'), 'text-center'], [t('electedPan'), 'text-center']]
                 .forEach(([label, cls]) => head.appendChild(el('th', `py-2 pl-2 first:pl-0 font-medium ${cls}`, label)));
             table.appendChild(el('thead')).appendChild(head);
             const tbody = el('tbody');
@@ -2919,13 +3006,18 @@
                 const who = el('td', 'py-1.5');
                 const label = el('span', 'flex items-center gap-2');
                 label.appendChild(swatch(partyColor(c.party)));
-                label.appendChild(el('span', round >= 0 ? 'font-semibold' : '', candLabel(c)));
+                // Party on a second line keeps the table narrow enough for its five result columns
+                const name = el('span', '');
+                name.appendChild(el('span', `block${round >= 0 || x.panWinners.includes(i) ? ' font-semibold' : ''}`, c.name));
+                name.appendChild(el('span', 'block text-xs text-gray-500', partyName(c.party)));
+                label.appendChild(name);
                 who.appendChild(label);
                 row.appendChild(who);
                 row.appendChild(el('td', 'py-1.5 pl-2 text-right tabular-nums', pct(c.votes, x.d.valid)));
                 row.appendChild(el('td', 'py-1.5 pl-2 text-right tabular-nums', (x.totals[i] / x.voters).toFixed(2)));
                 row.appendChild(el('td', 'py-1.5 pl-2 text-center', actual ? '✓' : ''));
                 row.appendChild(el('td', 'py-1.5 pl-2 text-center whitespace-nowrap', round >= 0 ? `✓ (${round + 1})` : ''));
+                row.appendChild(el('td', 'py-1.5 pl-2 text-center', x.panWinners.includes(i) ? '✓' : ''));
                 tbody.appendChild(row);
             });
             table.appendChild(tbody);
@@ -2933,9 +3025,49 @@
             wrap.appendChild(table);
             body.appendChild(wrap);
             body.appendChild(el('p', 'text-xs text-gray-500', t('councilTableNote')));
-            const inn = x.winners.filter(i => !x.actualWinners.includes(i)).map(i => x.candidates[i].name);
-            const out = x.actualWinners.filter(i => !x.winners.includes(i)).map(i => x.candidates[i].name);
-            body.appendChild(el('p', 'text-sm text-gray-700 font-medium', inn.length ? t('councilDiff', inn, out) : t('councilSame')));
+            const diff = (winners, same, differ) => {
+                const inn = winners.filter(i => !x.actualWinners.includes(i)).map(i => x.candidates[i].name);
+                const out = x.actualWinners.filter(i => !winners.includes(i)).map(i => x.candidates[i].name);
+                body.appendChild(el('p', 'text-sm text-gray-700 font-medium', inn.length ? t(differ, inn, out) : t(same)));
+            };
+            diff(x.winners, 'councilSame', 'councilDiff');
+            diff(x.panWinners, 'councilSamePan', 'councilDiffPan');
+            if (x.pan) councilPanDetail(body, x);
+        }
+
+        // Panachage: each party's share of the party vote, its seats and its elected candidates
+        function councilPanDetail(body, x) {
+            const box = el('div', 'space-y-2');
+            box.appendChild(el('h4', 'font-semibold text-gray-900', t('panTitle')));
+            box.appendChild(el('p', 'text-sm text-gray-600', t('panIntro', x.panWinners.length)));
+            const table = el('table', 'w-full text-sm');
+            const head = el('tr', 'text-gray-500 border-b text-left');
+            [[t('thParty'), ''], [t('thPartyVote'), 'text-right'], [t('thPanSeats'), 'text-right'], [t('thPanElected'), '']]
+                .forEach(([label, cls]) => head.appendChild(el('th', `py-2 pl-2 first:pl-0 font-medium ${cls}`, label)));
+            table.appendChild(el('thead')).appendChild(head);
+            const tbody = el('tbody');
+            const total = x.pan.lists.reduce((s, l) => s + l.votes, 0);
+            [...x.pan.lists].sort((a, b) => b.votes - a.votes).forEach(l => {
+                const row = el('tr', `border-b last:border-b-0${l.seats ? '' : ' text-gray-500'}`);
+                const who = el('td', 'py-1.5');
+                const label = el('span', 'flex items-center gap-2');
+                label.appendChild(swatch(partyColor(l.party)));
+                label.appendChild(el('span', l.seats ? 'font-semibold' : '',
+                    l.party === IND ? candLabel(x.candidates[l.members[0]]) : partyName(l.party)));
+                who.appendChild(label);
+                row.appendChild(who);
+                row.appendChild(el('td', 'py-1.5 pl-2 text-right tabular-nums', pct(l.votes, total)));
+                row.appendChild(el('td', 'py-1.5 pl-2 text-right tabular-nums', String(l.seats)));
+                const elected = el('td', 'py-1.5 pl-2');
+                l.elected.forEach(i => elected.appendChild(el('span', 'block whitespace-nowrap', `${x.candidates[i].name} (${pct(x.pan.marks[i], x.voters)})`)));
+                row.appendChild(elected);
+                tbody.appendChild(row);
+            });
+            table.appendChild(tbody);
+            const wrap = el('div', 'overflow-x-auto');
+            wrap.appendChild(table);
+            box.appendChild(wrap);
+            body.appendChild(box);
         }
 
         function councilMapOpts(sims, area, rerender) {
@@ -2946,7 +3078,10 @@
             const position = new Map(races.map((x, i) => [x.index, i]));
             const features = D.map.features.filter(f => position.has(f.district)).map(f => ({ ...f, district: position.get(f.district) }));
             const covered = new Set(sims.filter(x => !x.d.indigenous).flatMap(x => x.d.townships.map(([c, tw]) => `${c}|${tw}`)));
-            const shown = mode => races.map(x => largestParty(x, mode === 'actual' ? x.actualWinners : x.winners));
+            // Winners in each map mode, and the changed-seat count of the two "changed" modes
+            const winnersFor = (mode, x) => mode === 'actual' ? x.actualWinners : (mode === 'pan' || mode === 'changedPan') ? x.panWinners : x.winners;
+            const changedFor = (mode, x) => mode === 'changedPan' ? x.panChangedSeats : x.changedSeats;
+            const isChangedMode = mode => mode === 'changed' || mode === 'changedPan';
             return {
                 title: area === 'all' ? t('mapTitleCouncil') : `${t('mapTitleCouncil')}: ${countyLabel(area)}`,
                 intro: area === 'all' ? t('mapIntroCouncil', features.length) : t('mapIntroCountyCouncil', countyLabel(area)),
@@ -2955,28 +3090,34 @@
                 background: area === 'all' ? uncovered(covered) : [],
                 label: x => districtLabel(x.d), tipTitle: x => `${districtLabel(x.d)} · ${t('seatsLabel', x.d.seats)}`,
                 tipDefault: false,
-                tipLines: x => [t('tipSeats', partySummary(x, x.winners)), t('tipActualSeats', partySummary(x, x.actualWinners))],
-                raceAria: x => `${districtLabel(x.d)}: ${t('tipSeats', partySummary(x, x.winners))}; ${t('tipActualSeats', partySummary(x, x.actualWinners))}`,
+                tipLines: x => [t('tipSeats', partySummary(x, x.winners)), t('tipPanSeats', partySummary(x, x.panWinners)),
+                    t('tipActualSeats', partySummary(x, x.actualWinners))],
+                raceAria: x => `${districtLabel(x.d)}: ${t('tipSeats', partySummary(x, x.winners))}; ${t('tipPanSeats', partySummary(x, x.panWinners))}; ${t('tipActualSeats', partySummary(x, x.actualWinners))}`,
                 optionLabel: x => `${districtLabel(x.d)} · ${t('seatsLabel', x.d.seats)}`,
                 modes: [
                     { key: 'star', label: t('modeStarCouncil') },
+                    { key: 'pan', label: t('modePanCouncil') },
                     { key: 'actual', label: t('modeActualCouncil') },
                     { key: 'changed', label: t('modeChangedCouncil') },
+                    { key: 'changedPan', label: t('modeChangedPanCouncil') },
                 ],
                 changed: x => x.changedSeats > 0,
                 fill: (mode, x) => {
-                    if (mode === 'changed') return x.changedSeats ? ['#f47230', 0.35 + 0.65 * x.changedSeats / x.winners.length] : ['#e5e7eb', 1];
-                    return [partyColor(largestParty(x, mode === 'actual' ? x.actualWinners : x.winners)), 1];
+                    if (isChangedMode(mode)) {
+                        const c = changedFor(mode, x);
+                        return c ? ['#f47230', 0.35 + 0.65 * c / x.winners.length] : ['#e5e7eb', 1];
+                    }
+                    return [partyColor(largestParty(x, winnersFor(mode, x))), 1];
                 },
                 legend: (mode, item) => {
                     const mapped = races.filter((x, i) => features.some(f => f.district === i));
-                    if (mode === 'changed') {
-                        item('#e5e7eb', t('legendSameSeats', mapped.filter(x => !x.changedSeats).length));
-                        item('#f47230', t('legendChangedSeats', mapped.filter(x => x.changedSeats).length));
+                    if (isChangedMode(mode)) {
+                        item('#e5e7eb', t('legendSameSeats', mapped.filter(x => !changedFor(mode, x)).length));
+                        item('#f47230', t('legendChangedSeats', mapped.filter(x => changedFor(mode, x)).length));
                         return true;
                     }
                     const counts = {};
-                    mapped.forEach(x => { const p = largestParty(x, mode === 'actual' ? x.actualWinners : x.winners); counts[p] = (counts[p] || 0) + 1; });
+                    mapped.forEach(x => { const p = largestParty(x, winnersFor(mode, x)); counts[p] = (counts[p] || 0) + 1; });
                     Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([p, n]) => item(partyColor(p), `${partyName(p)} (${n})`));
                     return true;
                 },
@@ -2989,7 +3130,8 @@
         function runCouncil(params, container) {
             const sims = simulateCouncil(params);
             const totalSeats = sims.reduce((s, x) => s + x.winners.length, 0);
-            localInfo(container, t('councilChanged', sims.reduce((s, x) => s + x.changedSeats, 0), totalSeats));
+            localInfo(container, t('councilChanged', sims.reduce((s, x) => s + x.changedSeats, 0),
+                sims.reduce((s, x) => s + x.panChangedSeats, 0), totalSeats));
             let section = null;
             const render = area => {
                 const next = showMap(null, councilMapOpts(sims, area, render));
@@ -2998,13 +3140,15 @@
             };
             render('all');
 
-            const star = emptySeats(), actual = emptySeats();
+            const star = emptySeats(), pan = emptySeats(), actual = emptySeats();
             sims.forEach(x => {
                 x.winners.forEach(i => addSeat(star, x.candidates[i].party, x.candidates[i].coalition));
+                x.panWinners.forEach(i => addSeat(pan, x.candidates[i].party, x.candidates[i].coalition));
                 x.actualWinners.forEach(i => addSeat(actual, x.candidates[i].party, x.candidates[i].coalition));
             });
             const systems = [
                 { key: 'star', name: t('sysStarRrv'), seats: star, total: seatTotal(star) },
+                { key: 'pan', name: t('sysStarPan'), seats: pan, total: seatTotal(pan) },
                 { key: 'fptp', name: t('sysSntv'), seats: actual, total: seatTotal(actual) },
             ];
             const chartBox = el('div', 'space-y-8 border-t pt-8');

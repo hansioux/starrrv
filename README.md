@@ -135,11 +135,12 @@ It accepts `-o`, `-v`, `-p`, `-d` and `-m` with the same meaning and defaults as
 - **Map:** the menu on the map switches between all of Taiwan (each race colored by its result) and one city or county, shown township by township. Head-to-Head and the Spoiler Test show the selected race.
 - **Races Won:** races won by each coalition and party under STAR and under plurality.
 
-**Councils** (直轄市議員 and 縣市議員, 2005 to 2026): every council district re-run with STAR (one seat) or RRV over candidates (several seats), compared with the actual single non-transferable vote (SNTV) result.
+**Councils** (直轄市議員 and 縣市議員, 2005 to 2026): every council district re-run with two systems, compared with the actual single non-transferable vote (SNTV) result. Both use STAR in one-seat districts; in districts with several seats, **STAR / RRV** uses RRV over candidates and **STAR / Panachage** uses a free list.
 
 - **Ballots from real results:** a voter's favorite is the candidate they voted for; they score their party's other candidates 4, and coalition partners as in the other races. Indigenous districts overlap the regular ones, so they are simulated and counted but listed only in the district menu, not drawn on the map.
-- **Map:** the menu switches between all of Taiwan and one city or county's council districts, colored by the largest party under STAR / RRV or SNTV, or by changed seats. Select a district to see each candidate's votes, average score and the round RRV elected them in.
-- **Seat Summary:** seats by coalition under STAR / RRV and SNTV.
+- **Panachage:** a ballot marks every candidate it scores 3 or more, and its one vote is shared equally by those candidates' parties (an independent is a party of their own). The district's seats go to the parties by largest remainder (Hare quota, no threshold; a party never gets more seats than it has candidates), then to each party's most-marked candidates. A voter marks all of their own party's candidates, so within a party the tie is settled by actual votes.
+- **Map:** the menu switches between all of Taiwan and one city or county's council districts, colored by the largest party under STAR / RRV, STAR / Panachage or SNTV, or by the seats each system changes. Select a district to see each candidate's votes, average score, the round RRV elected them in and whether Panachage elects them, with each party's Panachage vote and seats.
+- **Seat Summary:** seats by coalition under STAR / RRV, STAR / Panachage and SNTV.
 
 All races:
 
