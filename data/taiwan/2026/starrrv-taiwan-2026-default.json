@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "election": "taiwan-council-2026",
+  "parties": {
+    "民主進步黨": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "無黨籍": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "中國國民黨": {
+      "coalition": "blue",
+      "runEverywhere": false
+    },
+    "台灣民眾黨": {
+      "coalition": "blue",
+      "runEverywhere": true
+    },
+    "勞動黨": {
+      "coalition": "blue",
+      "runEverywhere": false
+    },
+    "小民參政歐巴桑聯盟": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "台聯黨": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "親民黨": {
+      "coalition": "blue",
+      "runEverywhere": false
+    },
+    "台灣基進": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "台灣進步黨": {
+      "coalition": "blue",
+      "runEverywhere": false
+    },
+    "時代力量": {
+      "coalition": "green",
+      "runEverywhere": true
+    },
+    "正神名黨": {
+      "coalition": "blue",
+      "runEverywhere": false
+    },
+    "台灣綠黨": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "司法改革黨": {
+      "coalition": "blue",
+      "runEverywhere": false
+    },
+    "愛民黨": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "新黨": {
+      "coalition": "blue",
+      "runEverywhere": false
+    },
+    "天宙和平統一家庭黨": {
+      "coalition": "blue",
+      "runEverywhere": false
+    },
+    "永久和平自然法": {
+      "coalition": "none",
+      "runEverywhere": false
+    },
+    "左翼聯盟": {
+      "coalition": "blue",
+      "runEverywhere": false
+    },
+    "社會民主黨": {
+      "coalition": "green",
+      "runEverywhere": false
+    },
+    "更生黨": {
+      "coalition": "blue",
+      "runEverywhere": false
+    }
+  },
+  "candidates": {
+    "新竹市第1選舉區|劉崇顯": "green",
+    "新竹市第1選舉區|黃文政": "blue",
+    "新竹市第1選舉區|許登淇": "blue",
+    "新竹市第1選舉區|錢康明": "blue",
+    "新竹市第1選舉區|陳珍裕": "blue",
+    "新竹市第1選舉區|林妤芬": "blue",
+    "新竹市第4選舉區|許竹見": "none",
+    "新竹市第2選舉區|陳鶴文": "green",
+    "新竹市第4選舉區|彭昆耀": "blue",
+    "新竹市第4選舉區|鄭慶欽": "blue",
+    "新竹市第5選舉區|蔡志堅": "blue",
+    "新竹市第5選舉區|陳啓源": "blue",
+    "新竹市第7選舉區|雲翔": "green",
+    "新竹市第7選舉區|楊家玲": "blue"
+  }
+}

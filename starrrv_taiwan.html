@@ -1178,6 +1178,12 @@
             "一邊一國行動黨": 'green',
             "台澎黨": 'green',
             "台灣第一民族黨": 'green',
+            // Parties from the 2018 to 2026 councils and the 2020 Legislative Yuan
+            "台灣進步黨": 'blue',
+            "正神名黨": 'blue',
+            "天宙和平統一家庭黨": 'blue',
+            "左翼聯盟": 'blue',
+            "更生黨": 'blue',
         };
         // Parties that run a candidate in every district under STAR
         const DEFAULT_RUN_EVERYWHERE = ["時代力量", "台灣民眾黨"];
@@ -1271,8 +1277,28 @@
                 "新竹市長|何志勇": 'blue',
             },
         };
+        // Independent council candidates with a clear leaning (key: district name|candidate name),
+        // from data/taiwan/2026/starrrv-taiwan-2026-default.json
+        const DEFAULT_COUNCIL_COALITION = {
+            '2026': {
+                "新竹市第1選舉區|劉崇顯": 'green',
+                "新竹市第1選舉區|黃文政": 'blue',
+                "新竹市第1選舉區|許登淇": 'blue',
+                "新竹市第1選舉區|錢康明": 'blue',
+                "新竹市第1選舉區|陳珍裕": 'blue',
+                "新竹市第1選舉區|林妤芬": 'blue',
+                "新竹市第4選舉區|許竹見": 'none',
+                "新竹市第2選舉區|陳鶴文": 'green',
+                "新竹市第4選舉區|彭昆耀": 'blue',
+                "新竹市第4選舉區|鄭慶欽": 'blue',
+                "新竹市第5選舉區|蔡志堅": 'blue',
+                "新竹市第5選舉區|陳啓源": 'blue',
+                "新竹市第7選舉區|雲翔": 'green',
+                "新竹市第7選舉區|楊家玲": 'blue',
+            },
+        };
         const DEFAULT_CANDIDATE_COALITION = (PRES ? DEFAULT_PRESIDENTIAL_COALITION : MAYOR ? DEFAULT_MAYOR_COALITION
-            : COUNCIL ? {} : DEFAULT_LEGISLATIVE_COALITION)[YEAR] || {};
+            : COUNCIL ? DEFAULT_COUNCIL_COALITION : DEFAULT_LEGISLATIVE_COALITION)[YEAR] || {};
 
         const LIST_PARTIES = D.listParties;
         const LIST_INDEX = Object.fromEntries(LIST_PARTIES.map((p, k) => [p, k]));
