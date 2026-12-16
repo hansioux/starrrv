@@ -2025,8 +2025,11 @@
             const hare = largestRemainder(eligibleVotes, params.listSeats);
             Object.entries(hare).forEach(([p, n]) => add(fptp, 'national', p, partyCoalition(p), n));
 
-            // MMP: proportional targets for district + list seats; overhang seats are kept
-            const ideal = largestRemainder(eligibleVotes, D.districts.length + params.listSeats);
+            // MMP: proportional targets for district + list seats; overhang seats are kept. As in
+            // Germany and New Zealand, district seats won by independents and by parties under
+            // the threshold are taken out of the total first, so they do not add list seats.
+            const outside = Object.entries(mmp.district).reduce((n, [p, won]) => n + (eligibleVotes[p] > 0 ? 0 : won), 0);
+            const ideal = largestRemainder(eligibleVotes, D.districts.length + params.listSeats - outside);
             LIST_PARTIES.forEach(p => add(mmp, 'national', p, partyCoalition(p), Math.max(0, ideal[p] - (mmp.district[p] || 0))));
 
             if (params.indigenous) {
