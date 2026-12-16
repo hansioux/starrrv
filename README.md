@@ -78,6 +78,28 @@ The more seats a party already has, the more votes its next seat costs, so seats
 Why it matters: the party vote is simple, and seats follow each party's support closely, small parties over the threshold included. But voters choose only a party: the party's leaders decide who fills its seats, and a voter who likes two parties has to pick one.
 
 
+### Equal-Split Approval for National Party List seats
+Each voter has a fixed number of points and checks every party they support, not just one. The points are shared equally among the parties checked.
+
+1. Each ballot has 12 points. 12 divides evenly among 1, 2, 3, 4 or 6 parties, so most ballots give each party a whole number of points. Any fixed number gives the same seats, since only each party's share counts.
+2. A ballot that checks one party gives it all 12 points; two parties get 6 each, three parties 4 each, four parties 3 each, and so on.
+3. Parties at or over the national seat threshold (their share of all points) share the seats in proportion to their points by the Sainte-Laguë method, as in closed-list PR.
+
+Example: 8 seats and 100 voters.
+
+| Voters | Check | A | B | C |
+|---|---|---|---|---|
+| 50 | A | 600 | | |
+| 20 | B | | 240 | |
+| 20 | A and C | 120 | | 120 |
+| 10 | B and C | | 60 | 60 |
+| **Points** | | **720** | **300** | **180** |
+| **Seats** | | **5** | **2** | **1** |
+
+Under closed-list PR, the 30 voters who also like C would each have to pick one party; if they stayed with A and B, C would win nothing though 30% of voters support it.
+
+Why it matters: voters can support a small party without abandoning a larger one. But each extra party a voter checks takes points from the others they checked, and points given to a party under the threshold are lost.
+
 ## Running the Python Simulator
 `starrrv.py` runs the same simulation as the web version from the command line and saves the comparison chart as `result.png`.
 
@@ -122,9 +144,10 @@ It accepts `-o`, `-v`, `-p`, `-d` and `-m` with the same meaning and defaults as
 ## Taiwan Simulator
 [`starrrv_taiwan.html`](https://hansioux.github.io/starrrv/starrrv_taiwan.html) re-runs Taiwan's elections with STAR voting and compares the result with what actually happened. The buttons at the top of the page pick the race and the year (or `?type=legislative` / `?type=presidential` and `?year=` in the URL); coalition setups are saved separately for each election.
 
-**Legislative Yuan** (2008, 2012, 2016, 2020, 2024: 73 districts, 34 party list seats, 5% threshold, 6 indigenous seats): STAR districts with either an RRV or a closed-list (Sainte-Laguë) party list, compared with the actual FPTP + party list result and with MMP.
+**Legislative Yuan** (2008, 2012, 2016, 2020, 2024: 73 districts, 34 party list seats, 5% threshold, 6 indigenous seats): STAR districts with an RRV, closed-list (Sainte-Laguë) or equal-split approval party list, compared with the actual FPTP + party list result and with MMP.
 
 - **STAR + Closed-List PR:** the party list uses a closed list, as Taiwan's does today: each ballot is one vote for one party, and seats go to parties over the threshold by the Sainte-Laguë method (divisors 1, 3, 5, …) instead of largest remainder. The simulation uses the actual party list vote at every crossover setting: the ballot is the same, and a vote for a small party is wasted if the party misses the threshold, so voters have no new reason to vote for small parties. The list seats differ from the actual ones only where Sainte-Laguë rounds differently from largest remainder. District seats are the same STAR results as in STAR + RRV.
+- **STAR + Equal-Split Approval:** each ballot checks every party it scores 3 or more and splits its 12 points evenly among them; parties over the threshold (share of all points) win seats by Sainte-Laguë. At 0% crossover a ballot checks only the voter's favorite party, so the points follow the actual party list vote. Crossover voters score their coalition partners 3–5 and their major party 1, so their 12 points are split among the partners. District seats are the same STAR results as in STAR + RRV.
 
 - **Ballots from real results:** each simulated voter has a district vote and a party list vote, sampled from that district's actual results. Only the totals of each are published, so votes are paired first within the same party, then within the same coalition, then in proportion. The party list vote is treated as the voter's favorite party.
 - **Coalitions:** the KMT leads the blue coalition (with the TPP) and the DPP leads the green one. Voters score their coalition's other parties and candidates above the rest. You can set the coalition of each party and candidate, then save setups in the browser or export/import them as JSON files.
