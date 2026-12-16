@@ -55,16 +55,27 @@ This system will allocate seats to maximize total voter satisfaction scores.
 5. Repeat steps 2-4 until the desired number of winners has been chosen.
 
 
-### Panachage (free list) for National Party Lists seats
-This system is used by Switzerland, Luxembourg, Honduras, El Salvador, parts of Germany and etc. in their MMP system.
+### Closed-List Proportional Representation (Closed-List PR) with Sainte-Laguë for National Party List seats
+Closed-list PR is the party list ballot Taiwan uses today: each voter picks one party, and each party ranks its own candidates before the election. Voters cannot change that order. It is used for all seats in Spain, Portugal, Israel, South Africa and others, and for the list seats of mixed systems such as Taiwan's, Japan's and South Korea's. Sainte-Laguë, or a modified form of it, shares out the seats in Germany, New Zealand, Sweden and Norway.
 
-Panachage uses a free list: instead of picking one party, voters mark every party list candidate they approve of, from as many parties as they like. There are no scores or rankings; each mark counts the same.
+1. Each ballot is one vote for one party.
+2. Parties at or over the national seat threshold share the seats in proportion to their votes, by the Sainte-Laguë method: each party's votes are divided by 1, 3, 5, 7, … and the seats go one at a time to the largest of these quotients.
+3. Each party's seats go to the candidates at the top of its list, in the order the party set.
 
-    Each ballot is one party vote, shared equally by the parties whose candidates it marks. A ballot marking candidates of two parties gives each of them half a vote.
-    Parties at or over the national seat threshold share the seats in proportion to their votes, by the largest remainder method (Hare quota), as Taiwan's party list seats are today.
-    Within each party, the candidates with the most marks take its seats.
+Example: 10 seats, and 1,020 votes for parties A (480), B (330), C (140) and D (70). The 10 largest quotients, in the order they win a seat:
 
-Why it matters: voters can back a small party's candidates without giving up on their larger party, and a party's list order is decided by voters instead of party leaders. A ballot that marks more parties gives each of them less, so the result stays proportional.
+| Divided by | A | B | C | D |
+|---|---|---|---|---|
+| 1 | **480** (1) | **330** (2) | **140** (4) | **70** (7) |
+| 3 | **160** (3) | **110** (5) | 46.7 | 23.3 |
+| 5 | **96** (6) | **66** (9) | 28 | 14 |
+| 7 | **68.6** (8) | 47.1 | 20 | 10 |
+| 9 | **53.3** (10) | 36.7 | 15.6 | 7.8 |
+| **Seats** | **5** | **3** | **1** | **1** |
+
+The more seats a party already has, the more votes its next seat costs, so seats follow the vote closely. Sainte-Laguë treats large and small parties evenly: the D'Hondt method, which divides by 1, 2, 3, 4, …, favors large parties and would give A 5, B 4, C 1 and D none. Taiwan's largest remainder method (Hare quota) gives the same result as Sainte-Laguë here.
+
+Why it matters: the party vote is simple, and seats follow each party's support closely, small parties over the threshold included. But voters choose only a party: the party's leaders decide who fills its seats, and a voter who likes two parties has to pick one.
 
 
 ## Running the Python Simulator
@@ -111,9 +122,9 @@ It accepts `-o`, `-v`, `-p`, `-d` and `-m` with the same meaning and defaults as
 ## Taiwan Simulator
 [`starrrv_taiwan.html`](https://hansioux.github.io/starrrv/starrrv_taiwan.html) re-runs Taiwan's elections with STAR voting and compares the result with what actually happened. The buttons at the top of the page pick the race and the year (or `?type=legislative` / `?type=presidential` and `?year=` in the URL); coalition setups are saved separately for each election.
 
-**Legislative Yuan** (2008, 2012, 2016, 2020, 2024: 73 districts, 34 party list seats, 5% threshold, 6 indigenous seats): STAR districts with either an RRV or a Panachage party list, compared with the actual FPTP + party list result and with MMP.
+**Legislative Yuan** (2008, 2012, 2016, 2020, 2024: 73 districts, 34 party list seats, 5% threshold, 6 indigenous seats): STAR districts with either an RRV or a closed-list (Sainte-Laguë) party list, compared with the actual FPTP + party list result and with MMP.
 
-- **STAR + Panachage:** the party list uses a free list. Voters mark (approve) any number of list candidates from any party, with no scores or ranks. Each ballot is one party vote, shared equally by the parties it marks, and seats go to parties over the threshold by largest remainder (Hare quota), as Taiwan's party list does today. In the simulation, a voter marks every party they score 3 or more out of 5 on the RRV ballot. At 0% crossover that is only their favorite party, so the result is close to the actual list seats. District seats are the same STAR results as in STAR + RRV.
+- **STAR + Closed-List PR:** the party list uses a closed list, as Taiwan's does today: each ballot is one vote for one party, and seats go to parties over the threshold by the Sainte-Laguë method (divisors 1, 3, 5, …) instead of largest remainder. In the simulation, a voter votes for the party they score highest on the RRV ballot (ties are settled at random, with their own seed so the other systems' results do not change). At 0% crossover that is their actual party list vote, so the difference from the actual list seats is mainly Sainte-Laguë. District seats are the same STAR results as in STAR + RRV.
 
 - **Ballots from real results:** each simulated voter has a district vote and a party list vote, sampled from that district's actual results. Only the totals of each are published, so votes are paired first within the same party, then within the same coalition, then in proportion. The party list vote is treated as the voter's favorite party.
 - **Coalitions:** the KMT leads the blue coalition (with the TPP) and the DPP leads the green one. Voters score their coalition's other parties and candidates above the rest. You can set the coalition of each party and candidate, then save setups in the browser or export/import them as JSON files.
@@ -135,12 +146,12 @@ It accepts `-o`, `-v`, `-p`, `-d` and `-m` with the same meaning and defaults as
 - **Map:** the menu on the map switches between all of Taiwan (each race colored by its result) and one city or county, shown township by township. Head-to-Head and the Spoiler Test show the selected race.
 - **Races Won:** races won by each coalition and party under STAR and under plurality.
 
-**Councils** (直轄市議員 and 縣市議員, 2005 to 2026): every council district re-run with two systems, compared with the actual single non-transferable vote (SNTV) result. Both use STAR in one-seat districts; in districts with several seats, **STAR / RRV** uses RRV over candidates and **STAR / Panachage** uses a free list.
+**Councils** (直轄市議員 and 縣市議員, 2005 to 2026): every council district re-run with two systems, compared with the actual single non-transferable vote (SNTV) result. Both use STAR in one-seat districts; in districts with several seats, **STAR / RRV** uses RRV over candidates and **STAR / Closed-List PR** uses closed party lists with Sainte-Laguë.
 
 - **Ballots from real results:** a voter's favorite is the candidate they voted for; they score their party's other candidates 4, and coalition partners as in the other races. Indigenous districts overlap the regular ones, so they are simulated and counted but listed only in the district menu, not drawn on the map.
-- **Panachage:** a ballot marks every candidate it scores 3 or more, and its one vote is shared equally by those candidates' parties (an independent is a party of their own). The district's seats go to the parties by largest remainder (Hare quota, no threshold; a party never gets more seats than it has candidates), then to each party's most-marked candidates. A voter marks all of their own party's candidates, so within a party the tie is settled by actual votes.
-- **Map:** the menu switches between all of Taiwan and one city or county's council districts, colored by the largest party under STAR / RRV, STAR / Panachage or SNTV, or by the seats each system changes. Select a district to see each candidate's votes, average score, the round RRV elected them in and whether Panachage elects them, with each party's Panachage vote and seats.
-- **Seat Summary:** seats by coalition under STAR / RRV, STAR / Panachage and SNTV.
+- **Closed-List PR:** a ballot is one vote for the party of the candidate it scores highest (an independent is a party of their own; a tie between parties is settled at random). The district's seats go to the parties by Sainte-Laguë (no threshold; a party that has a seat for every candidate it runs drops out), then down each party's list. Council elections have no party lists, so each list is the party's candidates in order of their actual votes.
+- **Map:** the menu switches between all of Taiwan and one city or county's council districts, colored by the largest party under STAR / RRV, STAR / Closed-List PR or SNTV, or by the seats each system changes. Select a district to see each candidate's votes, average score, the round RRV elected them in and whether Closed-List PR elects them, with each party's closed-list vote, seats and list.
+- **Seat Summary:** seats by coalition under STAR / RRV, STAR / Closed-List PR and SNTV.
 
 All races:
 

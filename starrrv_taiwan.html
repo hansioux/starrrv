@@ -88,6 +88,7 @@
         dialog.explain::backdrop { background: rgba(17, 24, 39, 0.5); }
         dialog.explain ol { list-style: decimal; padding-left: 1.25rem; }
         dialog.explain ol li + li { margin-top: 0.5rem; }
+        dialog.explain p:empty { display: none; }
         dialog.explain table.example { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
         dialog.explain table.example th { font-weight: 500; color: #6b7280; text-align: right; padding: 4px 0 4px 12px; border-bottom: 1px solid #e5e7eb; }
         dialog.explain table.example td { text-align: right; padding: 4px 0 4px 12px; border-bottom: 1px solid #f3f4f6; font-variant-numeric: tabular-nums; }
@@ -128,12 +129,12 @@
     <div class="container mx-auto p-4 md:p-8">
         <header class="text-center mb-8">
             <h1 class="text-4xl font-bold text-gray-900" data-i18n="h1">Taiwan {year}: STAR + RRV Simulator</h1>
-            <p class="text-lg text-gray-600 mt-2" data-i18n="subtitle">The {year} Legislative Yuan election re-run with STAR districts and an RRV or Panachage party list, compared with the actual FPTP + party list result and MMP.</p>
+            <p class="text-lg text-gray-600 mt-2" data-i18n="subtitle">The {year} Legislative Yuan election re-run with STAR districts and an RRV or closed-list (Sainte-Laguë) party list, compared with the actual FPTP + party list result and MMP.</p>
             <p class="text-sm text-gray-500 mt-1 space-x-3">
                 <a class="underline" href="starrrv.html" data-i18n="link_generic">Generic simulator</a>
                 <a class="underline" href="#how-star" data-explain="explain-star" data-i18n="link_star">How STAR voting works</a>
                 <a class="underline multi-only" href="#how-rrv" data-explain="explain-rrv" data-i18n="link_rrv">How RRV works</a>
-                <a class="underline multi-only" href="#how-panachage" data-explain="explain-pan" data-i18n="link_pan">How Panachage works</a>
+                <a class="underline multi-only" href="#how-closed-list" data-explain="explain-cl" data-i18n="link_cl">How Closed-List PR works</a>
                 <button id="lang-toggle" type="button" class="btn ml-2" lang="zh-Hant-TW">中文</button>
             </p>
             <div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
@@ -387,26 +388,27 @@
             <p class="text-sm text-gray-500" data-i18n="rrv_p3">Parties below the national seat threshold (their share of all scores) are not eligible for seats.</p>
         </div>
     </dialog>
-    <dialog id="explain-pan" class="explain" aria-labelledby="explain-pan-title">
+
+    <dialog id="explain-cl" class="explain" aria-labelledby="explain-cl-title">
         <div class="p-6 space-y-3 text-gray-700">
             <div class="flex items-start justify-between gap-4">
-                <h2 id="explain-pan-title" class="text-xl font-bold text-gray-900" data-i18n="pan_title">Panachage (national party list seats)</h2>
+                <h2 id="explain-cl-title" class="text-xl font-bold text-gray-900" data-i18n="cl_title">Closed-List PR with Sainte-Laguë (national party list seats)</h2>
                 <button type="button" class="close-explain btn" aria-label="Close">✕</button>
             </div>
-            <p data-i18n="pan_p1">Panachage uses a <strong>free list</strong>: instead of picking one party, voters mark every party list candidate they approve of, from as many parties as they like. There are no scores or rankings; each mark counts the same.</p>
+            <p data-i18n="cl_p1">Closed-list proportional representation (PR) is the party list ballot Taiwan uses today: each voter picks <strong>one party</strong>, and each party ranks its own candidates before the election. Voters cannot change that order.</p>
             <ol>
-                <li data-i18n="pan_li1">Each ballot is one party vote, shared equally by the parties whose candidates it marks. A ballot marking candidates of two parties gives each of them half a vote.</li>
-                <li data-i18n="pan_li2">Parties at or over the national seat threshold share the seats in proportion to their votes, by the largest remainder method (Hare quota), as Taiwan's party list seats are today.</li>
-                <li data-i18n="pan_li3">Within each party, the candidates with the most marks take its seats.</li>
+                <li data-i18n="cl_li1">Each ballot is one vote for one party.</li>
+                <li data-i18n="cl_li2">Parties at or over the national seat threshold share the seats in proportion to their votes, by the Sainte-Laguë method: each party's votes are divided by 1, 3, 5, 7, … and the seats go one at a time to the largest of these quotients.</li>
+                <li data-i18n="cl_li3">Each party's seats go to the candidates at the top of its list, in the order the party set.</li>
             </ol>
-            <h3 class="text-lg font-semibold text-gray-900 pt-2" data-i18n="pan_ex_h">How the seats are filled: an example</h3>
-            <p data-i18n="pan_ex_p1">Say 10 list seats are to be filled, and 1,020 ballots mark candidates of parties A, B and C, all over the threshold. Each ballot's one party vote is split equally between the parties it marks:</p>
-            <table class="example" data-i18n="pan_ex_table"><thead><tr><th>Ballots marking candidates of</th><th>Ballots</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>A only</td><td>450</td><td>450</td><td></td><td></td></tr><tr><td>B only</td><td>300</td><td></td><td>300</td><td></td></tr><tr><td>A and C</td><td>100</td><td>50</td><td></td><td>50</td></tr><tr><td>B and C</td><td>100</td><td></td><td>50</td><td>50</td></tr><tr><td>C only</td><td>70</td><td></td><td></td><td>70</td></tr><tr class="total"><td>Party votes</td><td>1,020</td><td>500</td><td>350</td><td>170</td></tr></tbody></table>
-            <p data-i18n="pan_ex_p2"><strong>Seats for each party.</strong> The Hare quota is the number of votes per seat: 1,020 ÷ 10 = 102. A has 500 ÷ 102 = 4 whole quotas with 92 votes left over, B has 3 with 44 left, and C has 1 with 68 left. That fills 8 seats; the last 2 go to the largest remainders, A (92) and C (68). Result: A 5 seats, B 3, C 2.</p>
-            <p data-i18n="pan_ex_p3"><strong>Seats for each candidate.</strong> Within a party, candidates are ranked by their marks: the number of ballots that marked them. A ballot may mark several candidates of the same party and each of them gets a mark, while the party still gets only that ballot's share of a vote. If C's candidates have C1 140 marks, C2 95 and C3 40, C's 2 seats go to C1 and C2. Ties are settled by the party's list order.</p>
-            <p data-i18n="pan_ex_p4">A party that wins more seats than it has candidates leaves the extra seats empty, as under Taiwan's current party list rules.</p>
-            <p data-i18n="pan_p2"><strong>Why it matters:</strong> voters can back a small party's candidates without giving up on their larger party, and a party's list order is decided by voters instead of party leaders. A ballot that marks more parties gives each of them less, so the result stays proportional.</p>
-            <p class="text-sm text-gray-500" data-i18n="pan_p3">In this simulator, voters mark the candidates of every party they would score 3 or more out of 5 on the RRV ballot. With 0% crossover that is only their favorite party, so the result is close to the actual party list result. The simulator models parties, not individual list candidates, so it shows how many seats each party wins but not which candidates take them. District seats are elected with STAR, as in STAR + RRV.</p>
+            <h3 class="text-lg font-semibold text-gray-900 pt-2" data-i18n="cl_ex_h">How the seats are filled: an example</h3>
+            <p data-i18n="cl_ex_p1">Say 10 list seats are to be filled, and 1,020 ballots vote for parties A (480), B (330), C (140) and D (70), all over the threshold. Divide each party's votes by 1, 3, 5, 7 and 9:</p>
+            <table class="example" data-i18n="cl_ex_table"><thead><tr><th>Divided by</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody><tr><td>1</td><td><strong>480 (1)</strong></td><td><strong>330 (2)</strong></td><td><strong>140 (4)</strong></td><td><strong>70 (7)</strong></td></tr><tr><td>3</td><td><strong>160 (3)</strong></td><td><strong>110 (5)</strong></td><td>46.7</td><td>23.3</td></tr><tr><td>5</td><td><strong>96 (6)</strong></td><td><strong>66 (9)</strong></td><td>28</td><td>14</td></tr><tr><td>7</td><td><strong>68.6 (8)</strong></td><td>47.1</td><td>20</td><td>10</td></tr><tr><td>9</td><td><strong>53.3 (10)</strong></td><td>36.7</td><td>15.6</td><td>7.8</td></tr><tr class="total"><td>Seats</td><td>5</td><td>3</td><td>1</td><td>1</td></tr></tbody></table>
+            <p data-i18n="cl_ex_p2"><strong>Seats for each party.</strong> The 10 largest quotients (in bold, numbered in the order they win) give A 5 seats, B 3, C 1 and D 1. The next ones, B's 47.1 and C's 46.7, would fill seats 11 and 12. The more seats a party already has, the more votes its next seat costs, so seats follow the vote closely: A has 47% of the votes and 50% of the seats, D 7% of the votes and 10% of the seats.</p>
+            <p data-i18n="cl_ex_p3"><strong>Why odd divisors.</strong> Sainte-Laguë treats large and small parties evenly. The D'Hondt method, which divides by 1, 2, 3, 4, …, favors large parties: here it would give A 5 seats, B 4, C 1 and D none. The largest remainder method (Hare quota), which Taiwan uses today, gives the same result as Sainte-Laguë in this example.</p>
+            <p data-i18n="cl_ex_p4"><strong>Seats for each candidate.</strong> If A's list is A1, A2, A3, …, its 5 seats go to A1 to A5, whatever voters think of each of them.</p>
+            <p data-i18n="cl_p2"><strong>Why it matters:</strong> the party vote is simple, and seats follow each party's support closely, small parties over the threshold included. But voters choose only a party: the party's leaders decide who fills its seats, and a voter who likes two parties has to pick one.</p>
+            <p class="text-sm text-gray-500" data-i18n="cl_p3">In this simulator, each voter votes for the party they would score highest on the RRV ballot (a tie is settled at random). With 0% crossover that is their party list vote, so the result differs from the actual party list seats mainly in using Sainte-Laguë instead of the largest remainder method. The simulator models parties, not individual list candidates, so it shows how many seats each party wins but not which candidates take them. District seats are elected with STAR, as in STAR + RRV.</p>
         </div>
     </dialog>
 
@@ -455,7 +457,7 @@
             th_without: '未參選者',
             th_plurality: '相對多數決當選者',
             th_star_winner: 'STAR 當選者',
-            subtitle: '以 STAR 區域選舉與 RRV 或跨黨圈選（Panachage）政黨名單重跑 {year} 年立法委員選舉，並與實際的相對多數決＋政黨名單結果及聯立制（MMP）比較。',
+            subtitle: '以 STAR 區域選舉與 RRV 或封閉式名單（聖拉格法）政黨名單重跑 {year} 年立法委員選舉，並與實際的相對多數決＋政黨名單結果及聯立制（MMP）比較。',
             link_generic: '通用模擬器',
             link_star: 'STAR 投票如何運作',
             link_rrv: 'RRV 如何運作',
@@ -517,20 +519,20 @@
             rrv_li5: '重複步驟 2–4，直到所有不分區席次分配完畢。',
             rrv_p2: '<strong>為什麼重要：</strong>最支持的政黨已經獲得席次的選民，對下一席的影響力較小；仍未獲得代表的選民影響力較大，因此席次會依支持度按比例分配。',
             rrv_p3: '未達不分區席次門檻（占所有評分的比例）的政黨，不得分配席次。',
-            link_pan: '跨黨圈選如何運作',
-            pan_title: '跨黨圈選 Panachage（不分區政黨名單席次）',
-            pan_p1: '跨黨圈選採用<strong>自由名單</strong>：選民不只選一個政黨，而是圈選所有認可的不分區候選人，可跨越任意多個政黨。不評分也不排序，每個圈選的效力都相同。',
-            pan_li1: '每張選票等於一張政黨票，由其圈選的候選人所屬政黨平分。圈選兩個政黨候選人的選票，給兩黨各半票。',
-            pan_li2: '達到不分區席次門檻的政黨，依得票比例以最大餘數法（黑爾基數）分配席次，與台灣現行的不分區席次分配方式相同。',
-            pan_li3: '在各政黨內，獲得最多圈選的候選人取得該黨的席次。',
-            pan_ex_h: '席次如何分配：範例',
-            pan_ex_p1: '假設不分區應選 10 席，共有 1,020 張選票圈選了 A、B、C 三黨的候選人，三黨都達到門檻。每張選票的一張政黨票，由其圈選的政黨平分：',
-            pan_ex_table: '<thead><tr><th>選票圈選的政黨</th><th>票數</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>只有 A</td><td>450</td><td>450</td><td></td><td></td></tr><tr><td>只有 B</td><td>300</td><td></td><td>300</td><td></td></tr><tr><td>A 和 C</td><td>100</td><td>50</td><td></td><td>50</td></tr><tr><td>B 和 C</td><td>100</td><td></td><td>50</td><td>50</td></tr><tr><td>只有 C</td><td>70</td><td></td><td></td><td>70</td></tr><tr class="total"><td>政黨得票</td><td>1,020</td><td>500</td><td>350</td><td>170</td></tr></tbody>',
-            pan_ex_p2: '<strong>各政黨的席次。</strong>黑爾基數是每一席所需的票數：1,020 ÷ 10 = 102。A 黨 500 ÷ 102 得 4 個完整基數，餘 92 票；B 黨得 3 個，餘 44 票；C 黨得 1 個，餘 68 票。這樣分配了 8 席，剩下 2 席給餘數最大的 A（92）和 C（68）。結果：A 黨 5 席、B 黨 3 席、C 黨 2 席。',
-            pan_ex_p3: '<strong>各候選人的席次。</strong>同一政黨內，候選人依圈選數（圈選他的選票數）排序。一張選票可以圈選同一政黨的多位候選人，每位都得到一個圈選，但該黨仍只得到這張選票分給它的票數。若 C 黨候選人 C1 得 140 個圈選、C2 得 95 個、C3 得 40 個，C 黨的 2 席由 C1 和 C2 取得。圈選數相同時，依政黨名單順序決定。',
-            pan_ex_p4: '政黨獲配的席次多於其候選人數時，多出的席次從缺，與台灣現行不分區名單的規定相同。',
-            pan_p2: '<strong>為什麼重要：</strong>選民可以支持小黨的候選人，又不必放棄較大的政黨；名單順序由選民而非黨中央決定。一張選票圈選的政黨越多，每個政黨分到的票就越少，因此結果仍維持比例代表性。',
-            pan_p3: '在此模擬器中，選民會圈選所有他們在 RRV 選票上會給 3 分以上（滿分 5 分）的政黨的候選人。跨陣營比例為 0% 時，選民只圈選最支持的政黨，因此結果接近實際的政黨票結果。本模擬器以政黨而非個別不分區候選人為單位，因此只顯示各黨獲得的席次，不顯示由哪些候選人當選。區域席次與 STAR + RRV 相同，以 STAR 選出。',
+            link_cl: '封閉式名單如何運作',
+            cl_title: '封閉式名單比例代表制與聖拉格法（不分區政黨名單席次）',
+            cl_p1: '封閉式名單比例代表制就是台灣現行的政黨票：每位選民只投<strong>一個政黨</strong>，各政黨在選前自行排定候選人名單的順序，選民無法更動。',
+            cl_li1: '每張選票是投給一個政黨的一票。',
+            cl_li2: '達到不分區席次門檻的政黨，依得票比例以聖拉格法（Sainte-Laguë）分配席次：將各黨得票數分別除以 1、3、5、7⋯⋯，再依商數由大到小逐席分配。',
+            cl_li3: '各政黨的席次，依該黨排定的順序，由名單上排名最前面的候選人取得。',
+            cl_ex_h: '席次如何分配：範例',
+            cl_ex_p1: '假設不分區應選 10 席，共有 1,020 張選票投給 A（480 票）、B（330 票）、C（140 票）、D（70 票）四黨，四黨都達到門檻。將各黨得票數分別除以 1、3、5、7、9：',
+            cl_ex_table: '<thead><tr><th>除數</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody><tr><td>1</td><td><strong>480 (1)</strong></td><td><strong>330 (2)</strong></td><td><strong>140 (4)</strong></td><td><strong>70 (7)</strong></td></tr><tr><td>3</td><td><strong>160 (3)</strong></td><td><strong>110 (5)</strong></td><td>46.7</td><td>23.3</td></tr><tr><td>5</td><td><strong>96 (6)</strong></td><td><strong>66 (9)</strong></td><td>28</td><td>14</td></tr><tr><td>7</td><td><strong>68.6 (8)</strong></td><td>47.1</td><td>20</td><td>10</td></tr><tr><td>9</td><td><strong>53.3 (10)</strong></td><td>36.7</td><td>15.6</td><td>7.8</td></tr><tr class="total"><td>席次</td><td>5</td><td>3</td><td>1</td><td>1</td></tr></tbody>',
+            cl_ex_p2: '<strong>各政黨的席次。</strong>最大的 10 個商數（粗體，括號內為取得席次的順序）讓 A 黨得 5 席、B 黨 3 席、C 黨 1 席、D 黨 1 席。接下來是 B 黨的 47.1 和 C 黨的 46.7，會分別取得第 11、12 席。政黨已有的席次越多，下一席所需的票數就越多，因此席次與得票相當接近：A 黨得票 47%、席次 50%；D 黨得票 7%、席次 10%。',
+            cl_ex_p3: '<strong>為什麼用奇數除數。</strong>聖拉格法對大黨與小黨一視同仁。頓特法（D\'Hondt）以 1、2、3、4⋯⋯為除數，對大黨較有利：本例中會讓 A 黨得 5 席、B 黨 4 席、C 黨 1 席，D 黨沒有席次。台灣現行的最大餘數法（黑爾基數）在本例中的結果與聖拉格法相同。',
+            cl_ex_p4: '<strong>各候選人的席次。</strong>若 A 黨的名單依序為 A1、A2、A3⋯⋯，其 5 席由 A1 至 A5 取得，與選民對個別候選人的看法無關。',
+            cl_p2: '<strong>為什麼重要：</strong>政黨票簡單明瞭，席次也與各黨的支持度相當接近，達到門檻的小黨同樣如此。但選民只能選擇政黨：由誰出任該黨的席次由黨中央決定，同時支持兩個政黨的選民也只能擇一。',
+            cl_p3: '在此模擬器中，每位選民投給他們在 RRV 選票上給分最高的政黨（同分時隨機選擇）。跨陣營比例為 0% 時，這就是他們實際的政黨票，因此與實際不分區席次的差別，主要在於以聖拉格法取代最大餘數法。本模擬器以政黨而非個別不分區候選人為單位，因此只顯示各黨獲得的席次，不顯示由哪些候選人當選。區域席次與 STAR + RRV 相同，以 STAR 選出。',
         };
         // Presidential races replace some of the static text (English and Chinese)
         const HAS_LIST = D.listParties.length > 0;
@@ -605,8 +607,8 @@
             },
             council: {
                 en: {
-                    h1: 'Taiwan {year} City and County Councils: STAR, RRV and Panachage Simulator',
-                    subtitle: 'Every {year} city and county council district re-run with STAR in one-seat districts and RRV or Panachage in districts with several seats, compared with the actual single non-transferable vote (SNTV) result.',
+                    h1: 'Taiwan {year} City and County Councils: STAR, RRV and Closed-List PR Simulator',
+                    subtitle: 'Every {year} city and county council district re-run with STAR in one-seat districts and RRV or closed-list PR (Sainte-Laguë) in districts with several seats, compared with the actual single non-transferable vote (SNTV) result.',
                     star_label: "Ratio of KMT and DPP Voters Scoring a Coalition Partner's Candidates Higher",
                     voters_label: 'Simulated Voters per District',
                     voters_help: "A sample of each council district's real voters.",
@@ -615,7 +617,7 @@
                     th_listvote: 'Votes',
                     footer: LOCAL_FOOTER.en,
                     star_title: 'STAR voting (one-seat districts)',
-                    star_p3: 'Council districts with one seat use STAR, in both STAR / RRV and STAR / Panachage. Select a district on the map to see its result.',
+                    star_p3: 'Council districts with one seat use STAR, in both STAR / RRV and STAR / Closed-List PR. Select a district on the map to see its result.',
                     rrv_title: 'Reweighted Range Voting (districts with several seats)',
                     rrv_p1: 'Most council districts elect several members. Voters score every candidate from 0 to 5, and RRV fills the seats one at a time, to maximize total voter satisfaction while keeping the result proportional.',
                     rrv_li2: "Each candidate's total is the sum of their scores, multiplied by each ballot's weight.",
@@ -624,20 +626,22 @@
                     rrv_li5: 'Repeat steps 2–4 until all of the district\'s seats are filled.',
                     rrv_p2: '<strong>Why it matters:</strong> under SNTV, each voter picks one candidate, so a party has to guess how many candidates to run and how to split its vote among them. With RRV, voters can score all of a party\'s candidates, and seats still follow each group\'s support.',
                     rrv_p3: 'The actual results are by SNTV: the candidates with the most votes win, with seats reserved for women where the law requires them.',
-                    pan_title: 'Panachage (districts with several seats)',
-                    pan_p1: 'Panachage uses a <strong>free list</strong>: instead of voting for one candidate, voters mark every candidate in their district they approve of, from as many parties as they like. There are no scores or rankings; each mark counts the same.',
-                    pan_li1: 'Each ballot is one party vote, shared equally by the parties whose candidates it marks. A ballot marking candidates of two parties gives each of them half a vote. An independent candidate counts as a party of their own.',
-                    pan_li2: "The parties share the district's seats in proportion to their votes, by the largest remainder method (Hare quota). There is no threshold.",
-                    pan_ex_p1: "Say a district elects 5 councilors, and 1,020 ballots mark candidates of parties A, B and C. Each ballot's one party vote is split equally between the parties it marks:",
-                    pan_ex_p2: '<strong>Seats for each party.</strong> The Hare quota is the number of votes per seat: 1,020 ÷ 5 = 204. A has 500 ÷ 204 = 2 whole quotas with 92 votes left over, B has 1 with 146 left, and C has none, with all 170 left. That fills 3 seats; the last 2 go to the largest remainders, C (170) and B (146). Result: A 2 seats, B 2, C 1.',
-                    pan_ex_p3: "<strong>Seats for each candidate.</strong> Within a party, candidates are ranked by their marks: the number of ballots that marked them. A ballot may mark several candidates of the same party and each of them gets a mark, while the party still gets only that ballot's share of a vote. If C's candidates have C1 140 marks and C2 95, C's seat goes to C1.",
-                    pan_ex_p4: 'A party that wins more seats than it has candidates gets one seat per candidate, and its extra seats go to the parties with the next largest remainders.',
-                    pan_p2: "<strong>Why it matters:</strong> under SNTV, each voter picks one candidate, so a party that runs too many candidates splits its vote and can lose seats, and parties have to tell their voters how to spread their votes. With Panachage, a party's votes are pooled, so its seats follow its support however many candidates it runs, and voters decide which of them win.",
-                    pan_p3: 'In this simulator, voters mark every candidate they would score 3 or more out of 5 on the RRV ballot. A voter who chose one of a party\'s candidates marks all of them, so a party\'s candidates get the same marks and its seats go to those with the most {year} votes. Districts with one seat elect by STAR in both STAR / RRV and STAR / Panachage. Select a district on the map to see each party\'s votes and seats.',
+                    cl_title: 'Closed-List PR with Sainte-Laguë (districts with several seats)',
+                    cl_p1: 'Under closed-list proportional representation (PR), each voter picks <strong>one party</strong> instead of one candidate, and each party ranks its candidates in the district before the election. Voters cannot change that order.',
+                    cl_li1: 'Each ballot is one vote for one party. An independent candidate counts as a party of their own.',
+                    cl_li2: "The parties share the district's seats in proportion to their votes, by the Sainte-Laguë method: each party's votes are divided by 1, 3, 5, 7, … and the seats go one at a time to the largest of these quotients. There is no threshold.",
+                    cl_li3: "Each party's seats go to the candidates at the top of its list.",
+                    cl_ex_p1: "Say a district elects 5 councilors, and 1,020 ballots vote for parties A (500), B (330) and C (190). Divide each party's votes by 1, 3 and 5:",
+                    cl_ex_table: '<thead><tr><th>Divided by</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>1</td><td><strong>500 (1)</strong></td><td><strong>330 (2)</strong></td><td><strong>190 (3)</strong></td></tr><tr><td>3</td><td><strong>166.7 (4)</strong></td><td><strong>110 (5)</strong></td><td>63.3</td></tr><tr><td>5</td><td>100</td><td>66</td><td>38</td></tr><tr class="total"><td>Seats</td><td>2</td><td>2</td><td>1</td></tr></tbody>',
+                    cl_ex_p2: "<strong>Seats for each party.</strong> The 5 largest quotients (in bold, numbered in the order they win) give A 2 seats, B 2 and C 1. A's next quotient, 100, would fill a sixth seat. The largest remainder method (Hare quota) gives the same result here; the D'Hondt method (divisors 1, 2, 3, …) favors large parties and would give A 3 seats, B 1 and C 1.",
+                    cl_ex_p3: "<strong>Seats for each candidate.</strong> If A's list is A1, A2, A3, its 2 seats go to A1 and A2. A party that has won a seat for every candidate it runs drops out, and the remaining seats go to the other parties' next largest quotients.",
+                    cl_ex_p4: '',
+                    cl_p2: "<strong>Why it matters:</strong> under SNTV, a party's votes are split among its candidates, so a party that runs too many candidates or splits its vote unevenly can lose seats. Under closed-list PR, a party's votes are pooled, so its seats follow its support however many candidates it runs. In exchange, voters choose only a party, and the party decides which of its candidates win.",
+                    cl_p3: "In this simulator, each voter votes for the party of the candidate they would score highest on the RRV ballot (a tie between parties is settled at random). Council elections have no party lists, so each party's list is its candidates in order of their {year} votes. Districts with one seat elect by STAR in both STAR / RRV and STAR / Closed-List PR. Select a district on the map to see each party's votes and seats.",
                 },
                 zh: {
-                    h1: '{year} 台灣直轄市及縣市議員選舉：STAR、RRV 與跨黨圈選模擬器',
-                    subtitle: '以 STAR（一席選區）及 RRV 或跨黨圈選（多席選區）重跑 {year} 年每一個直轄市、縣市議員選舉區，並與實際的單記非讓渡投票（SNTV）結果比較。',
+                    h1: '{year} 台灣直轄市及縣市議員選舉：STAR、RRV 與封閉式名單模擬器',
+                    subtitle: '以 STAR（一席選區）及 RRV 或封閉式名單比例代表制（聖拉格法，多席選區）重跑 {year} 年每一個直轄市、縣市議員選舉區，並與實際的單記非讓渡投票（SNTV）結果比較。',
                     star_label: '國民黨與民進黨選民給同陣營其他政黨候選人較高分的比例',
                     voters_label: '每選區模擬選民數',
                     voters_help: '從每個議員選舉區的真實選民中抽樣。',
@@ -646,7 +650,7 @@
                     th_listvote: '得票率',
                     footer: LOCAL_FOOTER.zh,
                     star_title: 'STAR 投票（一席選區）',
-                    star_p3: '應選一席的議員選舉區，STAR / RRV 與 STAR / 跨黨圈選都使用 STAR。點選地圖上的選區即可查看結果。',
+                    star_p3: '應選一席的議員選舉區，STAR / RRV 與 STAR / 封閉式名單都使用 STAR。點選地圖上的選區即可查看結果。',
                     rrv_title: '重新加權評分投票 RRV（多席選區）',
                     rrv_p1: '大多數議員選舉區應選多席。選民為每位候選人評 0 到 5 分，RRV 一次分配一席，在維持比例代表性的同時，讓選民整體的滿意度最大化。',
                     rrv_li2: '每位候選人的總分，是各選票給他的分數乘以該選票權重後的總和。',
@@ -655,16 +659,18 @@
                     rrv_li5: '重複步驟 2–4，直到該選區的席次分配完畢。',
                     rrv_p2: '<strong>為什麼重要：</strong>在 SNTV 下，每位選民只能投一位候選人，政黨必須猜測該提名幾人、如何配票。使用 RRV，選民可以為同黨所有候選人評分，席次仍依各群體的支持度分配。',
                     rrv_p3: '實際結果採 SNTV：得票最多的候選人當選，並依法保障婦女席次。',
-                    pan_title: '跨黨圈選 Panachage（多席選區）',
-                    pan_p1: '跨黨圈選採用<strong>自由名單</strong>：選民不只投一位候選人，而是圈選選區內所有認可的候選人，可跨越任意多個政黨。不評分也不排序，每個圈選的效力都相同。',
-                    pan_li1: '每張選票等於一張政黨票，由其圈選的候選人所屬政黨平分。圈選兩個政黨候選人的選票，給兩黨各半票。無黨籍候選人自成一個政黨計算。',
-                    pan_li2: '各政黨依得票比例，以最大餘數法（黑爾基數）分配該選區的席次，不設門檻。',
-                    pan_ex_p1: '假設某選區應選 5 名議員，共有 1,020 張選票圈選了 A、B、C 三黨的候選人。每張選票的一張政黨票，由其圈選的政黨平分：',
-                    pan_ex_p2: '<strong>各政黨的席次。</strong>黑爾基數是每一席所需的票數：1,020 ÷ 5 = 204。A 黨 500 ÷ 204 得 2 個完整基數，餘 92 票；B 黨得 1 個，餘 146 票；C 黨沒有完整基數，170 票全為餘數。這樣分配了 3 席，剩下 2 席給餘數最大的 C（170）和 B（146）。結果：A 黨 2 席、B 黨 2 席、C 黨 1 席。',
-                    pan_ex_p3: '<strong>各候選人的席次。</strong>同一政黨內，候選人依圈選數（圈選他的選票數）排序。一張選票可以圈選同一政黨的多位候選人，每位都得到一個圈選，但該黨仍只得到這張選票分給它的票數。若 C 黨候選人 C1 得 140 個圈選、C2 得 95 個，C 黨的 1 席由 C1 取得。',
-                    pan_ex_p4: '政黨獲配的席次多於其候選人數時，每位候選人各得一席，多出的席次依序分給餘數次大的政黨。',
-                    pan_p2: '<strong>為什麼重要：</strong>在 SNTV 下，每位選民只能投一位候選人，政黨提名過多會分散選票而失去席次，還得要求支持者配票。使用跨黨圈選，同一政黨的選票合併計算，無論提名幾人，席次都依支持度分配，並由選民決定哪些候選人當選。',
-                    pan_p3: '在此模擬器中，選民會圈選所有他們在 RRV 選票上會給 3 分以上（滿分 5 分）的候選人。選民若投給某黨的一位候選人，會圈選該黨所有候選人，因此同黨候選人的圈選數相同，該黨的席次由 {year} 年得票最多者取得。應選一席的選區，STAR / RRV 與 STAR / 跨黨圈選都以 STAR 選出。點選地圖上的選區，可查看各黨的得票與席次。',
+                    cl_title: '封閉式名單比例代表制與聖拉格法（多席選區）',
+                    cl_p1: '在封閉式名單比例代表制下，選民投給<strong>一個政黨</strong>而非一位候選人，各政黨在選前自行排定其在該選區候選人的名單順序，選民無法更動。',
+                    cl_li1: '每張選票是投給一個政黨的一票。無黨籍候選人自成一個政黨計算。',
+                    cl_li2: '各政黨依得票比例，以聖拉格法（Sainte-Laguë）分配該選區的席次：將各黨得票數分別除以 1、3、5、7⋯⋯，再依商數由大到小逐席分配。不設門檻。',
+                    cl_li3: '各政黨的席次，由其名單上排名最前面的候選人取得。',
+                    cl_ex_p1: '假設某選區應選 5 名議員，共有 1,020 張選票投給 A（500 票）、B（330 票）、C（190 票）三黨。將各黨得票數分別除以 1、3、5：',
+                    cl_ex_table: '<thead><tr><th>除數</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>1</td><td><strong>500 (1)</strong></td><td><strong>330 (2)</strong></td><td><strong>190 (3)</strong></td></tr><tr><td>3</td><td><strong>166.7 (4)</strong></td><td><strong>110 (5)</strong></td><td>63.3</td></tr><tr><td>5</td><td>100</td><td>66</td><td>38</td></tr><tr class="total"><td>席次</td><td>2</td><td>2</td><td>1</td></tr></tbody>',
+                    cl_ex_p2: '<strong>各政黨的席次。</strong>最大的 5 個商數（粗體，括號內為取得席次的順序）讓 A 黨得 2 席、B 黨 2 席、C 黨 1 席。A 黨的下一個商數 100 會取得第 6 席。最大餘數法（黑爾基數）在本例中的結果相同；頓特法（以 1、2、3⋯⋯為除數）對大黨較有利，會讓 A 黨得 3 席、B 黨 1 席、C 黨 1 席。',
+                    cl_ex_p3: '<strong>各候選人的席次。</strong>若 A 黨的名單依序為 A1、A2、A3，其 2 席由 A1 和 A2 取得。政黨的每位候選人都已當選時即不再參與分配，剩下的席次依序分給其他政黨的次大商數。',
+                    cl_ex_p4: '',
+                    cl_p2: '<strong>為什麼重要：</strong>在 SNTV 下，政黨的選票分散在其候選人之間，提名過多或配票不均都可能失去席次。使用封閉式名單，同一政黨的選票合併計算，無論提名幾人，席次都依支持度分配。代價是選民只能選擇政黨，由政黨決定哪些候選人當選。',
+                    cl_p3: '在此模擬器中，每位選民投給他們在 RRV 選票上給分最高的候選人所屬的政黨（不同政黨同分時隨機選擇）。議員選舉沒有政黨名單，因此各黨的名單以其候選人 {year} 年的得票多寡排序。應選一席的選區，STAR / RRV 與 STAR / 封閉式名單都以 STAR 選出。點選地圖上的選區，可查看各黨的得票與席次。',
                 },
             },
         };
@@ -683,7 +689,7 @@
         const TEXT = {
             en: {
                 pageTitle: PRES ? `Taiwan ${YEAR} Presidential STAR Simulator` : MAYOR ? `Taiwan ${YEAR} Mayors: STAR Simulator`
-                    : COUNCIL ? `Taiwan ${YEAR} Councils: STAR, RRV and Panachage Simulator` : `Taiwan ${YEAR} STAR + RRV Simulator`,
+                    : COUNCIL ? `Taiwan ${YEAR} Councils: STAR, RRV and Closed-List PR Simulator` : `Taiwan ${YEAR} STAR + RRV Simulator`,
                 typeMayor: 'Mayors', typeCouncil: 'Councils',
                 mapArea: 'Map area', mapAllTaiwan: 'All of Taiwan',
                 mapTitleMayor: 'Map', mapIntroMayor: n => `Each of the ${n} races colored by its result; areas without a race in ${YEAR} are gray. Hover for a summary; select a race to see its STAR scoring round and runoff, or pick a city or county from the menu to see its townships.`,
@@ -700,27 +706,28 @@
                 mapIntroCountyCouncil: name => `The council districts of ${name}. Select a district to see its result.`,
                 mapAriaCouncil: 'Map of Taiwan council districts',
                 councilDistrict: 'District',
-                modeStarCouncil: 'STAR / RRV', modePanCouncil: 'STAR / Panachage', modeActualCouncil: `${YEAR} (SNTV)`,
-                modeChangedCouncil: 'Changed: RRV', modeChangedPanCouncil: 'Changed: Panachage',
+                modeStarCouncil: 'STAR / RRV', modeClCouncil: 'STAR / Closed-List PR', modeActualCouncil: `${YEAR} (SNTV)`,
+                modeChangedCouncil: 'Changed: RRV', modeChangedClCouncil: 'Changed: Closed-List PR',
                 legendChangedSeats: n => `Some winners differ (${n})`, legendSameSeats: n => `Same winners (${n})`,
-                sysStarRrv: 'STAR / RRV', sysStarPan: 'STAR / Panachage', sysSntv: 'SNTV (actual)',
+                sysStarRrv: 'STAR / RRV', sysStarCl: 'STAR / Closed-List PR', sysSntv: 'SNTV (actual)',
                 partDistrictLocal: 'Seats', partMayors: 'Races won',
-                councilChanged: (c, p, t) => `Of ${t} seats, STAR / RRV changes ${c} and STAR / Panachage changes ${p}.`,
+                councilChanged: (c, l, t) => `Of ${t} seats, STAR / RRV changes ${c} and STAR / Closed-List PR changes ${l}.`,
                 seatsLabel: n => `${n} seat${n === 1 ? '' : 's'}`,
                 indigenousKind: { plains: 'Plains Indigenous', mountain: 'Mountain Indigenous', indigenous: 'Indigenous' },
                 thCandidate: 'Candidate', thVotes: `${YEAR} votes`, thAvgScore: 'Avg score',
-                electedActual: 'SNTV', electedSim: 'RRV', electedPan: 'Pan.',
-                councilMethodStar: 'One seat: elected by STAR in both STAR / RRV and STAR / Panachage.',
+                electedActual: 'SNTV', electedSim: 'RRV', electedCl: 'List',
+                councilMethodStar: 'One seat: elected by STAR in both STAR / RRV and STAR / Closed-List PR.',
                 councilMethodRrv: n => `${n} seats: elected by RRV, one seat per round.`,
-                councilTableNote: `✓: elected. (n): the RRV round that filled the seat. Pan.: Panachage. Sorted by average score.`,
+                councilTableNote: `✓: elected. (n): the RRV round that filled the seat. List: closed-list PR. Sorted by average score.`,
                 councilSame: 'STAR / RRV elects the same candidates as SNTV.',
                 councilDiff: (inn, out) => `STAR / RRV elects ${inn.join(', ')} instead of ${out.join(', ')}.`,
-                councilSamePan: 'STAR / Panachage elects the same candidates as SNTV.',
-                councilDiffPan: (inn, out) => `STAR / Panachage elects ${inn.join(', ')} instead of ${out.join(', ')}.`,
-                panTitle: 'Panachage',
-                panIntro: n => `The ${n} seats are shared among the parties by their party votes (largest remainder), then go to each party's most-marked candidates. Marks: the share of ballots marking the candidate.`,
-                thParty: 'Party', thPartyVote: 'Party vote', thPanSeats: 'Seats', thPanElected: 'Elected (marks)',
-                tipSeats: (sim, act) => `STAR / RRV: ${sim}`, tipPanSeats: s => `STAR / Panachage: ${s}`, tipActualSeats: a => `${YEAR} (SNTV): ${a}`,
+                councilSameCl: 'STAR / Closed-List PR elects the same candidates as SNTV.',
+                councilDiffCl: (inn, out) => `STAR / Closed-List PR elects ${inn.join(', ')} instead of ${out.join(', ')}.`,
+                thParty: 'Party', thPartyVote: 'Party vote', thSeats: 'Seats',
+                clTitle: 'Closed-List PR',
+                clIntro: n => `The ${n} seats are shared among the parties by their party votes (Sainte-Laguë), then go down each party's list. Each list is in order of the candidates' ${YEAR} votes.`,
+                thClList: 'List (elected in bold)',
+                tipSeats: (sim, act) => `STAR / RRV: ${sim}`, tipClSeats: s => `STAR / Closed-List PR: ${s}`, tipActualSeats: a => `${YEAR} (SNTV): ${a}`,
                 chartTitleLocal: name => name,
                 langButton: '中文',
                 typeLegislative: 'Legislative Yuan', typePresidential: 'President',
@@ -785,8 +792,8 @@
                 resetDone: 'Reset to defaults. Run the simulation to see it.',
                 hypothetical: p => `${p} candidate`,
                 lowland: 'Lowland Indigenous', highland: 'Highland Indigenous',
-                sysStar: 'STAR + RRV', sysPan: 'STAR + Panachage', sysFptp: 'FPTP + Party List (actual)', sysMmp: 'MMP',
-                partDistrictStar: 'District (STAR)', partNationalRrv: 'National (RRV)', partNationalPan: 'National (Panachage)',
+                sysStar: 'STAR + RRV', sysCl: 'STAR + Closed-List PR', sysFptp: 'FPTP + Party List (actual)', sysMmp: 'MMP',
+                partDistrictStar: 'District (STAR)', partNationalRrv: 'National (RRV)', partNationalCl: 'National (Sainte-Laguë)',
                 partDistrictFptp: 'District (FPTP)', partHare: 'National (Hare quota)', partTopup: 'Top-up',
                 partIndigenous: 'Indigenous (actual)',
                 majorityNote: (m, t) => `A majority is ${m} of ${t} seats. Independents count toward the coalition set for them.`,
@@ -828,7 +835,7 @@
             },
             zh: {
                 pageTitle: PRES ? `${YEAR} 台灣總統選舉 STAR 模擬器` : MAYOR ? `${YEAR} 台灣直轄市長與縣市長選舉 STAR 模擬器`
-                    : COUNCIL ? `${YEAR} 台灣議員選舉 STAR、RRV 與跨黨圈選模擬器` : `${YEAR} 台灣立委選舉 STAR + RRV 模擬器`,
+                    : COUNCIL ? `${YEAR} 台灣議員選舉 STAR、RRV 與封閉式名單模擬器` : `${YEAR} 台灣立委選舉 STAR + RRV 模擬器`,
                 typeMayor: '縣市長', typeCouncil: '議員',
                 mapArea: '地圖範圍', mapAllTaiwan: '全台灣',
                 mapTitleMayor: '地圖', mapIntroMayor: n => `${n} 場選舉依結果上色；${YEAR} 年沒有選舉的地區為灰色。滑鼠移到縣市上可查看摘要；點選可查看 STAR 評分回合與決選，或從選單選擇縣市以查看其各鄉鎮市區。`,
@@ -845,27 +852,28 @@
                 mapIntroCountyCouncil: name => `${name}的議員選舉區。點選選區可查看結果。`,
                 mapAriaCouncil: '台灣議員選舉區地圖',
                 councilDistrict: '選區',
-                modeStarCouncil: 'STAR / RRV', modePanCouncil: 'STAR / 跨黨圈選', modeActualCouncil: `${YEAR}（SNTV）`,
-                modeChangedCouncil: '改變的席次：RRV', modeChangedPanCouncil: '改變的席次：跨黨圈選',
+                modeStarCouncil: 'STAR / RRV', modeClCouncil: 'STAR / 封閉式名單', modeActualCouncil: `${YEAR}（SNTV）`,
+                modeChangedCouncil: '改變的席次：RRV', modeChangedClCouncil: '改變的席次：封閉式名單',
                 legendChangedSeats: n => `當選者不同（${n}）`, legendSameSeats: n => `當選者相同（${n}）`,
-                sysStarRrv: 'STAR / RRV', sysStarPan: 'STAR / 跨黨圈選', sysSntv: 'SNTV（實際）',
+                sysStarRrv: 'STAR / RRV', sysStarCl: 'STAR / 封閉式名單', sysSntv: 'SNTV（實際）',
                 partDistrictLocal: '席次', partMayors: '當選',
-                councilChanged: (c, p, t) => `${t} 席中，STAR / RRV 改變了 ${c} 席，STAR / 跨黨圈選改變了 ${p} 席。`,
+                councilChanged: (c, l, t) => `${t} 席中，STAR / RRV 改變了 ${c} 席，STAR / 封閉式名單改變了 ${l} 席。`,
                 seatsLabel: n => `應選 ${n} 席`,
                 indigenousKind: { plains: '平地原住民', mountain: '山地原住民', indigenous: '原住民' },
                 thCandidate: '候選人', thVotes: `${YEAR} 得票`, thAvgScore: '平均分數',
-                electedActual: 'SNTV', electedSim: 'RRV', electedPan: '圈選',
-                councilMethodStar: '應選一席：STAR / RRV 與 STAR / 跨黨圈選都以 STAR 選出。',
+                electedActual: 'SNTV', electedSim: 'RRV', electedCl: '名單',
+                councilMethodStar: '應選一席：STAR / RRV 與 STAR / 封閉式名單都以 STAR 選出。',
                 councilMethodRrv: n => `應選 ${n} 席：以 RRV 每輪選出一席。`,
-                councilTableNote: '✓：當選。（n）：RRV 選出該席的輪次。圈選：跨黨圈選。依平均分數排序。',
+                councilTableNote: '✓：當選。（n）：RRV 選出該席的輪次。名單：封閉式名單。依平均分數排序。',
                 councilSame: 'STAR / RRV 選出與 SNTV 相同的候選人。',
                 councilDiff: (inn, out) => `STAR / RRV 選出 ${inn.join('、')}，而非 ${out.join('、')}。`,
-                councilSamePan: 'STAR / 跨黨圈選選出與 SNTV 相同的候選人。',
-                councilDiffPan: (inn, out) => `STAR / 跨黨圈選選出 ${inn.join('、')}，而非 ${out.join('、')}。`,
-                panTitle: '跨黨圈選',
-                panIntro: n => `${n} 席先依各黨的政黨得票以最大餘數法分配，再由各黨圈選數最多的候選人取得。圈選率：圈選該候選人的選票比例。`,
-                thParty: '政黨', thPartyVote: '政黨得票', thPanSeats: '席次', thPanElected: '當選者（圈選率）',
-                tipSeats: (sim, act) => `STAR / RRV：${sim}`, tipPanSeats: s => `STAR / 跨黨圈選：${s}`, tipActualSeats: a => `${YEAR}（SNTV）：${a}`,
+                councilSameCl: 'STAR / 封閉式名單選出與 SNTV 相同的候選人。',
+                councilDiffCl: (inn, out) => `STAR / 封閉式名單選出 ${inn.join('、')}，而非 ${out.join('、')}。`,
+                thParty: '政黨', thPartyVote: '政黨得票', thSeats: '席次',
+                clTitle: '封閉式名單',
+                clIntro: n => `${n} 席先依各黨的政黨得票以聖拉格法分配，再依各黨名單順序由排名在前者取得。各黨名單依候選人 ${YEAR} 年的得票排序。`,
+                thClList: '名單（粗體為當選）',
+                tipSeats: (sim, act) => `STAR / RRV：${sim}`, tipClSeats: s => `STAR / 封閉式名單：${s}`, tipActualSeats: a => `${YEAR}（SNTV）：${a}`,
                 chartTitleLocal: name => name,
                 langButton: 'English',
                 typeLegislative: '立法委員', typePresidential: '總統',
@@ -930,8 +938,8 @@
                 resetDone: '已恢復預設值。執行模擬即可查看結果。',
                 hypothetical: p => `${p}候選人`,
                 lowland: '平地原住民', highland: '山地原住民',
-                sysStar: 'STAR + RRV', sysPan: 'STAR＋跨黨圈選（Panachage）', sysFptp: '相對多數決＋政黨名單（實際）', sysMmp: '聯立制（MMP）',
-                partDistrictStar: '區域（STAR）', partNationalRrv: '不分區（RRV）', partNationalPan: '不分區（跨黨圈選）',
+                sysStar: 'STAR + RRV', sysCl: 'STAR＋封閉式名單（聖拉格法）', sysFptp: '相對多數決＋政黨名單（實際）', sysMmp: '聯立制（MMP）',
+                partDistrictStar: '區域（STAR）', partNationalRrv: '不分區（RRV）', partNationalCl: '不分區（聖拉格法）',
                 partDistrictFptp: '區域（FPTP）', partHare: '不分區（最大餘數法）', partTopup: '補償席次',
                 partIndigenous: '原住民（實際）',
                 majorityNote: (m, t) => `過半數為 ${t} 席中的 ${m} 席。無黨籍立委依其設定的陣營計算。`,
@@ -1761,6 +1769,26 @@
             return result;
         }
 
+        // Sainte-Laguë: seats go one at a time to the largest quotient votes / (2 × seats won + 1).
+        // `votes` is an array; a list with `sizes[i]` candidates stops at that many seats.
+        // Equal quotients go to the list with more votes.
+        function sainteLague(votes, seats, sizes = null) {
+            const won = votes.map(() => 0);
+            for (let s = 0; s < seats; s++) {
+                let best = -1, bestQ = 0;
+                votes.forEach((v, i) => {
+                    if (v <= 0 || (sizes && won[i] >= sizes[i])) return;
+                    const q = v / (2 * won[i] + 1);
+                    if (best < 0 || q > bestQ || (q === bestQ && v > votes[best])) { best = i; bestQ = q; }
+                });
+                // Capped lists only: once every list with votes is full, lists without votes fill the rest
+                if (best < 0 && sizes) best = votes.findIndex((v, i) => won[i] < sizes[i]);
+                if (best < 0) break;
+                won[best]++;
+            }
+            return won;
+        }
+
         // --- Ballots from the actual results ---
         // Each voter cast a district vote and a party list vote. Only the totals of each are
         // published, so voters are paired up: first same party, then same coalition, then the rest
@@ -1885,7 +1913,6 @@
         }
 
         // --- Simulation ---
-        const APPROVAL_MIN = 3;  // lowest party score that a Panachage ballot marks
         function simulate(params) {
             const rng = mulberry32(42);
             const K = LIST_PARTIES.length;
@@ -1943,18 +1970,28 @@
             const eligible = LIST_PARTIES.map((p, k) => k).filter(k => scoreTotals[k] / scoreSum >= params.threshold);
             const rrvWon = reweightedRangeVoting(partyScores, sampleWeights, numBallots, K, eligible, params.listSeats);
 
-            // Panachage (free list): a ballot marks the candidates of every party it scores
-            // APPROVAL_MIN or more, and its one party vote is shared equally by those parties
-            const panachageVotes = new Float64Array(K);
-            for (let b = 0; b < numBallots; b++) {
-                let marked = 0;
-                for (let k = 0; k < K; k++) if (partyScores[b * K + k] >= APPROVAL_MIN) marked++;
-                if (!marked) continue;
-                const share = sampleWeights[b] / marked;
-                for (let k = 0; k < K; k++) if (partyScores[b * K + k] >= APPROVAL_MIN) panachageVotes[k] += share;
-            }
+            // Closed-list PR: a ballot is one vote for the party it scores highest. Ties are settled
+            // at random, with their own seed so the other systems' results do not change.
+            const closedListVotes = closedListPartyVotes(partyScores, sampleWeights, numBallots, K);
 
-            return { districts, rrvWon, panachageVotes, scoreShares: Array.from(scoreTotals, t => t / scoreSum) };
+            return { districts, rrvWon, closedListVotes, scoreShares: Array.from(scoreTotals, t => t / scoreSum) };
+        }
+
+        function closedListPartyVotes(partyScores, sampleWeights, numBallots, K) {
+            const rng = mulberry32(43);
+            const votes = new Float64Array(K), top = [];
+            for (let b = 0; b < numBallots; b++) {
+                let best = 0;
+                top.length = 0;
+                for (let k = 0; k < K; k++) {
+                    const s = partyScores[b * K + k];
+                    if (s > best) { best = s; top.length = 0; }
+                    if (s === best && s > 0) top.push(k);
+                }
+                if (!top.length) continue;
+                votes[top.length === 1 ? top[0] : top[Math.floor(rng() * top.length)]] += sampleWeights[b];
+            }
+            return votes;
         }
 
         // Seats for each system: { district, national, indigenous } by party, plus coalition totals
@@ -1965,22 +2002,21 @@
                 system[part][party] = (system[part][party] || 0) + n;
                 system.coalition[coalition] += n;
             };
-            const star = emptySeats(), pan = emptySeats(), fptp = emptySeats(), mmp = emptySeats();
+            const star = emptySeats(), cl = emptySeats(), fptp = emptySeats(), mmp = emptySeats();
 
             sim.districts.forEach(x => {
                 add(star, 'district', x.winner.party, x.winner.coalition);
-                add(pan, 'district', x.winner.party, x.winner.coalition);
+                add(cl, 'district', x.winner.party, x.winner.coalition);
                 const actualCoalition = candidateCoalition(x.d.name, x.actualWinner);
                 add(fptp, 'district', x.actualWinner.party, actualCoalition);
                 add(mmp, 'district', x.actualWinner.party, actualCoalition);
             });
             sim.rrvWon.forEach((won, k) => add(star, 'national', LIST_PARTIES[k], partyCoalition(LIST_PARTIES[k]), won));
 
-            // Panachage: Hare quota on the simulated free list votes, parties at or over the threshold
-            const panTotal = sim.panachageVotes.reduce((a, b) => a + b, 0);
-            const panEligible = Object.fromEntries(LIST_PARTIES.map((p, k) =>
-                [p, panTotal > 0 && sim.panachageVotes[k] / panTotal >= params.threshold ? sim.panachageVotes[k] : 0]));
-            Object.entries(largestRemainder(panEligible, params.listSeats)).forEach(([p, n]) => add(pan, 'national', p, partyCoalition(p), n));
+            // Closed-list PR: Sainte-Laguë on the simulated one-party votes, parties at or over the threshold
+            const clTotal = sim.closedListVotes.reduce((a, b) => a + b, 0);
+            const clEligible = Array.from(sim.closedListVotes, v => clTotal > 0 && v / clTotal >= params.threshold ? v : 0);
+            sainteLague(clEligible, params.listSeats).forEach((n, k) => add(cl, 'national', LIST_PARTIES[k], partyCoalition(LIST_PARTIES[k]), n));
 
             // Actual system: Hare quota on the real party list vote, parties at or over the threshold
             const listTotal = D.national.valid;
@@ -1996,13 +2032,13 @@
             if (params.indigenous) {
                 INDIGENOUS.forEach(x => x.candidates.filter(c => c.elected).forEach(c => {
                     const coalition = candidateCoalition(x.name, c);
-                    [star, pan, fptp, mmp].forEach(s => add(s, 'indigenous', c.party, coalition));
+                    [star, cl, fptp, mmp].forEach(s => add(s, 'indigenous', c.party, coalition));
                 }));
             }
             const total = s => ['district', 'national', 'indigenous'].reduce((t, part) => t + Object.values(s[part]).reduce((a, b) => a + b, 0), 0);
             return [
                 { key: 'star', name: t('sysStar'), seats: star, total: total(star), parts: [t('partDistrictStar'), t('partNationalRrv')] },
-                { key: 'pan', name: t('sysPan'), seats: pan, total: total(pan), parts: [t('partDistrictStar'), t('partNationalPan')] },
+                { key: 'cl', name: t('sysCl'), seats: cl, total: total(cl), parts: [t('partDistrictStar'), t('partNationalCl')] },
                 { key: 'fptp', name: t('sysFptp'), seats: fptp, total: total(fptp), parts: [t('partDistrictFptp'), t('partHare')] },
                 { key: 'mmp', name: t('sysMmp'), seats: mmp, total: total(mmp), parts: [t('partDistrictFptp'), t('partTopup')] },
             ];
@@ -2065,7 +2101,7 @@
             const hasSeats = p => systems.some(s => ['district', 'national', 'indigenous'].some(part => s.seats[part][p]));
             const parties = [...order, ...DISTRICT_ONLY_PARTIES, IND].filter(p => [KMT, DPP, TPP].includes(p) || hasSeats(p));
             const labels = parties.map(partyName);
-            const colors = { star: ['#fde047', '#7dd3fc'], pan: ['#fde047', '#c4b5fd'], fptp: ['#fca5a5', '#fdba74'], mmp: ['#bbf7d0', '#86efac'] };
+            const colors = { star: ['#fde047', '#7dd3fc'], cl: ['#fde047', '#f9a8d4'], fptp: ['#fca5a5', '#fdba74'], mmp: ['#bbf7d0', '#86efac'] };
             systems.forEach(s => {
                 const datasets = [
                     { label: s.parts[0], data: parties.map(p => s.seats.district[p] || 0), backgroundColor: colors[s.key][0] },
@@ -2808,7 +2844,7 @@
             const shares = Object.fromEntries(partyTableRows());
             const parties = [...new Set(systems.flatMap(s => Object.keys(s.seats.district)))]
                 .sort((a, b) => (a === IND) - (b === IND) || (shares[b] || 0) - (shares[a] || 0));
-            const colors = { star: '#fde047', pan: '#c4b5fd', fptp: '#fca5a5' };
+            const colors = { star: '#fde047', cl: '#f9a8d4', fptp: '#fca5a5' };
             systems.forEach(s => charts.push(createChart(container, s.name, parties.map(partyName),
                 [{ label: partLabel, data: parties.map(p => s.seats.district[p] || 0), backgroundColor: colors[s.key] }])));
         }
@@ -2907,58 +2943,48 @@
             return winners;
         }
 
-        // Largest remainder with no party given more seats than it has candidates: a party
-        // over its size keeps one seat per candidate and the rest are shared again
-        function cappedLargestRemainder(votes, sizes, seats) {
-            const result = votes.map(() => 0);
-            let open = votes.map((v, i) => i), left = seats;
-            while (left > 0 && open.length) {
-                const alloc = largestRemainder(Object.fromEntries(open.map(i => [i, votes[i]])), left);
-                const over = open.filter(i => alloc[i] > sizes[i]);
-                if (!over.length) { open.forEach(i => { result[i] = alloc[i]; }); break; }
-                over.forEach(i => { result[i] = sizes[i]; left -= sizes[i]; });
-                open = open.filter(i => !over.includes(i));
-            }
-            return result;
+        // A district's party lists: each candidate's list, and the number of candidates on each
+        function districtLists(candidates) {
+            const keys = candidates.map((c, i) => c.party === IND ? `${IND}#${i}` : c.party);
+            const listKeys = [...new Set(keys)];
+            const listOf = keys.map(k => listKeys.indexOf(k));
+            const sizes = new Array(listKeys.length).fill(0);
+            listOf.forEach(l => sizes[l]++);
+            return { L: listKeys.length, listOf, sizes };
         }
 
-        // Panachage in one district: each ballot marks the candidates it scores APPROVAL_MIN or
-        // more; its one party vote is shared equally by the parties of those candidates (an
-        // independent is a party of their own). Seats by capped largest remainder, then to each
-        // party's most-marked candidates (ties: actual votes).
-        function panachageDistrict(candidates, scores, n, seats) {
+        // Closed-list PR in one district: each ballot is one vote for the list of the candidate it
+        // scores highest (a tie between lists is settled with `rng`). Seats by Sainte-Laguë, no
+        // threshold, a list never getting more seats than it has candidates. Councils have no
+        // real lists, so each party's list is its candidates in order of their actual votes.
+        function closedListDistrict(candidates, scores, n, seats, rng) {
             const J = candidates.length;
-            const listKeys = [...new Set(candidates.map((c, i) => c.party === IND ? `${IND}#${i}` : c.party))];
-            const listOf = candidates.map((c, i) => listKeys.indexOf(c.party === IND ? `${IND}#${i}` : c.party));
-            const L = listKeys.length;
-            const marks = new Array(J).fill(0), listVotes = new Array(L).fill(0), sizes = new Array(L).fill(0);
-            listOf.forEach(l => sizes[l]++);
-            const hit = new Uint8Array(L);
+            const { L, listOf, sizes } = districtLists(candidates);
+            const listVotes = new Array(L).fill(0), top = [];
             for (let v = 0; v < n; v++) {
-                hit.fill(0);
-                let marked = 0;
+                let best = 0;
+                top.length = 0;
                 for (let i = 0; i < J; i++) {
-                    if (scores[v * J + i] < APPROVAL_MIN) continue;
-                    marks[i]++;
-                    if (!hit[listOf[i]]) { hit[listOf[i]] = 1; marked++; }
+                    const s = scores[v * J + i];
+                    if (s > best) { best = s; top.length = 0; }
+                    if (s === best && s > 0 && !top.includes(listOf[i])) top.push(listOf[i]);
                 }
-                for (let l = 0; l < L; l++) if (hit[l]) listVotes[l] += 1 / marked;
+                if (top.length) listVotes[top.length === 1 ? top[0] : top[Math.floor(rng() * top.length)]]++;
             }
-            const listSeats = cappedLargestRemainder(listVotes, sizes, seats);
-            const winners = [];
-            listSeats.forEach((k, l) => {
-                candidates.map((c, i) => i).filter(i => listOf[i] === l)
-                    .sort((a, b) => marks[b] - marks[a] || candidates[b].votes - candidates[a].votes)
-                    .slice(0, k).forEach(i => winners.push(i));
+            const listSeats = sainteLague(listVotes, seats, sizes);
+            const lists = listSeats.map((k, l) => {
+                const members = candidates.map((c, i) => i).filter(i => listOf[i] === l)
+                    .sort((a, b) => candidates[b].votes - candidates[a].votes);
+                return { party: candidates[members[0]].party, votes: listVotes[l], seats: k, members, elected: members.slice(0, k) };
             });
-            winners.sort((a, b) => marks[b] - marks[a]);
-            const lists = listKeys.map((key, l) => ({ party: candidates[listOf.indexOf(l)].party, votes: listVotes[l], seats: listSeats[l],
-                members: candidates.map((c, i) => i).filter(i => listOf[i] === l), elected: winners.filter(i => listOf[i] === l) }));
-            return { winners, marks, lists };
+            const winners = lists.flatMap(l => l.elected).sort((a, b) => candidates[b].votes - candidates[a].votes);
+            return { winners, lists };
         }
 
         function simulateCouncil(params) {
             const rng = mulberry32(42);
+            // Closed-list ties use their own seed, so the other systems' results do not change
+            const clRng = mulberry32(43);
             const n = params.voters;
             const partyRow = new Uint8Array(LIST_PARTIES.length);
             return DISTRICTS.map((d, index) => {
@@ -2979,20 +3005,20 @@
                     for (let i = 0; i < J; i++) totals[i] += row[i];
                 });
                 const seats = Math.min(d.seats, J);
-                let star = null, winners, pan = null, panWinners;
+                let star = null, winners, cl = null, clWinners;
                 if (seats === 1 && J > 1) {
                     star = starResult(totals, scores, J, n);
-                    winners = panWinners = [star.winner];
+                    winners = clWinners = [star.winner];
                 } else {
                     winners = rrvCandidates(scores, n, J, seats);
-                    pan = panachageDistrict(candidates, scores, n, seats);
-                    panWinners = pan.winners;
+                    cl = closedListDistrict(candidates, scores, n, seats, clRng);
+                    clWinners = cl.winners;
                 }
                 const actualWinners = candidates.map((c, i) => i).filter(i => candidates[i].elected)
                     .sort((a, b) => candidates[b].votes - candidates[a].votes);
-                const x = { index, d, candidates, voters: n, totals, star, winners, pan, panWinners, actualWinners };
+                const x = { index, d, candidates, voters: n, totals, star, winners, cl, clWinners, actualWinners };
                 x.changedSeats = winners.filter(i => !actualWinners.includes(i)).length;
-                x.panChangedSeats = panWinners.filter(i => !actualWinners.includes(i)).length;
+                x.clChangedSeats = clWinners.filter(i => !actualWinners.includes(i)).length;
                 if (star) Object.assign(x, { winner: candidates[star.winner], actualWinner: candidates[actualWinners[0]] });
                 return x;
             });
@@ -3021,7 +3047,7 @@
             const table = el('table', 'w-full text-sm');
             const head = el('tr', 'text-gray-500 border-b text-left');
             [[t('thCandidate'), ''], [t('thVotes'), 'text-right'], [t('thAvgScore'), 'text-right'],
-             [t('electedActual'), 'text-center'], [t('electedSim'), 'text-center'], [t('electedPan'), 'text-center']]
+             [t('electedActual'), 'text-center'], [t('electedSim'), 'text-center'], [t('electedCl'), 'text-center']]
                 .forEach(([label, cls]) => head.appendChild(el('th', `py-2 pl-2 first:pl-0 font-medium ${cls}`, label)));
             table.appendChild(el('thead')).appendChild(head);
             const tbody = el('tbody');
@@ -3033,9 +3059,10 @@
                 const who = el('td', 'py-1.5');
                 const label = el('span', 'flex items-center gap-2');
                 label.appendChild(swatch(partyColor(c.party)));
-                // Party on a second line keeps the table narrow enough for its five result columns
+                // Party on a second line keeps the table narrow enough for its result columns
                 const name = el('span', '');
-                name.appendChild(el('span', `block${round >= 0 || x.panWinners.includes(i) ? ' font-semibold' : ''}`, c.name));
+                const simElected = round >= 0 || x.clWinners.includes(i);
+                name.appendChild(el('span', `block${simElected ? ' font-semibold' : ''}`, c.name));
                 name.appendChild(el('span', 'block text-xs text-gray-500', partyName(c.party)));
                 label.appendChild(name);
                 who.appendChild(label);
@@ -3044,7 +3071,7 @@
                 row.appendChild(el('td', 'py-1.5 pl-2 text-right tabular-nums', (x.totals[i] / x.voters).toFixed(2)));
                 row.appendChild(el('td', 'py-1.5 pl-2 text-center', actual ? '✓' : ''));
                 row.appendChild(el('td', 'py-1.5 pl-2 text-center whitespace-nowrap', round >= 0 ? `✓ (${round + 1})` : ''));
-                row.appendChild(el('td', 'py-1.5 pl-2 text-center', x.panWinners.includes(i) ? '✓' : ''));
+                row.appendChild(el('td', 'py-1.5 pl-2 text-center', x.clWinners.includes(i) ? '✓' : ''));
                 tbody.appendChild(row);
             });
             table.appendChild(tbody);
@@ -3058,23 +3085,24 @@
                 body.appendChild(el('p', 'text-sm text-gray-700 font-medium', inn.length ? t(differ, inn, out) : t(same)));
             };
             diff(x.winners, 'councilSame', 'councilDiff');
-            diff(x.panWinners, 'councilSamePan', 'councilDiffPan');
-            if (x.pan) councilPanDetail(body, x);
+            diff(x.clWinners, 'councilSameCl', 'councilDiffCl');
+            if (x.cl) councilListDetail(body, x);
         }
 
-        // Panachage: each party's share of the party vote, its seats and its elected candidates
-        function councilPanDetail(body, x) {
+        // Closed-list PR: each party's share of the party vote, its seats and its list, elected in bold
+        function councilListDetail(body, x) {
+            const lists = x.cl.lists;
             const box = el('div', 'space-y-2');
-            box.appendChild(el('h4', 'font-semibold text-gray-900', t('panTitle')));
-            box.appendChild(el('p', 'text-sm text-gray-600', t('panIntro', x.panWinners.length)));
+            box.appendChild(el('h4', 'font-semibold text-gray-900', t('clTitle')));
+            box.appendChild(el('p', 'text-sm text-gray-600', t('clIntro', x.clWinners.length)));
             const table = el('table', 'w-full text-sm');
             const head = el('tr', 'text-gray-500 border-b text-left');
-            [[t('thParty'), ''], [t('thPartyVote'), 'text-right'], [t('thPanSeats'), 'text-right'], [t('thPanElected'), '']]
+            [[t('thParty'), ''], [t('thPartyVote'), 'text-right'], [t('thSeats'), 'text-right'], [t('thClList'), '']]
                 .forEach(([label, cls]) => head.appendChild(el('th', `py-2 pl-2 first:pl-0 font-medium ${cls}`, label)));
             table.appendChild(el('thead')).appendChild(head);
             const tbody = el('tbody');
-            const total = x.pan.lists.reduce((s, l) => s + l.votes, 0);
-            [...x.pan.lists].sort((a, b) => b.votes - a.votes).forEach(l => {
+            const total = lists.reduce((s, l) => s + l.votes, 0);
+            [...lists].sort((a, b) => b.votes - a.votes).forEach(l => {
                 const row = el('tr', `border-b last:border-b-0${l.seats ? '' : ' text-gray-500'}`);
                 const who = el('td', 'py-1.5');
                 const label = el('span', 'flex items-center gap-2');
@@ -3085,9 +3113,10 @@
                 row.appendChild(who);
                 row.appendChild(el('td', 'py-1.5 pl-2 text-right tabular-nums', pct(l.votes, total)));
                 row.appendChild(el('td', 'py-1.5 pl-2 text-right tabular-nums', String(l.seats)));
-                const elected = el('td', 'py-1.5 pl-2');
-                l.elected.forEach(i => elected.appendChild(el('span', 'block whitespace-nowrap', `${x.candidates[i].name} (${pct(x.pan.marks[i], x.voters)})`)));
-                row.appendChild(elected);
+                const cell = el('td', 'py-1.5 pl-2');
+                l.members.forEach((i, pos) => cell.appendChild(el('span', `block whitespace-nowrap${pos < l.seats ? ' font-semibold text-gray-900' : ''}`,
+                    `${pos + 1}. ${x.candidates[i].name}`)));
+                row.appendChild(cell);
                 tbody.appendChild(row);
             });
             table.appendChild(tbody);
@@ -3105,10 +3134,11 @@
             const position = new Map(races.map((x, i) => [x.index, i]));
             const features = D.map.features.filter(f => position.has(f.district)).map(f => ({ ...f, district: position.get(f.district) }));
             const covered = new Set(sims.filter(x => !x.d.indigenous).flatMap(x => x.d.townships.map(([c, tw]) => `${c}|${tw}`)));
-            // Winners in each map mode, and the changed-seat count of the two "changed" modes
-            const winnersFor = (mode, x) => mode === 'actual' ? x.actualWinners : (mode === 'pan' || mode === 'changedPan') ? x.panWinners : x.winners;
-            const changedFor = (mode, x) => mode === 'changedPan' ? x.panChangedSeats : x.changedSeats;
-            const isChangedMode = mode => mode === 'changed' || mode === 'changedPan';
+            // Winners in each map mode, and the changed-seat count of the "changed" modes
+            const winnersFor = (mode, x) => mode === 'actual' ? x.actualWinners
+                : (mode === 'cl' || mode === 'changedCl') ? x.clWinners : x.winners;
+            const changedFor = (mode, x) => mode === 'changedCl' ? x.clChangedSeats : x.changedSeats;
+            const isChangedMode = mode => mode === 'changed' || mode === 'changedCl';
             return {
                 title: area === 'all' ? t('mapTitleCouncil') : `${t('mapTitleCouncil')}: ${countyLabel(area)}`,
                 intro: area === 'all' ? t('mapIntroCouncil', features.length) : t('mapIntroCountyCouncil', countyLabel(area)),
@@ -3117,16 +3147,16 @@
                 background: area === 'all' ? uncovered(covered) : [],
                 label: x => districtLabel(x.d), tipTitle: x => `${districtLabel(x.d)} · ${t('seatsLabel', x.d.seats)}`,
                 tipDefault: false,
-                tipLines: x => [t('tipSeats', partySummary(x, x.winners)), t('tipPanSeats', partySummary(x, x.panWinners)),
-                    t('tipActualSeats', partySummary(x, x.actualWinners))],
-                raceAria: x => `${districtLabel(x.d)}: ${t('tipSeats', partySummary(x, x.winners))}; ${t('tipPanSeats', partySummary(x, x.panWinners))}; ${t('tipActualSeats', partySummary(x, x.actualWinners))}`,
+                tipLines: x => [t('tipSeats', partySummary(x, x.winners)), 
+                    t('tipClSeats', partySummary(x, x.clWinners)), t('tipActualSeats', partySummary(x, x.actualWinners))],
+                raceAria: x => `${districtLabel(x.d)}: ${t('tipSeats', partySummary(x, x.winners))}; ${t('tipClSeats', partySummary(x, x.clWinners))}; ${t('tipActualSeats', partySummary(x, x.actualWinners))}`,
                 optionLabel: x => `${districtLabel(x.d)} · ${t('seatsLabel', x.d.seats)}`,
                 modes: [
                     { key: 'star', label: t('modeStarCouncil') },
-                    { key: 'pan', label: t('modePanCouncil') },
+                    { key: 'cl', label: t('modeClCouncil') },
                     { key: 'actual', label: t('modeActualCouncil') },
                     { key: 'changed', label: t('modeChangedCouncil') },
-                    { key: 'changedPan', label: t('modeChangedPanCouncil') },
+                    { key: 'changedCl', label: t('modeChangedClCouncil') },
                 ],
                 changed: x => x.changedSeats > 0,
                 fill: (mode, x) => {
@@ -3158,7 +3188,7 @@
             const sims = simulateCouncil(params);
             const totalSeats = sims.reduce((s, x) => s + x.winners.length, 0);
             localInfo(container, t('councilChanged', sims.reduce((s, x) => s + x.changedSeats, 0),
-                sims.reduce((s, x) => s + x.panChangedSeats, 0), totalSeats));
+                sims.reduce((s, x) => s + x.clChangedSeats, 0), totalSeats));
             let section = null;
             const render = area => {
                 const next = showMap(null, councilMapOpts(sims, area, render));
@@ -3167,15 +3197,15 @@
             };
             render('all');
 
-            const star = emptySeats(), pan = emptySeats(), actual = emptySeats();
+            const star = emptySeats(), cl = emptySeats(), actual = emptySeats();
             sims.forEach(x => {
                 x.winners.forEach(i => addSeat(star, x.candidates[i].party, x.candidates[i].coalition));
-                x.panWinners.forEach(i => addSeat(pan, x.candidates[i].party, x.candidates[i].coalition));
+                x.clWinners.forEach(i => addSeat(cl, x.candidates[i].party, x.candidates[i].coalition));
                 x.actualWinners.forEach(i => addSeat(actual, x.candidates[i].party, x.candidates[i].coalition));
             });
             const systems = [
                 { key: 'star', name: t('sysStarRrv'), seats: star, total: seatTotal(star) },
-                { key: 'pan', name: t('sysStarPan'), seats: pan, total: seatTotal(pan) },
+                { key: 'cl', name: t('sysStarCl'), seats: cl, total: seatTotal(cl) },
                 { key: 'fptp', name: t('sysSntv'), seats: actual, total: seatTotal(actual) },
             ];
             const chartBox = el('div', 'space-y-8 border-t pt-8');
