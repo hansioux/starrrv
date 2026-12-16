@@ -94,6 +94,12 @@
         dialog.explain table.example td { text-align: right; padding: 4px 0 4px 12px; border-bottom: 1px solid #f3f4f6; font-variant-numeric: tabular-nums; }
         dialog.explain table.example th:first-child, dialog.explain table.example td:first-child { text-align: left; padding-left: 0; }
         dialog.explain table.example tr.total td { font-weight: 600; border-bottom: none; }
+        dialog.explain table.compare th, dialog.explain table.compare td { text-align: left; vertical-align: top; }
+        /* Cumulative voting ballot: one column per point, shaded in groups of 3 */
+        dialog.explain table.ballot th, dialog.explain table.ballot td { text-align: center; padding: 4px 2px; }
+        dialog.explain table.ballot th:first-child, dialog.explain table.ballot td:first-child { text-align: left; padding-right: 8px; }
+        dialog.explain table.ballot th:last-child, dialog.explain table.ballot td:last-child { text-align: right; padding-left: 8px; font-weight: 600; }
+        dialog.explain table.ballot :is(th, td):is(:nth-child(5), :nth-child(6), :nth-child(7), :nth-child(11), :nth-child(12), :nth-child(13)) { background: #f3f4f6; }
         .config-table select { font-size: 13px; padding: 2px 24px 2px 6px; border-radius: 6px; border: 1px solid #d1d5db; }
         .config-table td, .config-table th { padding: 4px 6px; }
         #seat-summary th, .config-table th { white-space: nowrap; }
@@ -129,13 +135,14 @@
     <div class="container mx-auto p-4 md:p-8">
         <header class="text-center mb-8">
             <h1 class="text-4xl font-bold text-gray-900" data-i18n="h1">Taiwan {year}: STAR + RRV Simulator</h1>
-            <p class="text-lg text-gray-600 mt-2" data-i18n="subtitle">The {year} Legislative Yuan election re-run with STAR districts and an RRV, closed-list (Sainte-Laguë) or equal-split approval party list, compared with the actual FPTP + party list result and MMP.</p>
+            <p class="text-lg text-gray-600 mt-2" data-i18n="subtitle">The {year} Legislative Yuan election re-run with STAR districts and an RRV, closed-list (Sainte-Laguë), equal-split approval or cumulative voting party list, compared with the actual FPTP + party list result and MMP.</p>
             <p class="text-sm text-gray-500 mt-1 space-x-3">
                 <a class="underline" href="starrrv.html" data-i18n="link_generic">Generic simulator</a>
                 <a class="underline" href="#how-star" data-explain="explain-star" data-i18n="link_star">How STAR voting works</a>
                 <a class="underline multi-only" href="#how-rrv" data-explain="explain-rrv" data-i18n="link_rrv">How RRV works</a>
                 <a class="underline multi-only" href="#how-closed-list" data-explain="explain-cl" data-i18n="link_cl">How Closed-List PR works</a>
                 <a class="underline leg-only" href="#how-equal-split" data-explain="explain-es" data-i18n="link_es">How Equal-Split Approval works</a>
+                <a class="underline leg-only" href="#how-cumulative" data-explain="explain-cv" data-i18n="link_cv">How Cumulative Voting works</a>
                 <button id="lang-toggle" type="button" class="btn ml-2" lang="zh-Hant-TW">中文</button>
             </p>
             <div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
@@ -430,10 +437,57 @@
             <table class="example" data-i18n="es_ex_table"><thead><tr><th>Voters</th><th>Check</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>50</td><td>A</td><td>600</td><td></td><td></td></tr><tr><td>20</td><td>B</td><td></td><td>240</td><td></td></tr><tr><td>20</td><td>A and C</td><td>120</td><td></td><td>120</td></tr><tr><td>10</td><td>B and C</td><td></td><td>60</td><td>60</td></tr><tr class="total"><td colspan="2">Points</td><td>720</td><td>300</td><td>180</td></tr><tr class="total"><td colspan="2">Seats</td><td>5</td><td>2</td><td>1</td></tr></tbody></table>
             <p data-i18n="es_ex_p2">By Sainte-Laguë, A's 720 points win 5 seats, B's 300 win 2 and C's 180 win 1. Under closed-list PR, the 30 voters who also like C would each have to pick one party. If they stayed with A and B, C would have no votes and no seats, though 30 of the 100 voters support it.</p>
             <p data-i18n="es_p2"><strong>Why it matters:</strong> voters can support a small party without abandoning a larger one, so small parties' support shows in the count. But each extra party a voter checks takes points away from the others they checked, and the points given to a party under the threshold are lost.</p>
+            <h3 class="text-lg font-semibold text-gray-900 pt-2" data-i18n="es_count_h">Counting by hand</h3>
+            <p data-i18n="es_count_p1">A check is not worth a fixed number of points: its worth depends on how many parties the same ballot checked. Counters work in three steps:</p>
+            <ol>
+                <li data-i18n="es_count_li1"><strong>Sort.</strong> Put each ballot on a pile by how many parties it checks: 1, 2, 3, and so on.</li>
+                <li data-i18n="es_count_li2"><strong>Tally each pile.</strong> In each pile, count each party's checks, as with today's ballot.</li>
+                <li data-i18n="es_count_li3"><strong>Weight and add.</strong> A party's points are 12 × its checks in the 1-party pile, plus 6 × its checks in the 2-party pile, 4 × the 3-party pile, 3 × the 4-party pile, and so on. Multiplying happens once per pile, not once per ballot.</li>
+            </ol>
+            <p data-i18n="es_count_p2">In the example above, the 50 + 20 one-party ballots give A 50 × 12 = 600 and B 20 × 12 = 240; the 30 two-party ballots give A 20 × 6 = 120, B 10 × 6 = 60 and C 30 × 6 = 180. The ballot is as easy to fill in as today's, and no set of checks is invalid. The work moves to the counters, who must sort before they tally and keep a separate tally for each pile. A ballot that checks 5 parties (2.4 points each) or 7 or more gives fractions, which are added as decimals at the end.</p>
             <p class="text-sm text-gray-500" data-i18n="es_p3">In this simulator, a ballot checks every party it scores 3 or more on the RRV ballot. With 0% crossover that is only the voter's favorite party, so the points follow the actual {year} party list vote (apart from sampling noise). Crossover voters score their coalition partners 3–5 and their major party 1, so their 12 points are split among the partners. Parties under the threshold (their share of all points) win no seats. District seats are elected with STAR, as in STAR + RRV.</p>
         </div>
     </dialog>
 
+
+    <dialog id="explain-cv" class="explain" aria-labelledby="explain-cv-title">
+        <div class="p-6 space-y-3 text-gray-700">
+            <div class="flex items-start justify-between gap-4">
+                <h2 id="explain-cv-title" class="text-xl font-bold text-gray-900" data-i18n="cv_title">Closed-List Cumulative Voting (12-point budget + Sainte-Laguë)</h2>
+                <button type="button" class="close-explain btn" aria-label="Close">✕</button>
+            </div>
+            <p data-i18n="cv_p1">Under cumulative voting, each voter has a budget of <strong>12 points</strong> and decides how to divide them among the parties: all 12 to one party, or any split, such as 8 and 4, or 6, 3 and 3. Unlike equal-split approval, the voter chooses how much each party gets. The parties' lists are closed, as today.</p>
+            <ol>
+                <li data-i18n="cv_li1">Each ballot gives up to 12 whole points to one or more parties. Points left unused are not counted.</li>
+                <li data-i18n="cv_li2">Each party's points are added up across all ballots.</li>
+                <li data-i18n="cv_li3">Parties at or over the national seat threshold (their share of all points) share the seats in proportion to their points by the Sainte-Laguë method, as in closed-list PR. Each party's seats go to the top of its list.</li>
+            </ol>
+            <h3 class="text-lg font-semibold text-gray-900 pt-2" data-i18n="cv_ex_h">An example</h3>
+            <p data-i18n="cv_ex_p1">Say 8 list seats are to be filled by 100 voters:</p>
+            <table class="example" data-i18n="cv_ex_table"><thead><tr><th>Voters</th><th>Points</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>50</td><td>A 12</td><td>600</td><td></td><td></td></tr><tr><td>20</td><td>B 12</td><td></td><td>240</td><td></td></tr><tr><td>20</td><td>A 8, C 4</td><td>160</td><td></td><td>80</td></tr><tr><td>10</td><td>B 3, C 9</td><td></td><td>30</td><td>90</td></tr><tr class="total"><td colspan="2">Points</td><td>760</td><td>270</td><td>170</td></tr><tr class="total"><td colspan="2">Seats</td><td>5</td><td>2</td><td>1</td></tr></tbody></table>
+            <p data-i18n="cv_ex_p2">By Sainte-Laguë, A's 760 points win 5 seats, B's 270 win 2 and C's 170 win 1. The 10 voters who mainly back C gave it 9 of their 12 points; under equal-split approval they could only have given B and C 6 each.</p>
+            <p data-i18n="cv_p2"><strong>Why it matters:</strong> voters can support several parties and say how strongly, so a small party can get most of a voter's support while a larger one gets the rest. The cost is a harder ballot: a paper ballot that asks for numbers adding up to 12 invites mistakes, and points given to a party under the threshold are lost.</p>
+            <h3 class="text-lg font-semibold text-gray-900 pt-2" data-i18n="cv_ballot_h">Designing a ballot without mental math</h3>
+            <p data-i18n="cv_ballot_p1">The ballot should keep the count on the paper, not in the voter's head. Instead of writing numbers, the voter marks <strong>points</strong>:</p>
+            <table class="example ballot" data-i18n="cv_ballot_table"><thead><tr><th>Party</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>Points</th></tr></thead><tbody><tr><td>A</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>○</td><td>○</td><td>○</td><td>○</td><td>8</td></tr><tr><td>B</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>0</td></tr><tr><td>C</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>●</td><td>●</td><td>●</td><td>●</td><td>4</td></tr></tbody></table>
+            <ul class="list-disc pl-6 space-y-1">
+                <li data-i18n="cv_ballot_li1"><strong>One column per point.</strong> The ballot has 12 numbered columns, and the voter fills <strong>one circle in each column</strong> they want to use. Each mark is one point, so a party's points are just its marks. The ballot cannot hold more than 12 points, and there is no total to add up: the voter above gave A 8 points and C 4 by filling A in columns 1–8 and C in columns 9–12.</li>
+                <li data-i18n="cv_ballot_li2"><strong>Each column counts on its own.</strong> A column with two marks loses only that one point, and an empty column is an unused point. A slip never spoils the whole ballot.</li>
+                <li data-i18n="cv_ballot_li3"><strong>Columns in groups.</strong> Shading the columns in groups of 3 (1–3, 4–6, 7–9, 10–12) makes common splits easy to mark without counting: one group is 3 points, two groups 6, three groups 9. Since 12 divides by 2, 3, 4 and 6, even splits among up to 4 parties, or 6, line up with the groups.</li>
+                <li data-i18n="cv_ballot_li4"><strong>A one-party shortcut.</strong> A voter who backs one party can mark a single "All 12 points" circle beside it, as on today's ballot. A ballot that marks a shortcut and also marks columns is counted by its columns, so the shortcut never adds points.</li>
+                <li data-i18n="cv_ballot_li5"><strong>Ballot-marking devices.</strong> Where voting uses a screen, it shows the points left, will not accept a 13th point, and prints the same grid so the paper record can be counted by hand.</li>
+            </ul>
+            <h3 class="text-lg font-semibold text-gray-900 pt-2" data-i18n="cv_count_h">Counting by hand</h3>
+            <p data-i18n="cv_count_p1">On the grid ballot every mark is one point, whatever else is on the ballot. Counters work in two steps:</p>
+            <ol>
+                <li data-i18n="cv_count_li1"><strong>Check the columns.</strong> Strike out any column with two or more marks; it counts for no party. A ballot with only an "All 12 points" mark counts as 12 marks for that party.</li>
+                <li data-i18n="cv_count_li2"><strong>Tally the marks.</strong> Add each party's marks to its total: the ballot above adds 8 to A and 4 to C. There is no sorting and no multiplying, and every total is a whole number.</li>
+            </ol>
+            <p data-i18n="cv_count_p2">Each ballot takes longer to read than today's, since it can carry up to 12 marks, but every ballot is read the same way. Compared with equal-split approval:</p>
+            <table class="example compare" data-i18n="cv_compare_table"><thead><tr><th></th><th>Equal-split approval</th><th>Cumulative voting</th></tr></thead><tbody><tr><td>Filling in</td><td>Check any parties; nothing to add up</td><td>Mark up to 12 points; the grid stops the voter going over</td></tr><tr><td>Spoiled marks</td><td>None: any set of checks counts</td><td>A column with two marks loses that one point</td></tr><tr><td>Sorting</td><td>Into piles by number of checks</td><td>None</td></tr><tr><td>Tallying</td><td>Each party's checks, pile by pile</td><td>Each party's marks</td></tr><tr><td>Arithmetic</td><td>Multiply each pile by 12, 6, 4, 3 … and add</td><td>Add only</td></tr><tr><td>Split on one ballot</td><td>Always equal</td><td>As the voter chooses</td></tr></tbody></table>
+            <p class="text-sm text-gray-500" data-i18n="cv_p3">In this simulator, a ballot gives its 12 points to the parties it scores 3 or more on the RRV ballot, in proportion to those scores and rounded to whole points: scores 5 and 3 give 8 and 4 points, scores 5, 4 and 3 give 5, 4 and 3. With 0% crossover that is only the voter's favorite party, so the points follow the actual {year} party list vote (apart from sampling noise). Crossover voters score their coalition partners 3–5 and their major party 1, so their points go to the partners, more to those they score higher. District seats are elected with STAR, as in STAR + RRV.</p>
+        </div>
+    </dialog>
     <script>
         const D = (window.TAIWAN_ELECTIONS || {})[`${TYPE}-${YEAR}`];
         const TOWNSHIPS = window.TAIWAN_TOWNSHIPS;
@@ -479,7 +533,7 @@
             th_without: '未參選者',
             th_plurality: '相對多數決當選者',
             th_star_winner: 'STAR 當選者',
-            subtitle: '以 STAR 區域選舉與 RRV、封閉式名單（聖拉格法）或均分認可投票政黨名單重跑 {year} 年立法委員選舉，並與實際的相對多數決＋政黨名單結果及聯立制（MMP）比較。',
+            subtitle: '以 STAR 區域選舉與 RRV、封閉式名單（聖拉格法）、均分認可投票或累積投票政黨名單重跑 {year} 年立法委員選舉，並與實際的相對多數決＋政黨名單結果及聯立制（MMP）比較。',
             link_generic: '通用模擬器',
             link_star: 'STAR 投票如何運作',
             link_rrv: 'RRV 如何運作',
@@ -566,7 +620,39 @@
             es_ex_table: '<thead><tr><th>選民</th><th>勾選</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>50</td><td>A</td><td>600</td><td></td><td></td></tr><tr><td>20</td><td>B</td><td></td><td>240</td><td></td></tr><tr><td>20</td><td>A 與 C</td><td>120</td><td></td><td>120</td></tr><tr><td>10</td><td>B 與 C</td><td></td><td>60</td><td>60</td></tr><tr class="total"><td colspan="2">點數</td><td>720</td><td>300</td><td>180</td></tr><tr class="total"><td colspan="2">席次</td><td>5</td><td>2</td><td>1</td></tr></tbody></table>',
             es_ex_p2: '依聖拉格法，A 黨的 720 點得 5 席，B 黨的 300 點得 2 席，C 黨的 180 點得 1 席。在封閉式名單下，同時支持 C 黨的 30 位選民只能各選一黨；若他們留在 A、B 兩黨，C 黨就沒有任何選票與席次，即使 100 位選民中有 30 位支持它。',
             es_p2: '<strong>為什麼重要：</strong>選民可以支持小黨而不必放棄較大的政黨，因此小黨的支持度能反映在計票中。但每多勾選一個政黨，其他勾選政黨得到的點數就會減少，而給未達門檻政黨的點數則會浪費。',
+            es_count_h: '人工計票',
+            es_count_p1: '一個勾選的點數並不固定，要看同一張選票勾選了幾個政黨。計票分三個步驟：',
+            es_count_li1: '<strong>分類。</strong>依選票勾選的政黨數分堆：1 個、2 個、3 個，依此類推。',
+            es_count_li2: '<strong>逐堆計數。</strong>在每一堆中，計算各政黨的勾選數，與現行選票相同。',
+            es_count_li3: '<strong>加權加總。</strong>一個政黨的點數，是 12 × 它在單黨堆的勾選數，加上 6 × 它在兩黨堆的勾選數、4 × 三黨堆、3 × 四黨堆，依此類推。乘法每一堆只做一次，而不是每張選票都要做。',
+            es_count_p2: '在上面的範例中，50 + 20 張只勾選一黨的選票給 A 黨 50 × 12 = 600 點、B 黨 20 × 12 = 240 點；30 張勾選兩黨的選票給 A 黨 20 × 6 = 120 點、B 黨 10 × 6 = 60 點、C 黨 30 × 6 = 180 點。選票與現行選票一樣容易填寫，任何勾選組合都有效。工作轉移到計票人員身上：他們必須先分類再計數，並為每一堆分別記錄。勾選 5 個政黨（每黨 2.4 點）或 7 個以上政黨的選票會產生小數，最後以小數加總。',
             es_p3: '在此模擬器中，選票會勾選所有在 RRV 選票上得到 3 分以上的政黨。跨陣營比例為 0% 時，這只有選民最支持的政黨，因此點數與 {year} 年實際的政黨票相符（抽樣誤差除外）。跨陣營選民給同陣營小黨 3–5 分、給主要政黨 1 分，因此他們的 12 點由這些小黨平分。未達門檻（占所有點數的比例）的政黨不分配席次。區域席次與 STAR + RRV 相同，以 STAR 選出。',
+            link_cv: '累積投票如何運作',
+            cv_title: '封閉式名單累積投票（12 點預算＋聖拉格法）',
+            cv_p1: '在累積投票中，每位選民有 <strong>12 點</strong>的預算，自行決定如何分給各政黨：12 點全給一個政黨，或任意分配，例如 8 點與 4 點，或 6、3、3 點。與均分認可投票不同，每個政黨得到多少點由選民決定。各黨名單與現行制度一樣是封閉式的。',
+            cv_li1: '每張選票把最多 12 個整數點分給一個或多個政黨。未使用的點數不計入。',
+            cv_li2: '加總各政黨在所有選票上得到的點數。',
+            cv_li3: '達到不分區席次門檻（占所有點數的比例）的政黨，依點數比例以聖拉格法分配席次，與封閉式名單相同。各黨的席次由其名單上排名最前面的候選人取得。',
+            cv_ex_h: '範例',
+            cv_ex_p1: '假設不分區應選 8 席，共有 100 位選民：',
+            cv_ex_table: '<thead><tr><th>選民</th><th>點數</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>50</td><td>A 12</td><td>600</td><td></td><td></td></tr><tr><td>20</td><td>B 12</td><td></td><td>240</td><td></td></tr><tr><td>20</td><td>A 8、C 4</td><td>160</td><td></td><td>80</td></tr><tr><td>10</td><td>B 3、C 9</td><td></td><td>30</td><td>90</td></tr><tr class="total"><td colspan="2">點數</td><td>760</td><td>270</td><td>170</td></tr><tr class="total"><td colspan="2">席次</td><td>5</td><td>2</td><td>1</td></tr></tbody></table>',
+            cv_ex_p2: '依聖拉格法，A 黨的 760 點得 5 席，B 黨的 270 點得 2 席，C 黨的 170 點得 1 席。主要支持 C 黨的 10 位選民把 12 點中的 9 點給了 C 黨；在均分認可投票下，他們只能給 B、C 兩黨各 6 點。',
+            cv_p2: '<strong>為什麼重要：</strong>選民可以支持多個政黨，並表達支持的強弱，因此小黨可以得到選民大部分的支持，較大的政黨則得到其餘部分。代價是選票較複雜：要求填寫加總為 12 的數字的紙本選票容易出錯，而給未達門檻政黨的點數也會浪費。',
+            cv_ballot_h: '不需心算的選票設計',
+            cv_ballot_p1: '選票應該讓紙本替選民計數，而不是讓選民在腦中計算。選民不必填寫數字，而是圈選<strong>點數</strong>：',
+            cv_ballot_table: '<thead><tr><th>政黨</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>點數</th></tr></thead><tbody><tr><td>A</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>○</td><td>○</td><td>○</td><td>○</td><td>8</td></tr><tr><td>B</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>0</td></tr><tr><td>C</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>○</td><td>●</td><td>●</td><td>●</td><td>●</td><td>4</td></tr></tbody>',
+            cv_ballot_li1: '<strong>每一欄代表一點。</strong>選票有 12 個編號欄位，選民在想使用的<strong>每一欄中只塗滿一個圓圈</strong>。每個記號就是一點，因此一個政黨的點數就是它的記號數。選票不可能超過 12 點，選民也不必加總：上面這位選民在第 1–8 欄圈選 A 黨、第 9–12 欄圈選 C 黨，就是給 A 黨 8 點、C 黨 4 點。',
+            cv_ballot_li2: '<strong>每一欄分開計算。</strong>某一欄若有兩個記號，只有該欄的一點無效；空白的欄位就是未使用的點數。一個失誤不會讓整張選票無效。',
+            cv_ballot_li3: '<strong>欄位分組。</strong>將欄位以 3 欄為一組加上底色（1–3、4–6、7–9、10–12），常見的分配方式不必計數就能圈選：一組是 3 點，兩組 6 點，三組 9 點。由於 12 可以被 2、3、4、6 整除，分給最多 4 個政黨或 6 個政黨的平均分配，都能對齊欄位分組。',
+            cv_ballot_li4: '<strong>單一政黨捷徑。</strong>只支持一個政黨的選民，可以在該黨旁邊塗滿一個「12 點全給此黨」的圓圈，與現行選票一樣簡單。若選票同時圈選捷徑與欄位，則以欄位計算，因此捷徑永遠不會增加點數。',
+            cv_ballot_li5: '<strong>選票標記機。</strong>若以螢幕投票，螢幕會顯示剩餘點數、不接受第 13 點，並印出相同格式的紙本選票，以便人工計票。',
+            cv_count_h: '人工計票',
+            cv_count_p1: '在欄位式選票上，每個記號就是一點，不論選票上還有什麼。計票分兩個步驟：',
+            cv_count_li1: '<strong>檢查欄位。</strong>有兩個以上記號的欄位一律劃掉，不計給任何政黨。只圈選「12 點全給此黨」的選票，算作該黨 12 個記號。',
+            cv_count_li2: '<strong>計算記號。</strong>把各政黨的記號數加入其總數：上面的選票給 A 黨加 8 點、C 黨加 4 點。不需分類，也不需乘法，所有總數都是整數。',
+            cv_count_p2: '每張選票最多可有 12 個記號，因此讀一張選票比現行選票花時間，但每張選票的讀法都相同。與均分認可投票比較：',
+            cv_compare_table: '<thead><tr><th></th><th>均分認可投票</th><th>累積投票</th></tr></thead><tbody><tr><td>填寫選票</td><td>勾選任意政黨，不必加總</td><td>圈選最多 12 點，欄位設計讓選民不會超過</td></tr><tr><td>無效記號</td><td>沒有：任何勾選組合都有效</td><td>有兩個記號的欄位，只失去該欄的一點</td></tr><tr><td>分類</td><td>依勾選政黨數分堆</td><td>不需要</td></tr><tr><td>計數</td><td>逐堆計算各政黨的勾選數</td><td>計算各政黨的記號數</td></tr><tr><td>算術</td><td>各堆分別乘以 12、6、4、3⋯⋯再加總</td><td>只需加總</td></tr><tr><td>一張選票的分配</td><td>一律平均</td><td>由選民決定</td></tr></tbody>',
+            cv_p3: '在此模擬器中，選票把 12 點分給在 RRV 選票上得到 3 分以上的政黨，依分數比例分配並取整數點：5 分與 3 分得 8 點與 4 點，5、4、3 分得 5、4、3 點。跨陣營比例為 0% 時，這只有選民最支持的政黨，因此點數與 {year} 年實際的政黨票相符（抽樣誤差除外）。跨陣營選民給同陣營小黨 3–5 分、給主要政黨 1 分，因此他們的點數分給這些小黨，給分越高的得到越多點。區域席次與 STAR + RRV 相同，以 STAR 選出。',
         };
         // Presidential races replace some of the static text (English and Chinese)
         const HAS_LIST = D.listParties.length > 0;
@@ -826,8 +912,8 @@
                 resetDone: 'Reset to defaults. Run the simulation to see it.',
                 hypothetical: p => `${p} candidate`,
                 lowland: 'Lowland Indigenous', highland: 'Highland Indigenous',
-                sysStar: 'STAR + RRV', sysCl: 'STAR + Closed-List PR', sysEs: 'STAR + Equal-Split Approval', sysFptp: 'FPTP + Party List (actual)', sysMmp: 'MMP',
-                partDistrictStar: 'District (STAR)', partNationalRrv: 'National (RRV)', partNationalCl: 'National (Sainte-Laguë)', partNationalEs: 'National (equal-split approval)',
+                sysStar: 'STAR + RRV', sysCl: 'STAR + Closed-List PR', sysEs: 'STAR + Equal-Split Approval', sysCv: 'STAR + Cumulative Voting', sysFptp: 'FPTP + Party List (actual)', sysMmp: 'MMP',
+                partDistrictStar: 'District (STAR)', partNationalRrv: 'National (RRV)', partNationalCl: 'National (Sainte-Laguë)', partNationalEs: 'National (equal-split approval)', partNationalCv: 'National (cumulative voting)',
                 partDistrictFptp: 'District (FPTP)', partHare: 'National (Hare quota)', partTopup: 'Top-up',
                 partIndigenous: 'Indigenous (actual)',
                 majorityNote: (m, t) => `A majority is ${m} of ${t} seats. Independents count toward the coalition set for them.`,
@@ -972,8 +1058,8 @@
                 resetDone: '已恢復預設值。執行模擬即可查看結果。',
                 hypothetical: p => `${p}候選人`,
                 lowland: '平地原住民', highland: '山地原住民',
-                sysStar: 'STAR + RRV', sysCl: 'STAR＋封閉式名單（聖拉格法）', sysEs: 'STAR＋均分認可投票', sysFptp: '相對多數決＋政黨名單（實際）', sysMmp: '聯立制（MMP）',
-                partDistrictStar: '區域（STAR）', partNationalRrv: '不分區（RRV）', partNationalCl: '不分區（聖拉格法）', partNationalEs: '不分區（均分認可投票）',
+                sysStar: 'STAR + RRV', sysCl: 'STAR＋封閉式名單（聖拉格法）', sysEs: 'STAR＋均分認可投票', sysCv: 'STAR＋累積投票', sysFptp: '相對多數決＋政黨名單（實際）', sysMmp: '聯立制（MMP）',
+                partDistrictStar: '區域（STAR）', partNationalRrv: '不分區（RRV）', partNationalCl: '不分區（聖拉格法）', partNationalEs: '不分區（均分認可投票）', partNationalCv: '不分區（累積投票）',
                 partDistrictFptp: '區域（FPTP）', partHare: '不分區（最大餘數法）', partTopup: '補償席次',
                 partIndigenous: '原住民（實際）',
                 majorityNote: (m, t) => `過半數為 ${t} 席中的 ${m} 席。無黨籍立委依其設定的陣營計算。`,
@@ -2008,7 +2094,11 @@
             // and its POINTS are split evenly among them
             const splitPoints = equalSplitPoints(partyScores, sampleWeights, numBallots, K);
 
-            return { districts, rrvWon, splitPoints, scoreShares: Array.from(scoreTotals, t => t / scoreSum) };
+            // Cumulative voting: a ballot shares its POINTS among the same parties in proportion
+            // to its scores, in whole points
+            const cumulative = cumulativePoints(partyScores, sampleWeights, numBallots, K);
+
+            return { districts, rrvWon, splitPoints, cumulative, scoreShares: Array.from(scoreTotals, t => t / scoreSum) };
         }
 
         const APPROVE_MIN = 3, POINTS = 12;  // 12 divides evenly among 1, 2, 3, 4 or 6 parties
@@ -2022,6 +2112,26 @@
             return points;
         }
 
+        // Whole points in proportion to the scores, by largest remainder: scores 5 and 3 give 8 and 4
+        // points. Equal remainders go to the higher score, then to the party earlier in the list.
+        function cumulativePoints(partyScores, sampleWeights, numBallots, K) {
+            const points = new Float64Array(K), chosen = [];
+            for (let b = 0; b < numBallots; b++) {
+                chosen.length = 0;
+                let sum = 0;
+                for (let k = 0; k < K; k++) {
+                    const sc = partyScores[b * K + k];
+                    if (sc >= APPROVE_MIN) { chosen.push({ k, sc, n: 0, r: 0 }); sum += sc; }
+                }
+                if (!chosen.length) continue;
+                let left = POINTS;
+                chosen.forEach(c => { const q = POINTS * c.sc / sum; c.n = Math.floor(q); c.r = q - c.n; left -= c.n; });
+                [...chosen].sort((a, c) => c.r - a.r || c.sc - a.sc || a.k - c.k).slice(0, left).forEach(c => c.n++);
+                chosen.forEach(c => { points[c.k] += c.n * sampleWeights[b]; });
+            }
+            return points;
+        }
+
         // Seats for each system: { district, national, indigenous } by party, plus coalition totals
         function tallySystems(sim, params) {
             const emptySeats = () => ({ district: {}, national: {}, indigenous: {}, coalition: { green: 0, blue: 0, none: 0 } });
@@ -2030,12 +2140,13 @@
                 system[part][party] = (system[part][party] || 0) + n;
                 system.coalition[coalition] += n;
             };
-            const star = emptySeats(), cl = emptySeats(), es = emptySeats(), fptp = emptySeats(), mmp = emptySeats();
+            const star = emptySeats(), cl = emptySeats(), es = emptySeats(), cv = emptySeats(), fptp = emptySeats(), mmp = emptySeats();
 
             sim.districts.forEach(x => {
                 add(star, 'district', x.winner.party, x.winner.coalition);
                 add(cl, 'district', x.winner.party, x.winner.coalition);
                 add(es, 'district', x.winner.party, x.winner.coalition);
+                add(cv, 'district', x.winner.party, x.winner.coalition);
                 const actualCoalition = candidateCoalition(x.d.name, x.actualWinner);
                 add(fptp, 'district', x.actualWinner.party, actualCoalition);
                 add(mmp, 'district', x.actualWinner.party, actualCoalition);
@@ -2053,11 +2164,15 @@
             sainteLague(LIST_PARTIES.map(p => eligibleVotes[p]), params.listSeats)
                 .forEach((n, k) => add(cl, 'national', LIST_PARTIES[k], partyCoalition(LIST_PARTIES[k]), n));
 
-            // Equal-split approval: Sainte-Laguë on the simulated points, parties at or over the
-            // threshold (their share of all points)
-            const pointTotal = sim.splitPoints.reduce((a, b) => a + b, 0);
-            const esEligible = Array.from(sim.splitPoints, v => pointTotal > 0 && v / pointTotal >= params.threshold ? v : 0);
-            sainteLague(esEligible, params.listSeats).forEach((n, k) => add(es, 'national', LIST_PARTIES[k], partyCoalition(LIST_PARTIES[k]), n));
+            // Equal-split approval and cumulative voting: Sainte-Laguë on the simulated points,
+            // parties at or over the threshold (their share of all points)
+            const byPoints = (system, points) => {
+                const pointTotal = points.reduce((a, b) => a + b, 0);
+                const eligiblePoints = Array.from(points, v => pointTotal > 0 && v / pointTotal >= params.threshold ? v : 0);
+                sainteLague(eligiblePoints, params.listSeats).forEach((n, k) => add(system, 'national', LIST_PARTIES[k], partyCoalition(LIST_PARTIES[k]), n));
+            };
+            byPoints(es, sim.splitPoints);
+            byPoints(cv, sim.cumulative);
 
             // Actual system: Hare quota on the real party list vote
             const hare = largestRemainder(eligibleVotes, params.listSeats);
@@ -2073,7 +2188,7 @@
             if (params.indigenous) {
                 INDIGENOUS.forEach(x => x.candidates.filter(c => c.elected).forEach(c => {
                     const coalition = candidateCoalition(x.name, c);
-                    [star, cl, es, fptp, mmp].forEach(s => add(s, 'indigenous', c.party, coalition));
+                    [star, cl, es, cv, fptp, mmp].forEach(s => add(s, 'indigenous', c.party, coalition));
                 }));
             }
             const total = s => ['district', 'national', 'indigenous'].reduce((t, part) => t + Object.values(s[part]).reduce((a, b) => a + b, 0), 0);
@@ -2081,6 +2196,7 @@
                 { key: 'star', name: t('sysStar'), seats: star, total: total(star), parts: [t('partDistrictStar'), t('partNationalRrv')] },
                 { key: 'cl', name: t('sysCl'), seats: cl, total: total(cl), parts: [t('partDistrictStar'), t('partNationalCl')] },
                 { key: 'es', name: t('sysEs'), seats: es, total: total(es), parts: [t('partDistrictStar'), t('partNationalEs')] },
+                { key: 'cv', name: t('sysCv'), seats: cv, total: total(cv), parts: [t('partDistrictStar'), t('partNationalCv')] },
                 { key: 'fptp', name: t('sysFptp'), seats: fptp, total: total(fptp), parts: [t('partDistrictFptp'), t('partHare')] },
                 { key: 'mmp', name: t('sysMmp'), seats: mmp, total: total(mmp), parts: [t('partDistrictFptp'), t('partTopup')] },
             ];
@@ -2143,7 +2259,7 @@
             const hasSeats = p => systems.some(s => ['district', 'national', 'indigenous'].some(part => s.seats[part][p]));
             const parties = [...order, ...DISTRICT_ONLY_PARTIES, IND].filter(p => [KMT, DPP, TPP].includes(p) || hasSeats(p));
             const labels = parties.map(partyName);
-            const colors = { star: ['#fde047', '#7dd3fc'], cl: ['#fde047', '#f9a8d4'], es: ['#fde047', '#c4b5fd'], fptp: ['#fca5a5', '#fdba74'], mmp: ['#bbf7d0', '#86efac'] };
+            const colors = { star: ['#fde047', '#7dd3fc'], cl: ['#fde047', '#f9a8d4'], es: ['#fde047', '#c4b5fd'], cv: ['#fde047', '#5eead4'], fptp: ['#fca5a5', '#fdba74'], mmp: ['#bbf7d0', '#86efac'] };
             systems.forEach(s => {
                 const datasets = [
                     { label: s.parts[0], data: parties.map(p => s.seats.district[p] || 0), backgroundColor: colors[s.key][0] },

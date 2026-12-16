@@ -100,6 +100,69 @@ Under closed-list PR, the 30 voters who also like C would each have to pick one 
 
 Why it matters: voters can support a small party without abandoning a larger one. But each extra party a voter checks takes points from the others they checked, and points given to a party under the threshold are lost.
 
+#### Counting by hand
+A check is not worth a fixed number of points: its worth depends on how many parties the same ballot checked. Counters work in three steps:
+
+1. **Sort.** Put each ballot on a pile by how many parties it checks: 1, 2, 3, and so on.
+2. **Tally each pile.** In each pile, count each party's checks, as with today's ballot.
+3. **Weight and add.** A party's points are 12 × its checks in the 1-party pile, plus 6 × its checks in the 2-party pile, 4 × the 3-party pile, 3 × the 4-party pile, and so on. Multiplying happens once per pile, not once per ballot.
+
+The ballot is as easy to fill in as today's, and no set of checks is invalid. The work moves to the counters, who must sort before they tally and keep a separate tally for each pile. A ballot that checks 5 parties (2.4 points each) or 7 or more gives fractions, which are added as decimals at the end.
+
+### Closed-List Cumulative Voting (12-Point Budget + Sainte-Laguë) for National Party List seats
+Each voter has a budget of 12 points and decides how to divide them among the parties: all 12 to one party, or any split, such as 8 and 4, or 6, 3 and 3. Unlike equal-split approval, the voter chooses how much each party gets. The parties' lists are closed, as today.
+
+1. Each ballot gives up to 12 whole points to one or more parties. Points left unused are not counted.
+2. Each party's points are added up across all ballots.
+3. Parties at or over the national seat threshold (their share of all points) share the seats in proportion to their points by the Sainte-Laguë method, as in closed-list PR. Each party's seats go to the top of its list.
+
+Example: 8 seats and 100 voters.
+
+| Voters | Points | A | B | C |
+|---|---|---|---|---|
+| 50 | A 12 | 600 | | |
+| 20 | B 12 | | 240 | |
+| 20 | A 8, C 4 | 160 | | 80 |
+| 10 | B 3, C 9 | | 30 | 90 |
+| **Points** | | **760** | **270** | **170** |
+| **Seats** | | **5** | **2** | **1** |
+
+The 10 voters who mainly back C gave it 9 of their 12 points; under equal-split approval they could only have given B and C 6 each.
+
+Why it matters: voters can support several parties and say how strongly. The cost is a harder ballot: numbers that must add up to 12 invite mistakes, and points given to a party under the threshold are lost.
+
+#### Designing a ballot without mental math
+The ballot should keep the count on the paper, not in the voter's head. Instead of writing numbers, the voter marks points:
+
+| Party | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | Points |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | ● | ● | ● | ● | ● | ● | ● | ● | ○ | ○ | ○ | ○ | 8 |
+| B | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | 0 |
+| C | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ● | ● | ● | ● | 4 |
+
+- **One column per point.** The ballot has 12 numbered columns, and the voter fills one circle in each column they want to use. Each mark is one point, so a party's points are just its marks. The ballot cannot hold more than 12 points, and there is no total to add up.
+- **Each column counts on its own.** A column with two marks loses only that one point, and an empty column is an unused point. A slip never spoils the whole ballot.
+- **Columns in groups.** Shading the columns in groups of 3 (1–3, 4–6, 7–9, 10–12) makes common splits easy to mark without counting: one group is 3 points, two groups 6, three groups 9. Since 12 divides by 2, 3, 4 and 6, even splits among up to 4 parties, or 6, line up with the groups.
+- **A one-party shortcut.** A voter who backs one party can mark a single "All 12 points" circle beside it, as on today's ballot. A ballot that marks a shortcut and also marks columns is counted by its columns, so the shortcut never adds points.
+- **Ballot-marking devices.** Where voting uses a screen, it shows the points left, will not accept a 13th point, and prints the same grid so the paper record can be counted by hand.
+
+#### Counting by hand
+On the grid ballot every mark is one point. Counters work in two steps:
+
+1. **Check the columns.** Strike out any column with two or more marks; it counts for no party. A ballot with only an "All 12 points" mark counts as 12 marks for that party.
+2. **Tally the marks.** Add each party's marks to its total. There is no sorting and no multiplying, and every total is a whole number.
+
+Each ballot takes longer to read than today's, since it can carry up to 12 marks, but every ballot is read the same way. Compared with equal-split approval:
+
+| | Equal-split approval | Cumulative voting |
+|---|---|---|
+| Filling in | Check any parties; nothing to add up | Mark up to 12 points; the grid stops the voter going over |
+| Spoiled marks | None: any set of checks counts | A column with two marks loses that one point |
+| Sorting | Into piles by number of checks | None |
+| Tallying | Each party's checks, pile by pile | Each party's marks |
+| Arithmetic | Multiply each pile by 12, 6, 4, 3 … and add | Add only |
+| Split on one ballot | Always equal | As the voter chooses |
+
 ## Running the Python Simulator
 `starrrv.py` runs the same simulation as the web version from the command line and saves the comparison chart as `result.png`.
 
@@ -144,10 +207,11 @@ It accepts `-o`, `-v`, `-p`, `-d` and `-m` with the same meaning and defaults as
 ## Taiwan Simulator
 [`starrrv_taiwan.html`](https://hansioux.github.io/starrrv/starrrv_taiwan.html) re-runs Taiwan's elections with STAR voting and compares the result with what actually happened. The buttons at the top of the page pick the race and the year (or `?type=legislative` / `?type=presidential` and `?year=` in the URL); coalition setups are saved separately for each election.
 
-**Legislative Yuan** (2008, 2012, 2016, 2020, 2024: 73 districts, 34 party list seats, 5% threshold, 6 indigenous seats): STAR districts with an RRV, closed-list (Sainte-Laguë) or equal-split approval party list, compared with the actual FPTP + party list result and with MMP.
+**Legislative Yuan** (2008, 2012, 2016, 2020, 2024: 73 districts, 34 party list seats, 5% threshold, 6 indigenous seats): STAR districts with an RRV, closed-list (Sainte-Laguë), equal-split approval or cumulative voting party list, compared with the actual FPTP + party list result and with MMP.
 
 - **STAR + Closed-List PR:** the party list uses a closed list, as Taiwan's does today: each ballot is one vote for one party, and seats go to parties over the threshold by the Sainte-Laguë method (divisors 1, 3, 5, …) instead of largest remainder. The simulation uses the actual party list vote at every crossover setting: the ballot is the same, and a vote for a small party is wasted if the party misses the threshold, so voters have no new reason to vote for small parties. The list seats differ from the actual ones only where Sainte-Laguë rounds differently from largest remainder. District seats are the same STAR results as in STAR + RRV.
 - **STAR + Equal-Split Approval:** each ballot checks every party it scores 3 or more and splits its 12 points evenly among them; parties over the threshold (share of all points) win seats by Sainte-Laguë. At 0% crossover a ballot checks only the voter's favorite party, so the points follow the actual party list vote. Crossover voters score their coalition partners 3–5 and their major party 1, so their 12 points are split among the partners. District seats are the same STAR results as in STAR + RRV.
+- **STAR + Cumulative Voting:** each ballot gives its 12 points to the parties it scores 3 or more, in proportion to those scores and rounded to whole points (scores 5 and 3 give 8 and 4 points); parties over the threshold (share of all points) win seats by Sainte-Laguë. At 0% crossover a ballot gives all 12 points to the voter's favorite party, so the points follow the actual party list vote. Crossover voters give their points to their coalition partners, more to those they score higher. District seats are the same STAR results as in STAR + RRV.
 
 - **Ballots from real results:** each simulated voter has a district vote and a party list vote, sampled from that district's actual results. Only the totals of each are published, so votes are paired first within the same party, then within the same coalition, then in proportion. The party list vote is treated as the voter's favorite party.
 - **Coalitions:** the KMT leads the blue coalition (with the TPP) and the DPP leads the green one. Voters score their coalition's other parties and candidates above the rest. You can set the coalition of each party and candidate, then save setups in the browser or export/import them as JSON files.
