@@ -408,7 +408,7 @@
             <p data-i18n="cl_ex_p3"><strong>Why odd divisors.</strong> Sainte-Laguë treats large and small parties evenly. The D'Hondt method, which divides by 1, 2, 3, 4, …, favors large parties: here it would give A 5 seats, B 4, C 1 and D none. The largest remainder method (Hare quota), which Taiwan uses today, gives the same result as Sainte-Laguë in this example.</p>
             <p data-i18n="cl_ex_p4"><strong>Seats for each candidate.</strong> If A's list is A1, A2, A3, …, its 5 seats go to A1 to A5, whatever voters think of each of them.</p>
             <p data-i18n="cl_p2"><strong>Why it matters:</strong> the party vote is simple, and seats follow each party's support closely, small parties over the threshold included. But voters choose only a party: the party's leaders decide who fills its seats, and a voter who likes two parties has to pick one.</p>
-            <p class="text-sm text-gray-500" data-i18n="cl_p3">In this simulator, each voter votes for the party they would score highest on the RRV ballot (a tie is settled at random). With 0% crossover that is their party list vote, so the result differs from the actual party list seats mainly in using Sainte-Laguë instead of the largest remainder method. The simulator models parties, not individual list candidates, so it shows how many seats each party wins but not which candidates take them. District seats are elected with STAR, as in STAR + RRV.</p>
+            <p class="text-sm text-gray-500" data-i18n="cl_p3">In this simulator, the party vote is the actual {year} party list vote, whatever the crossover setting: the ballot is the same one voters used, and a vote for a small party is wasted if the party misses the threshold, so voters have no new reason to vote for small parties. The party list seats differ from the actual ones only where Sainte-Laguë and the largest remainder method round differently. The simulator models parties, not individual list candidates, so it shows how many seats each party wins but not which candidates take them. District seats are elected with STAR, as in STAR + RRV.</p>
         </div>
     </dialog>
 
@@ -532,7 +532,7 @@
             cl_ex_p3: '<strong>為什麼用奇數除數。</strong>聖拉格法對大黨與小黨一視同仁。頓特法（D\'Hondt）以 1、2、3、4⋯⋯為除數，對大黨較有利：本例中會讓 A 黨得 5 席、B 黨 4 席、C 黨 1 席，D 黨沒有席次。台灣現行的最大餘數法（黑爾基數）在本例中的結果與聖拉格法相同。',
             cl_ex_p4: '<strong>各候選人的席次。</strong>若 A 黨的名單依序為 A1、A2、A3⋯⋯，其 5 席由 A1 至 A5 取得，與選民對個別候選人的看法無關。',
             cl_p2: '<strong>為什麼重要：</strong>政黨票簡單明瞭，席次也與各黨的支持度相當接近，達到門檻的小黨同樣如此。但選民只能選擇政黨：由誰出任該黨的席次由黨中央決定，同時支持兩個政黨的選民也只能擇一。',
-            cl_p3: '在此模擬器中，每位選民投給他們在 RRV 選票上給分最高的政黨（同分時隨機選擇）。跨陣營比例為 0% 時，這就是他們實際的政黨票，因此與實際不分區席次的差別，主要在於以聖拉格法取代最大餘數法。本模擬器以政黨而非個別不分區候選人為單位，因此只顯示各黨獲得的席次，不顯示由哪些候選人當選。區域席次與 STAR + RRV 相同，以 STAR 選出。',
+            cl_p3: '在此模擬器中，不論跨陣營比例設定為何，政黨得票都採用 {year} 年實際的政黨票：選票與選民實際使用的相同，且小黨若未跨過門檻，投給它的票就會浪費，因此選民沒有新的理由改投小黨。不分區席次與實際結果的差別，只在於聖拉格法與最大餘數法的進位方式不同之處。本模擬器以政黨而非個別不分區候選人為單位，因此只顯示各黨獲得的席次，不顯示由哪些候選人當選。區域席次與 STAR + RRV 相同，以 STAR 選出。',
         };
         // Presidential races replace some of the static text (English and Chinese)
         const HAS_LIST = D.listParties.length > 0;
@@ -1970,28 +1970,7 @@
             const eligible = LIST_PARTIES.map((p, k) => k).filter(k => scoreTotals[k] / scoreSum >= params.threshold);
             const rrvWon = reweightedRangeVoting(partyScores, sampleWeights, numBallots, K, eligible, params.listSeats);
 
-            // Closed-list PR: a ballot is one vote for the party it scores highest. Ties are settled
-            // at random, with their own seed so the other systems' results do not change.
-            const closedListVotes = closedListPartyVotes(partyScores, sampleWeights, numBallots, K);
-
-            return { districts, rrvWon, closedListVotes, scoreShares: Array.from(scoreTotals, t => t / scoreSum) };
-        }
-
-        function closedListPartyVotes(partyScores, sampleWeights, numBallots, K) {
-            const rng = mulberry32(43);
-            const votes = new Float64Array(K), top = [];
-            for (let b = 0; b < numBallots; b++) {
-                let best = 0;
-                top.length = 0;
-                for (let k = 0; k < K; k++) {
-                    const s = partyScores[b * K + k];
-                    if (s > best) { best = s; top.length = 0; }
-                    if (s === best && s > 0) top.push(k);
-                }
-                if (!top.length) continue;
-                votes[top.length === 1 ? top[0] : top[Math.floor(rng() * top.length)]] += sampleWeights[b];
-            }
-            return votes;
+            return { districts, rrvWon, scoreShares: Array.from(scoreTotals, t => t / scoreSum) };
         }
 
         // Seats for each system: { district, national, indigenous } by party, plus coalition totals
@@ -2013,15 +1992,18 @@
             });
             sim.rrvWon.forEach((won, k) => add(star, 'national', LIST_PARTIES[k], partyCoalition(LIST_PARTIES[k]), won));
 
-            // Closed-list PR: Sainte-Laguë on the simulated one-party votes, parties at or over the threshold
-            const clTotal = sim.closedListVotes.reduce((a, b) => a + b, 0);
-            const clEligible = Array.from(sim.closedListVotes, v => clTotal > 0 && v / clTotal >= params.threshold ? v : 0);
-            sainteLague(clEligible, params.listSeats).forEach((n, k) => add(cl, 'national', LIST_PARTIES[k], partyCoalition(LIST_PARTIES[k]), n));
-
-            // Actual system: Hare quota on the real party list vote, parties at or over the threshold
+            // The real party list vote, parties at or over the threshold. Closed-list PR uses the same
+            // one-party ballot as the actual system, and a vote for a small party is wasted if it misses
+            // the threshold, so the crossover slider does not move list votes.
             const listTotal = D.national.valid;
             const eligibleVotes = Object.fromEntries(LIST_PARTIES.map((p, k) =>
                 [p, D.national.votes[k] / listTotal >= params.threshold ? D.national.votes[k] : 0]));
+
+            // Closed-list PR: Sainte-Laguë on the real party list vote
+            sainteLague(LIST_PARTIES.map(p => eligibleVotes[p]), params.listSeats)
+                .forEach((n, k) => add(cl, 'national', LIST_PARTIES[k], partyCoalition(LIST_PARTIES[k]), n));
+
+            // Actual system: Hare quota on the real party list vote
             const hare = largestRemainder(eligibleVotes, params.listSeats);
             Object.entries(hare).forEach(([p, n]) => add(fptp, 'national', p, partyCoalition(p), n));
 
