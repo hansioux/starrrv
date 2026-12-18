@@ -1,5 +1,7 @@
 # STAR RRV Hybrid Parliamentary Voting Simulator
 
+**English** | [正體中文](README.zh-TW.md)
+
 Run web-based simulation:
 [https://hansioux.github.io/starrrv/starrrv.html](https://hansioux.github.io/starrrv/starrrv.html)
 
