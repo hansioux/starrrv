@@ -128,6 +128,13 @@
         .h2h th:first-child, .h2h td:first-child { text-align: left; }
         .h2h td.win { font-weight: 600; color: #111827; background: #eef2ff; }
         .h2h td.self { color: #9ca3af; }
+        /* Sortable column labels; the arrow shows the active sort */
+        th.sortable { cursor: pointer; user-select: none; }
+        th.sortable:hover { color: #111827; }
+        th.sortable:focus-visible { outline: 2px solid #4f46e5; outline-offset: -2px; }
+        th.sortable::after { content: '↕'; margin-left: 3px; font-size: 0.85em; opacity: 0.3; }
+        th.sortable[aria-sort="ascending"]::after { content: '▲'; opacity: 0.8; }
+        th.sortable[aria-sort="descending"]::after { content: '▼'; opacity: 0.8; }
     </style>
 </head>
 <body class="bg-gray-100 text-gray-800">
@@ -3593,6 +3600,87 @@
             // Clicking the backdrop closes the dialog
             dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
         });
+        // Sortable tables: click a column label to sort its rows, click again to reverse.
+        // Covers every table with a header row except the worked examples in the explanations.
+        // The chosen sort is kept on the table and re-applied when its rows are re-rendered.
+        const SORTABLE = 'table:not(.example) > thead > tr:last-child > th';
+        function cellKey(cell) {
+            if (!cell) return '';
+            const control = cell.querySelector('select, input');
+            let text;
+            if (control?.type === 'checkbox') return control.checked ? 1 : 0;
+            if (control?.tagName === 'SELECT') text = control.selectedOptions[0]?.textContent ?? '';
+            else if (control) text = control.value;
+            else text = cell.textContent;
+            text = text.trim();
+            const num = text.replace(/,/g, '').match(/^[-+]?\d*\.?\d+/);
+            return num ? parseFloat(num[0]) : text === '—' ? '' : text;
+        }
+        function compareKeys(a, b) {
+            if (a === '' || b === '') return (a === '') - (b === '');  // Blanks last either way
+            if (typeof a === 'number' && typeof b === 'number') return a - b;
+            if (typeof a === 'number') return -1;
+            if (typeof b === 'number') return 1;
+            return a.localeCompare(b, LANG === 'zh' ? 'zh-Hant' : 'en', { numeric: true });
+        }
+        function sortTable(table) {
+            const col = Number(table.dataset.sortCol);
+            const dir = table.dataset.sortDir === 'asc' ? 1 : -1;
+            table.querySelectorAll(SORTABLE).forEach((th, i) =>
+                i === col ? th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending') : th.removeAttribute('aria-sort'));
+            table.querySelectorAll(':scope > tbody').forEach(tbody => {
+                const rows = [...tbody.rows];
+                if (rows.length < 2) return;
+                const keyed = rows.map(row => [row, cellKey(row.cells[col])]);
+                keyed.sort(([, a], [, b]) => (a === '' || b === '') ? compareKeys(a, b) : dir * compareKeys(a, b));
+                keyed.forEach(([row]) => tbody.appendChild(row));
+            });
+        }
+        function onSortClick(th) {
+            const table = th.closest('table');
+            const col = [...th.parentElement.children].indexOf(th);
+            if (Number(table.dataset.sortCol) === col && table.dataset.sortCol !== undefined) {
+                table.dataset.sortDir = table.dataset.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+                // Numbers start largest first, text A to Z
+                const first = [...table.tBodies].flatMap(b => [...b.rows]).map(r => cellKey(r.cells[col])).find(k => k !== '');
+                table.dataset.sortCol = col;
+                table.dataset.sortDir = typeof first === 'number' ? 'desc' : 'asc';
+            }
+            sortTable(table);
+            sortObserver.takeRecords();
+        }
+        document.addEventListener('click', e => {
+            const th = e.target.closest(SORTABLE);
+            if (th) onSortClick(th);
+        });
+        document.addEventListener('keydown', e => {
+            const th = e.target.closest?.(SORTABLE);
+            if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onSortClick(th); }
+        });
+        function markSortable(root) {
+            root.querySelectorAll(SORTABLE).forEach(th => {
+                th.classList.add('sortable');
+                if (!th.hasAttribute('tabindex')) th.tabIndex = 0;
+            });
+        }
+        const sortObserver = new MutationObserver(records => {
+            const tables = new Set();
+            records.forEach(r => {
+                const table = r.target.closest?.('table');
+                if (table) tables.add(table);
+                r.addedNodes.forEach(n => n.nodeType === 1 && (n.matches('table') ? tables.add(n) : markSortable(n)));
+            });
+            tables.forEach(table => {
+                if (table.matches('.example')) return;
+                markSortable(table);
+                if (table.dataset.sortCol !== undefined) sortTable(table);
+            });
+            sortObserver.takeRecords();
+        });
+        sortObserver.observe(document.body, { childList: true, subtree: true });
+        markSortable(document);
+
         document.getElementById('run-simulation').addEventListener('click', runSimulation);
         restoreParams();
         applySharedLink();
