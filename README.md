@@ -13,7 +13,7 @@ Run the Taiwan Legislative Yuan, presidential, mayor and council simulations:
 ![Simulated election results for six voting systems, 42% of major party voters scoring minor parties higher](/assets/images/result_42.png "Simulated election results for six voting systems: 42% of major party voters score minor parties higher")
 
 ### What the charts show
-Both charts use 10,000 voters per district, 6 parties, 79 district seats, 39 national party list seats, 70% total support for the major parties and a 2% national seat threshold. The only difference is the share of major party voters who score minor party candidates higher than their major party in STAR: 40% in the first chart and 42% (the default) in the second.
+Both charts use 10,000 voters per district, 6 parties, 79 district seats, 39 national party list seats, 70% total support for the major parties and a 5% national seat threshold. The only difference is the share of major party voters who score minor party candidates higher than their major party in STAR: 40% in the first chart and 42% (the default) in the second.
 
 Minor party seats under each system:
 
@@ -26,6 +26,21 @@ Minor party seats under each system:
 If enough people are willing to score small parties ahead of the major parties, the number of minor party seats under STAR + RRV greatly increases compared to FPTP and MMP. Below that tipping point, the major parties still win almost every district and minor parties do slightly worse than under the other two systems. As it is crossed, minor party candidates start winning district seats, which FPTP and MMP rarely give them: at 42%, minor parties already win about as many seats as under MMP and nearly three times as many as under FPTP + Party List, and by 45% they win most of the parliament. FPTP and MMP do not respond to this change at all, because those voters still cast their single vote for a major party.
 
 The four STAR systems share the same district seats and differ only in the 39 national list seats. Closed-list PR keeps the one-party vote of FPTP + Party List, so minor parties win the same 12 list seats at every crossover level. Equal-split approval and cumulative voting give minor parties about twice that, 23 or 24 seats, because crossover voters give all their points to the minor parties of their coalition. In this model the two give the same seats.
+
+#### Major party breakdown point
+The two major parties together lose their majority (fewer than 60 of the 118 seats) at about these crossover levels, found by running every 0.1% between 42% and 43%:
+
+| System | Major parties lose their majority at | Districts minor parties need |
+|---|---|---|
+| STAR + Equal-Split Approval or Cumulative Voting | 42.2% | about 35 |
+| STAR + Closed-List PR | 42.5% | about 47 |
+| STAR + RRV | 42.6% | about 49 |
+| FPTP + Party List | never (major parties keep 106 seats) | |
+| MMP | never (major parties keep about 83 seats) | |
+
+The STAR systems break down within half a point of each other, because district seats swing so fast there: minor parties win 28 districts at 42.1% and 47 at 42.5%, and take a majority of the districts at 42.4%. The party list sets the exact point: equal-split approval and cumulative voting give minor parties about 24 list seats, so they need fewer districts than under closed-list PR (12 list seats) or RRV (about 10). Each crossover level is one seeded run, so district counts can wobble by a few seats from one 0.1% step to the next.
+
+Raising the threshold from 2% to 5% changes no seats in any of these runs. With 6 parties, each minor party has about 7.5% of the list vote (30% shared by four parties) and at least that share of the scores and points, so all of them clear 5%. The threshold matters only when minor party support is split among more parties, so that some fall below it.
 
 The speed of the change is exaggerated by the simulation: every district has nearly the same mix of voters, so all districts cross the tipping point within a narrow range (between about 40% and 45% here). In a real election, districts would cross it more gradually as support for small parties grows.
 
@@ -177,7 +192,7 @@ Each ballot takes longer to read than today's, since it can carry up to 12 marks
 The project uses [uv](https://docs.astral.sh/uv/) to manage Python and its dependencies (`pyproject.toml` / `uv.lock`). `uv run` creates the `.venv` environment on first use:
 
 ```bash
-uv run starrrv.py -v 10000 -p 6 -d 79 -n 39 -m 0.7 -s 0.42 -t 0.02
+uv run starrrv.py -v 10000 -p 6 -d 79 -n 39 -m 0.7 -s 0.42 -t 0.05
 ```
 
 (`requirements.txt` is a conda environment export: `conda create --name starrrv --file requirements.txt`.)
@@ -191,7 +206,7 @@ uv run starrrv.py -v 10000 -p 6 -d 79 -n 39 -m 0.7 -s 0.42 -t 0.02
 | `-n`, `--national` | `39` | Number of national party list seats. |
 | `-m`, `--major` | `0.7` | Share of voters who support one of the two major parties in an FPTP election (0-1). |
 | `-s`, `--star` | `0.42` | Share of major party voters who would score minor party candidates higher under STAR (0-1). |
-| `-t`, `--threshold` | `0.02` | Minimum national share (0-1) a party needs to be eligible for national seats. For RRV this is the party's share of all scores; for the FPTP party list and MMP it is the party's share of list votes. |
+| `-t`, `--threshold` | `0.05` | Minimum national share (0-1) a party needs to be eligible for national seats. For RRV this is the party's share of all scores; for the FPTP party list and MMP it is the party's share of list votes. |
 | `--save` | off | Save the generated ballots. Not implemented in this version. |
 
 The simulation uses a fixed random seed, so the same arguments always produce the same result.

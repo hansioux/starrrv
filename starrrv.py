@@ -7,7 +7,7 @@
 # - Tactical alignments:
 #   - Party A is index 0.  Parties with even indexes align with Party A
 #   - Party B is index 1.  Parties with odd indexes align with Part B
-# - National 2% threshold for party eligibility
+# - National 5% threshold for party eligibility
 # - STAR districts also paired with closed-list PR, equal-split approval and
 #   cumulative voting party lists (Sainte-Laguë)
 # - Comparison with FPTP and MMP
@@ -111,7 +111,7 @@ def coalition_description(party_names):
 
 
 # Threshold filtering
-def threshold_filter(df, threshold=0.02):
+def threshold_filter(df, threshold=0.05):
     if df.empty:
         return df
     totals = df.sum()
@@ -490,7 +490,7 @@ if __name__ == "__main__":
     parser.add_argument('-n', '--national', type=int, default=39, help="Number of national party list seats (default: 39).")
     parser.add_argument('-m', '--major', type=float, default=0.7, help="Ratio of voters for both major parties in a FPTP election.")
     parser.add_argument('-s', '--star', type=float, default=0.42, help="Ratio of major party voters who would score minor candidates higher in STAR.")
-    parser.add_argument('-t', '--threshold', type=float, default=0.02, help="Threshold vote ratio to be eligible for a national seat.")
+    parser.add_argument('-t', '--threshold', type=float, default=0.05, help="Threshold vote ratio to be eligible for a national seat.")
     parser.add_argument('--save', action='store_true', help="Save generated ballot files (Not implemented in this version).")
     args = parser.parse_args()
 
