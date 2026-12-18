@@ -8,6 +8,8 @@
 #   - Party A is index 0.  Parties with even indexes align with Party A
 #   - Party B is index 1.  Parties with odd indexes align with Part B
 # - National 2% threshold for party eligibility
+# - STAR districts also paired with closed-list PR, equal-split approval and
+#   cumulative voting party lists (Sainte-Laguë)
 # - Comparison with FPTP and MMP
 
 import os
@@ -129,6 +131,63 @@ def largest_remainder(votes, seats):
     leftover = int(seats - result.sum())
     result[remainders.nlargest(leftover).index] += 1
     return result
+
+
+# Sainte-Laguë allocation
+def sainte_lague(votes, seats):
+    """ Allocate `seats` to `votes` (a Series) one at a time, each to the largest
+    votes / (2 * seats won + 1). Equal quotients go to the party with more votes,
+    then to the party listed first. """
+    result = pd.Series(0, index=votes.index)
+    if seats <= 0 or votes.sum() <= 0:
+        return result
+    v = votes.to_numpy(dtype=float)
+    won = np.zeros(len(v), dtype=int)
+    order = np.lexsort((np.arange(len(v)), -v))  # more votes first, then list order
+    for _ in range(seats):
+        q = np.where(v > 0, v / (2 * won + 1), -1.0)
+        best = order[np.argmax(q[order])]  # argmax takes the first maximum in `order`
+        won[best] += 1
+    return pd.Series(won, index=votes.index)
+
+
+# Party list ballots with a budget of points
+POINTS = 12       # divides evenly among 1, 2, 3, 4 or 6 parties
+APPROVE_MIN = 3   # a ballot gives points to the parties it scores this or more
+
+def party_points(score_df):
+    """ Each ballot's POINTS go to the parties it scores APPROVE_MIN or more.
+    Equal-split approval splits them evenly; cumulative voting shares them in
+    proportion to the scores, in whole points (largest remainder; equal
+    remainders go to the higher score, then to the party listed first), so
+    scores 5 and 3 give 8 and 4 points. Returns (equal_split, cumulative). """
+    scores = score_df.to_numpy(dtype=float)
+    chosen = scores >= APPROVE_MIN
+    count = chosen.sum(axis=1)
+    has = count > 0
+    equal_split = np.where(chosen[has], POINTS / count[has, np.newaxis], 0.0).sum(axis=0)
+
+    s = np.where(chosen[has], scores[has], 0.0)
+    q = POINTS * s / s.sum(axis=1, keepdims=True)
+    whole = np.floor(q)
+    left = (POINTS - whole.sum(axis=1)).astype(int)
+    # Rank each ballot's parties for the leftover points: larger remainder, then
+    # higher score, then the party listed first. Parties not chosen rank last.
+    k = np.arange(scores.shape[1])
+    key = np.round(q - whole, 9) * 1e7 + s * 100 - k
+    key = np.where(chosen[has], key, -np.inf)
+    rank = np.argsort(np.argsort(-key, axis=1, kind='stable'), axis=1)
+    cumulative = (whole + (rank < left[:, np.newaxis])).sum(axis=0)
+
+    return (pd.Series(equal_split, index=score_df.columns),
+            pd.Series(cumulative, index=score_df.columns))
+
+
+def eligible_by_share(totals, threshold):
+    """ Totals of the parties at or over `threshold` share; the rest get 0. """
+    if totals.sum() <= 0:
+        return totals * 0
+    return totals.where(totals / totals.sum() >= threshold, 0)
 
 
 # Generate split block scores (Vectorized)
@@ -282,6 +341,12 @@ def tally_votes(tallyargs):
 
     rrv_seats = reweighted_range_voting(filtered_df, national_seats)
 
+    # --- STAR + equal-split approval / cumulative voting ---
+    # The same ballots as RRV; parties below the threshold share of all points are excluded
+    equal_split_points, cumulative_points = party_points(tactical_df)
+    equal_split_seats = sainte_lague(eligible_by_share(equal_split_points, thresh), national_seats)
+    cumulative_seats = sainte_lague(eligible_by_share(cumulative_points, thresh), national_seats)
+
     # --- FPTP + List PR ---
     district_fptp_wins = pd.Series(0, index=party_names)
     for i, d in enumerate(district_candidates):
@@ -298,6 +363,12 @@ def tally_votes(tallyargs):
         eligible_votes = vote_counts.where(vote_share >= thresh, 0)
     hare_quota_seats = largest_remainder(eligible_votes, national_seats)
 
+    # --- STAR + closed-list PR ---
+    # The same one-party ballot as FPTP + Party List: a vote for a small party is
+    # wasted if it misses the threshold, so voters have no new reason to vote for
+    # small parties and the party vote stays the same. Only the count changes.
+    closed_list_seats = sainte_lague(eligible_votes, national_seats)
+
     # --- MMP ---
     # Proportional targets come from the party-list vote (with threshold),
     # computed over the whole parliament; parties get top-ups to reach them.
@@ -307,44 +378,45 @@ def tally_votes(tallyargs):
     mmp_topup = (ideal_seats - district_fptp_wins).clip(lower=0)
     total_mmp = district_fptp_wins + mmp_topup
 
-    return district_star_wins, rrv_seats, district_fptp_wins, hare_quota_seats, total_mmp
+    return {
+        'district_star': district_star_wins, 'rrv': rrv_seats, 'closed_list': closed_list_seats,
+        'equal_split': equal_split_seats, 'cumulative': cumulative_seats,
+        'district_fptp': district_fptp_wins, 'hare_quota': hare_quota_seats, 'total_mmp': total_mmp,
+    }
 
 
 # Plotting
 def plot_results(plotargs, out_path):
-    (thresh, total_domin_pref, domin_star_voter_ratio, num_voters, coalitions,
-     district_star_wins, rrv_seats, district_fptp_wins, hare_quota_seats, total_mmp) = plotargs
+    thresh, total_domin_pref, domin_star_voter_ratio, num_voters, coalitions, r = plotargs
 
     os.makedirs(out_path, exist_ok=True)
 
-    # Combine results for sorting and plotting
-    combined_star_rrv = pd.DataFrame({'District (STAR)': district_star_wins, 'National (RRV)': rrv_seats}).fillna(0).astype(int)
-    combined_fptp_hare = pd.DataFrame({'District (FPTP)': district_fptp_wins, 'National (Hare Quota)': hare_quota_seats}).fillna(0).astype(int)
-    mmp_plot_data = pd.DataFrame({'District (FPTP)': district_fptp_wins, 'Top-up': total_mmp - district_fptp_wins}).fillna(0).astype(int)
+    star = r['district_star']
+    charts = [
+        ("STAR + RRV", {'District (STAR)': star, 'National (RRV)': r['rrv']}, ['#fde047', '#7dd3fc']),
+        ("STAR + Closed-List PR", {'District (STAR)': star, 'National (Sainte-Laguë)': r['closed_list']}, ['#fde047', '#f9a8d4']),
+        ("STAR + Equal-Split Approval", {'District (STAR)': star, 'National (equal-split approval)': r['equal_split']}, ['#fde047', '#c4b5fd']),
+        ("STAR + Cumulative Voting", {'District (STAR)': star, 'National (cumulative voting)': r['cumulative']}, ['#fde047', '#5eead4']),
+        ("FPTP + Party List", {'District (FPTP)': r['district_fptp'], 'National (Hare Quota)': r['hare_quota']}, ['#fca5a5', '#fdba74']),
+        ("MMP", {'District (FPTP)': r['district_fptp'], 'Top-up': r['total_mmp'] - r['district_fptp']}, ['#bbf7d0', '#86efac']),
+    ]
 
     # Show parties top to bottom in array index order (Party A at the top).
     # barh draws the first row at the bottom, so reverse the order.
-    sort_order = combined_star_rrv.index[::-1]
+    sort_order = star.index[::-1]
 
-    fig, ax = plt.subplots(1, 3, figsize=(20, 7))
-
-    combined_star_rrv.loc[sort_order].plot(kind='barh', stacked=True, ax=ax[0], color=['#fde047', '#7dd3fc'])
-    ax[0].set_title(f"STAR + RRV ({thresh*100:.1f}% Threshold)")
-    ax[0].set_xlabel("Seats")
-
-    combined_fptp_hare.loc[sort_order].plot(kind='barh', stacked=True, ax=ax[1], color=['#fca5a5', '#fdba74'])
-    ax[1].set_title(f"FPTP + Party List ({thresh*100:.1f}% Threshold)")
-    ax[1].set_xlabel("Seats")
-
-    mmp_plot_data.loc[sort_order].plot(kind='barh', stacked=True, ax=ax[2], color=['#bbf7d0', '#86efac'])
-    ax[2].set_title(f"MMP ({thresh*100:.1f}% Threshold)")
-    ax[2].set_xlabel("Seats")
+    fig, axes = plt.subplots(2, 3, figsize=(20, 13))
+    for ax, (name, columns, colors) in zip(axes.flat, charts):
+        data = pd.DataFrame(columns).fillna(0).astype(int)
+        data.loc[sort_order].plot(kind='barh', stacked=True, ax=ax, color=colors)
+        ax.set_title(f"{name} ({thresh*100:.1f}% Threshold)")
+        ax.set_xlabel("Seats")
 
     chart_title = (f"{num_voters} voters per district; {total_domin_pref*100:.0f}% total support for major parties; "
                    f"{domin_star_voter_ratio*100:.0f}% of major party voters score minor higher\n"
                    f"{coalitions}")
-    fig.suptitle(chart_title, fontsize=14, y=0.98)
-    plt.tight_layout(rect=[0, 0, 1, 0.92])
+    fig.suptitle(chart_title, fontsize=14, y=0.99)
+    plt.tight_layout(rect=[0, 0, 1, 0.95])
     plt.savefig(os.path.join(out_path, "result.png"))
     plt.close()
 
@@ -384,15 +456,25 @@ def main(args):
 
     tallyargs = (all_star_ballots_np, all_fptp_ballots_np, tactical_df, national_seats,
                  num_districts, num_voters, single_choice_votes, thresh, party_names, district_candidates)
-    district_star, rrv, district_fptp, hare_quota, total_mmp = tally_votes(tallyargs)
+    r = tally_votes(tallyargs)
 
+    # Seats by party under each system
+    district_star, district_fptp = r['district_star'], r['district_fptp']
+    table = pd.DataFrame({
+        'STAR + RRV': district_star + r['rrv'],
+        'STAR + Closed-List PR': district_star + r['closed_list'],
+        'STAR + Equal-Split Approval': district_star + r['equal_split'],
+        'STAR + Cumulative Voting': district_star + r['cumulative'],
+        'FPTP + Party List': district_fptp + r['hare_quota'],
+        'MMP': r['total_mmp'],
+    }).T
+    table['Total'] = table.sum(axis=1)
     print("\n--- Seat Results ---")
-    print(f"STAR + RRV: District={district_star.sum()}, National={rrv.sum()}, Total={district_star.sum() + rrv.sum()}")
-    print(f"FPTP + List: District={district_fptp.sum()}, National={hare_quota.sum()}, Total={district_fptp.sum() + hare_quota.sum()}")
-    print(f"MMP: District={district_fptp.sum()}, Top-up={(total_mmp - district_fptp).sum()}, Total={total_mmp.sum()}")
+    print("District seats: " + "; ".join(f"{name} " + ", ".join(f"{p} {int(n)}" for p, n in seats.items())
+                                          for name, seats in (("STAR", district_star), ("FPTP", district_fptp))))
+    print(table.to_string())
 
-    plotargs = (thresh, total_domin_pref, domin_star_voter_ratio, num_voters, coalitions,
-                district_star, rrv, district_fptp, hare_quota, total_mmp)
+    plotargs = (thresh, total_domin_pref, domin_star_voter_ratio, num_voters, coalitions, r)
     plot_results(plotargs, out_path)
     print(f"\nChart saved to '{os.path.join(out_path, 'result.png')}'")
 

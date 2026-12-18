@@ -35,7 +35,7 @@ In the [web simulator](https://hansioux.github.io/starrrv/starrrv.html), the **S
 ## Purpose
 Simulate outcomes of STAR voting and Reweighted Range Voting hybrid district plus national party lists voting system and compare that with First Past the Post and MMP.
 
-The [web simulator](https://hansioux.github.io/starrrv/starrrv.html) also pairs STAR districts with three other national party list systems, described below: closed-list PR, equal-split approval and cumulative voting, all with Sainte-Laguë. Closed-list PR uses the same one-party vote as FPTP + Party List, since a vote for a small party is wasted if it misses the threshold. Equal-split approval and cumulative voting use the same ballots as RRV, giving 12 points to the parties each ballot scores 3 or more. The Python simulator (`starrrv.py`) still compares STAR + RRV, FPTP + Party List and MMP only.
+The [web simulator](https://hansioux.github.io/starrrv/starrrv.html) also pairs STAR districts with three other national party list systems, described below: closed-list PR, equal-split approval and cumulative voting, all with Sainte-Laguë. Closed-list PR uses the same one-party vote as FPTP + Party List, since a vote for a small party is wasted if it misses the threshold. Equal-split approval and cumulative voting use the same ballots as RRV, giving 12 points to the parties each ballot scores 3 or more. The Python simulator (`starrrv.py`) runs all six systems too.
 
 ## Goal
 Create a fair, simple and intuitive voting system that encourages multi-party politics and cross party cooperation.  Votes are cast by scoring the candidates and parties based on personal preferences, and would not have to vote only for their second or third preference for tactical voting purposes.  
@@ -166,7 +166,7 @@ Each ballot takes longer to read than today's, since it can carry up to 12 marks
 | Split on one ballot | Always equal | As the voter chooses |
 
 ## Running the Python Simulator
-`starrrv.py` runs the same simulation as the web version from the command line and saves the comparison chart as `result.png`.
+`starrrv.py` runs the same simulation as the web version from the command line, prints each system's seats by party and saves the comparison chart, one panel per system, as `result.png`.
 
 The project uses [uv](https://docs.astral.sh/uv/) to manage Python and its dependencies (`pyproject.toml` / `uv.lock`). `uv run` creates the `.venv` environment on first use:
 
