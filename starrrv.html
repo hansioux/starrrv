@@ -45,7 +45,7 @@
     <div class="container mx-auto p-4 md:p-8">
         <header class="text-center mb-8">
             <h1 class="text-4xl font-bold text-gray-900">Voting System Simulator</h1>
-            <p class="text-lg text-gray-600 mt-2">Compare STAR+RRV, FPTP+List, and MMP electoral systems.</p>
+            <p class="text-lg text-gray-600 mt-2">Compare STAR districts with an RRV, closed-list, equal-split approval or cumulative voting party list, FPTP + party list, and MMP.</p>
         </header>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -278,6 +278,47 @@
             return result;
         }
 
+        // Sainte-Laguë: seats go one at a time to the largest votes / (2 × seats won + 1).
+        // Equal quotients go to the party with more votes, then the one listed first.
+        function sainte_lague(votes, seats) {
+            const parties = Object.keys(votes);
+            const result = Object.fromEntries(parties.map(p => [p, 0]));
+            if (!parties.some(p => votes[p] > 0)) return result;
+            for (let i = 0; i < seats; i++) {
+                let best = null, bestQ = -1;
+                for (const p of parties) {
+                    if (votes[p] <= 0) continue;
+                    const q = votes[p] / (2 * result[p] + 1);
+                    if (q > bestQ || (q === bestQ && votes[p] > votes[best])) { best = p; bestQ = q; }
+                }
+                result[best]++;
+            }
+            return result;
+        }
+
+        // Party list ballots with a budget of POINTS (12 divides evenly among 1, 2, 3, 4 or 6
+        // parties). A ballot gives its points to the parties it scores APPROVE_MIN or more:
+        // equal-split approval splits them evenly; cumulative voting shares them in proportion
+        // to the scores, in whole points (largest remainder; equal remainders go to the higher
+        // score, then to the party listed first), so scores 5 and 3 give 8 and 4 points.
+        const POINTS = 12, APPROVE_MIN = 3;
+        function party_points(scores, num_parties) {
+            const equal_split = new Array(num_parties).fill(0);
+            const cumulative = new Array(num_parties).fill(0);
+            for (const row of scores) {
+                const chosen = [];
+                let sum = 0;
+                row.forEach((sc, k) => { if (sc >= APPROVE_MIN) { chosen.push({ k, sc }); sum += sc; } });
+                if (!chosen.length) continue;
+                chosen.forEach(c => { equal_split[c.k] += POINTS / chosen.length; });
+                let left = POINTS;
+                chosen.forEach(c => { const q = POINTS * c.sc / sum; c.n = Math.floor(q); c.r = q - c.n; left -= c.n; });
+                [...chosen].sort((a, b) => b.r - a.r || b.sc - a.sc || a.k - b.k).slice(0, left).forEach(c => c.n++);
+                chosen.forEach(c => { cumulative[c.k] += c.n; });
+            }
+            return { equal_split, cumulative };
+        }
+
         function fptp_winner(scores, candidates) {
             const votes = {};
             candidates.forEach(c => votes[c] = 0);
@@ -445,6 +486,17 @@
             );
             const rrv_seats = Object.fromEntries(party_names.map(p => [p, rrv_eligible[p] || 0]));
 
+            // --- STAR + equal-split approval / cumulative voting ---
+            // The same ballots as RRV; parties below the threshold share of all points are excluded
+            const points = party_points(tactical, party_names.length);
+            const points_seats = pts => {
+                const total = pts.reduce((a, b) => a + b, 0);
+                return sainte_lague(Object.fromEntries(party_names.map((p, i) =>
+                    [p, total > 0 && pts[i] / total >= thresh ? pts[i] : 0])), national_seats);
+            };
+            const equal_split_seats = points_seats(points.equal_split);
+            const cumulative_seats = points_seats(points.cumulative);
+
             // --- FPTP + List PR ---
             let district_fptp_wins = Object.fromEntries(party_names.map(p => [p, 0]));
             Object.keys(district_scores_fptp).forEach(d => {
@@ -461,6 +513,12 @@
                 [p, (total_valid_votes > 0 && vote_counts[p] / total_valid_votes >= thresh) ? vote_counts[p] : 0]));
             const hare_quota_seats = largest_remainder(eligible_votes, national_seats);
 
+            // --- STAR + closed-list PR ---
+            // The same one-party ballot as FPTP + Party List: a vote for a small party is wasted if
+            // it misses the threshold, so voters have no new reason to vote for small parties and
+            // the party vote stays the same. Only the seat count changes, to Sainte-Laguë.
+            const closed_list_seats = sainte_lague(eligible_votes, national_seats);
+
             // --- MMP ---
             // Proportional targets come from the party-list vote (with threshold),
             // computed over the whole parliament; parties get top-ups to reach them.
@@ -474,7 +532,8 @@
             let total_mmp = { ...district_fptp_wins };
             party_names.forEach(p => total_mmp[p] += mmp_topup[p]);
 
-            return { district_star_wins, rrv_seats, district_fptp_wins, hare_quota_seats, total_mmp, star_details };
+            return { district_star_wins, rrv_seats, closed_list_seats, equal_split_seats, cumulative_seats,
+                district_fptp_wins, hare_quota_seats, total_mmp, star_details };
         }
         
         // Party A (index 0) leads the coalition of even-indexed minor parties,
@@ -536,8 +595,12 @@
             const majors = dominant.filter(i => i < party_names.length).map(i => party_names[i]);
             const minors = party_names.filter(p => !majors.includes(p));
             const sum = (seats, parties) => parties.reduce((total, p) => total + (seats[p] || 0), 0);
+            const withStar = list => Object.fromEntries(party_names.map(p => [p, results.district_star_wins[p] + list[p]]));
             const systems = [
-                { name: 'STAR + RRV', seats: Object.fromEntries(party_names.map(p => [p, results.district_star_wins[p] + results.rrv_seats[p]])) },
+                { name: 'STAR + RRV', seats: withStar(results.rrv_seats) },
+                { name: 'STAR + Closed-List PR', seats: withStar(results.closed_list_seats) },
+                { name: 'STAR + Equal-Split Approval', seats: withStar(results.equal_split_seats) },
+                { name: 'STAR + Cumulative Voting', seats: withStar(results.cumulative_seats) },
                 { name: 'FPTP + Party List', seats: Object.fromEntries(party_names.map(p => [p, results.district_fptp_wins[p] + results.hare_quota_seats[p]])) },
                 { name: 'MMP', seats: results.total_mmp },
             ];
@@ -780,6 +843,23 @@
                 });
                 document.getElementById('results-container').appendChild(coalitionInfo);
 
+                // How the national party list seats are filled under each STAR system
+                const listInfo = el('div', 'bg-gray-50 border rounded-lg p-4 text-sm text-gray-700 space-y-1');
+                listInfo.appendChild(el('p', 'font-semibold text-base', 'Party list systems'));
+                [
+                    ['RRV', 'voters score every party 0–5 on the STAR ballot; seats are filled one at a time, and ballots that helped elect earlier seats count for less.'],
+                    ['Closed-List PR', 'one vote for one party, the same vote as FPTP + Party List; seats by Sainte-Laguë (votes ÷ 1, 3, 5, …) instead of largest remainder.'],
+                    ['Equal-Split Approval', `each ballot has ${POINTS} points, split evenly among the parties it checks (here: those it scores ${APPROVE_MIN} or more); seats by Sainte-Laguë on the points.`],
+                    ['Cumulative Voting', `each ballot divides ${POINTS} points among the parties as the voter chooses (here: in proportion to the scores of ${APPROVE_MIN} or more, in whole points); seats by Sainte-Laguë on the points.`],
+                ].forEach(([name, text]) => {
+                    const line = el('p');
+                    line.appendChild(el('strong', '', `${name}: `));
+                    line.appendChild(document.createTextNode(text));
+                    listInfo.appendChild(line);
+                });
+                listInfo.appendChild(el('p', 'text-gray-500', 'Parties under the threshold (their share of the votes, scores or points) win no list seats. District seats are the same STAR results in all four.'));
+                document.getElementById('results-container').appendChild(listInfo);
+
                 // Show parties top to bottom in array index order (Party A at the top)
                 const partyOrder = [...party_names];
                 
@@ -793,6 +873,22 @@
                     'National (RRV)',
                     ['#fde047', '#7dd3fc'] // yellow, blue
                 ));
+
+                const starCharts = [
+                    ['chart1b', 'STAR + Closed-List PR', results.closed_list_seats, 'National (Sainte-Laguë)', '#f9a8d4'],
+                    ['chart1c', 'STAR + Equal-Split Approval', results.equal_split_seats, 'National (equal-split approval)', '#c4b5fd'],
+                    ['chart1d', 'STAR + Cumulative Voting', results.cumulative_seats, 'National (cumulative voting)', '#5eead4'],
+                ];
+                starCharts.forEach(([id, name, seats, label, color]) => charts.push(createChart(
+                    id,
+                    `${name} (${(params.thresh * 100).toFixed(1)}% Threshold)`,
+                    partyOrder,
+                    partyOrder.map(p => results.district_star_wins[p]),
+                    partyOrder.map(p => seats[p]),
+                    'District (STAR)',
+                    label,
+                    ['#fde047', color]
+                )));
 
                 charts.push(createChart(
                     'chart2',
